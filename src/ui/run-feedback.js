@@ -213,7 +213,7 @@ export function createRunFeedback({ store, game, input, overlay, renderer, sound
         case "boss":
           // The boss track starts on the spot, at the camera pan
           sound.setMusic("boss", world.biomeFor(world.wave).id);
-          showTipOnce("boss", "Bosses telegraph every attack. Move away from marked zones and beams.");
+          showTipOnce("boss", "Guardians telegraph every attack. Move away from marked zones and beams.");
           if (world.player.alive && world.boss && renderer) {
             game.intro = { t: 0 };
             renderer.focusOn(world.boss.x, world.boss.y);
@@ -232,7 +232,7 @@ export function createRunFeedback({ store, game, input, overlay, renderer, sound
           break;
         case "cleared":
           ui.banner(
-            ev.boss ? "Boss Defeated" : "Cleared",
+            ev.boss ? "Guardian Defeated" : "Cleared",
             ev.flawless ? "Flawless" : stepLabel(ev.n, world.endless),
             "good",
             1500,
@@ -290,7 +290,7 @@ export function createRunFeedback({ store, game, input, overlay, renderer, sound
           }
           break;
         case "enrage":
-          ui.banner("Phase 2", "The Boss speeds up", "warn", 1400);
+          ui.banner("Phase 2", "The Guardian speeds up", "warn", 1400);
           break;
         case "mutator":
           if (world.wave === 1 || world.biomeFor(world.wave - 1).id !== world.biomeFor(world.wave).id)

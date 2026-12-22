@@ -95,7 +95,7 @@ export function renderBestiary(ui) {
     def = enemyDefs[id];
   if (!def) return;
   const met = !!ui.save.seen["tip_enemy_" + id],
-    area = biomeList.find((b) => b.id === def.biome)?.name || "Every area",
+    area = biomeList.find((b) => b.id === def.biome)?.name || "Every land",
     metCount = BESTIARY.filter((t) => ui.save.seen["tip_enemy_" + t]).length;
   getById("bestIndex").textContent = `${BESTIARY.indexOf(id) + 1} OF ${BESTIARY.length} · ${metCount} MET`;
   getById("bestName").textContent = met ? def.name : "Not met yet";

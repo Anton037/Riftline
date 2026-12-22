@@ -1,6 +1,6 @@
 // Run upgrades, evolutions, and boss rewards.
 
-const rarityNames = ["", "Common", "Rare", "Epic", "Legendary", "Master Craft", "Boss"];
+const rarityNames = ["", "Common", "Rare", "Epic", "Legendary", "Master Craft", "Guardian"];
 const rarityWeights = [0, 42, 32, 20, 3.5],
   bossRarityWeights = [0, 0, 42, 44, 9];
 
@@ -66,7 +66,7 @@ const upgradeList = [
     rarity: 2,
     max: 3,
     icon: "snow",
-    desc: (level) => `${25 * (level + 1)}% chance to chill enemies (45% slow; 30% on bosses)`,
+    desc: (level) => `${25 * (level + 1)}% chance to chill enemies (45% slow; 30% on Guardians)`,
   },
   {
     id: "shockDash",
@@ -153,7 +153,7 @@ const upgradeList = [
     max: 4,
     icon: "heart",
     desc: (level, count = level + 1) =>
-      `Defeating enemies has a ${10 + 6 * count}% chance to mend ${4 + count} HP (every 25th boss hit drops a mend orb)`,
+      `Defeating enemies has a ${10 + 6 * count}% chance to mend ${4 + count} HP (every 25th Guardian hit drops a mend orb)`,
   },
   {
     id: "backShot",
@@ -180,7 +180,7 @@ const upgradeList = [
     max: 1,
     icon: "fireBellows",
     desc: () =>
-      "Gravity Bell tugs bosses (35%), marks pulled enemies for +25% damage taken (3.5 s), and leaves a 4 s ember pool",
+      "Gravity Bell tugs Guardians (35%), marks pulled enemies for +25% damage taken (3.5 s), and leaves a 4 s ember pool",
   },
   {
     id: "hunter",
@@ -189,7 +189,7 @@ const upgradeList = [
     max: 3,
     icon: "target",
     desc: (level, count = level + 1) =>
-      `+${5 + 15 * count}% damage against elites, champions, bosses, and enemies below 35% HP (2\u00d7 to shields)`,
+      `+${5 + 15 * count}% damage against elites, champions, Guardians, and enemies below 35% HP (2\u00d7 to shields)`,
   },
   {
     id: "echo",
@@ -209,7 +209,7 @@ const upgradeList = [
     max: 2,
     icon: "mossHelpers",
     desc: (level, count = level + 1) =>
-      `${count === 1 ? 35 : 60}% of hits (100% on blasts) glaze enemies for 3.5 s (+${count === 1 ? 20 : 35}% damage taken, +${count === 1 ? 12 : 20}% on bosses)`,
+      `${count === 1 ? 35 : 60}% of hits (100% on blasts) glaze enemies for 3.5 s (+${count === 1 ? 20 : 35}% damage taken, +${count === 1 ? 12 : 20}% on Guardians)`,
   },
   {
     id: "dashBoost",
@@ -227,7 +227,7 @@ const upgradeList = [
     max: 2,
     icon: "star",
     desc: (level) =>
-      `Combos linger ${level ? 1 : 0.5} s longer. Every ${level ? 12 : 15} combo kills (or 18th boss hit) rings a ${level ? 4.2 : 3.6} m blast (${level ? 120 : 85} damage)`,
+      `Combos linger ${level ? 1 : 0.5} s longer. Every ${level ? 12 : 15} combo kills (or 18th Guardian hit) rings a ${level ? 4.2 : 3.6} m blast (${level ? 120 : 85} damage)`,
   },
   {
     id: "superCrit",
@@ -324,7 +324,7 @@ const upgradeList = [
     rarity: 4,
     max: 1,
     icon: "rate",
-    desc: () => "Each kill (or every 10th boss hit) grants +5% fire rate for 4 s (stacks up to 50%)",
+    desc: () => "Each kill (or every 10th Guardian hit) grants +5% fire rate for 4 s (stacks up to 50%)",
   },
   {
     id: "largeShots",
@@ -470,7 +470,7 @@ const upgradeList = [
     weapon: "starSpear",
     evo: { crit: 2, dmg: 1 },
     desc: () =>
-      "Lances pass through cover, pierce all enemies, gain +22% damage per target pierced, and deal +30% crit damage to bosses.",
+      "Lances pass through cover, pierce all enemies, gain +22% damage per target pierced, and deal +30% crit damage to Guardians.",
   },
   {
     id: "wideBlast",
@@ -512,7 +512,7 @@ const upgradeList = [
     boss: "blossomStag",
     icon: "brambleSnare",
     desc: () =>
-      "Every 7 s a 3.4 m ring of brambles springs up around the largest pack (50 DPS for 3 s), binding enemies and slowing bosses by 30%",
+      "Every 7 s a 3.4 m ring of brambles springs up around the largest pack (50 DPS for 3 s), binding enemies and slowing Guardians by 30%",
   },
   {
     id: "iceShards",
@@ -522,7 +522,7 @@ const upgradeList = [
     boss: "iceCrystal",
     icon: "snow",
     desc: () =>
-      "Felled enemies (and every 15th boss hit) burst into 5 frost splinters (22 damage, hit up to 2 enemies each, 1.8 s chill)",
+      "Felled enemies (and every 15th Guardian hit) burst into 5 frost splinters (22 damage, hit up to 2 enemies each, 1.8 s chill)",
   },
   {
     id: "mossHelpers",
@@ -532,7 +532,7 @@ const upgradeList = [
     boss: "mossQueen",
     icon: "mossHelpers",
     desc: () =>
-      "Every 6 kills (or 18th boss hit) spawns a seeking spore (up to 5) that bursts for 75 damage and glazes enemies for 3.5 s",
+      "Every 6 kills (or 18th Guardian hit) spawns a seeking spore (up to 5) that bursts for 75 damage and glazes enemies for 3.5 s",
   },
   {
     id: "collapse",
@@ -551,7 +551,7 @@ const upgradeList = [
     boss: "emberKing",
     icon: "forgeGift",
     desc: () =>
-      "Every 14 kills (or 20th boss hit) drops a molten ingot: 80 blast damage, +35% fire rate & damage for 4 s, 18 shards, and 12 HP",
+      "Every 14 kills (or 20th Guardian hit) drops a molten ingot: 80 blast damage, +35% fire rate & damage for 4 s, 18 shards, and 12 HP",
   },
   {
     id: "dragonFang",
@@ -560,7 +560,7 @@ const upgradeList = [
     max: 1,
     boss: "sandDragon",
     icon: "shard",
-    desc: () => "Every 10 kills (or 16th boss hit) fires 6 sunglass fangs (34 damage, hit up to 2 enemies each)",
+    desc: () => "Every 10 kills (or 16th Guardian hit) fires 6 sunglass fangs (34 damage, hit up to 2 enemies each)",
   },
 ];
 

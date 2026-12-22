@@ -1,0 +1,285 @@
+/* ============================================================================
+   Paper: the one material for everything the player stops to read (docs/QUALITY_PROMPT.md).
+   .paper swaps the tokens for brown ink on parchment, so every shared component inside it follows. The living 3D
+   scene keeps the dark lantern glass of tokens.css (HUD, home, Bestiary, camp labels). Loaded last.
+   ============================================================================ */
+:root {
+  --r-page: 10px;
+  --paper-fill:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 250, 235, 0.55), transparent 60%),
+    radial-gradient(ellipse at 100% 100%, rgba(150, 100, 50, 0.16), transparent 55%),
+    linear-gradient(180deg, #f3e6c8, #e4cfa2);
+}
+.paper {
+  --title: #5a3714;
+  --text: #3e2c1d;
+  --dim: #5f4833;
+  --mute: #634c36;
+  --amber: #7a4a18;
+  --accent: #96561c;
+  --focus: #8a4f16;
+  --pink: #97321f;
+  --red: #97321f;
+  --green: #23614a;
+  --cyan: #1f6250;
+  --cyan-d: #2e8a68;
+  --violet: #6340a0;
+  --line: rgba(140, 95, 45, 0.28);
+  --line2: rgba(140, 95, 45, 0.5);
+  --hi: rgba(255, 252, 240, 0.6);
+  --shadow: rgba(90, 58, 24, 0.16);
+  --track: rgba(110, 80, 50, 0.24);
+  --card-fill: rgba(255, 250, 235, 0.55);
+  --surf-hi: #fbf2da;
+  --surf-lo: #f1e2be;
+  --panel3: rgba(255, 250, 235, 0.7);
+  color: var(--text);
+  scrollbar-color: rgba(140, 95, 45, 0.5) transparent;
+}
+
+/* ---- Full pages and sheets ---- */
+.screen.page.paper {
+  background: var(--paper-fill);
+  box-shadow: inset 0 0 70px rgba(120, 80, 40, 0.24);
+}
+.paper h2,
+.screen.page.paper h2,
+.center-col.paper h2 {
+  color: var(--title);
+  text-shadow: none;
+}
+.sheet {
+  padding: clamp(12px, 2.6vh, 26px) clamp(14px, 2.4vw, 28px);
+  border: 1px solid rgba(120, 82, 44, 0.5);
+  border-radius: 14px;
+  background: var(--paper-fill);
+  box-shadow:
+    inset 0 0 0 6px rgba(255, 248, 230, 0.22),
+    0 18px 36px rgba(0, 0, 0, 0.5);
+}
+.dialog.paper {
+  background: var(--paper-fill);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 5px rgba(255, 248, 230, 0.22),
+    0 18px 36px rgba(0, 0, 0, 0.5);
+}
+
+/* ---- Leaves on the page: rows, cards, cells ---- */
+.paper
+  :is(
+    .panel,
+    .set-group,
+    .row,
+    .payout,
+    .dmg-panel,
+    .cell,
+    .shard-chip.big,
+    .up-info,
+    .codex-card,
+    .news-card,
+    .story-card,
+    .wayside-card
+  ) {
+  border: 1px solid var(--line2);
+  border-radius: var(--r-page);
+  background: var(--card-fill);
+  box-shadow: none;
+}
+.paper :is(.rico, .row.done .rico, .row.claim .rico) {
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--cat-c) 16%, #fff8e6);
+  border-color: color-mix(in oklab, var(--cat-c) 62%, #7a5a34);
+  color: color-mix(in oklab, var(--cat-c) 52%, #2e1c0c);
+}
+.paper .row.done {
+  opacity: 1;
+  background: rgba(255, 250, 235, 0.28);
+}
+.paper .row.claim {
+  border-color: var(--accent);
+  background: rgba(255, 236, 184, 0.75);
+}
+.paper .row.hist.win .rico {
+  --cat-c: #3d9672;
+}
+.paper .row.hist.dead .rico {
+  --cat-c: #b0462a;
+}
+.paper .row.hist.quit .rico {
+  --cat-c: #8d7a60;
+}
+.paper .codex-card.undiscovered {
+  opacity: 1;
+  border-style: dashed;
+  background: none;
+}
+.paper :is(.codex-head b, .news-card h3) {
+  font: 400 17px/1.2 var(--serif);
+  color: var(--title);
+}
+.paper .codex-tag {
+  flex: none;
+  white-space: nowrap;
+}
+.paper .codex-meta {
+  color: var(--amber);
+}
+.paper .ws-group-h::after {
+  background: linear-gradient(90deg, var(--line2), transparent);
+}
+
+/* ---- Chips, tabs, controls ---- */
+.paper .chip,
+.paper .news-ver,
+.paper .bi,
+.paper .build-strip button.bi,
+.paper .row.done .chip {
+  color: var(--title);
+  border-color: var(--line2);
+  background: rgba(255, 250, 235, 0.6);
+}
+.paper .chip.best {
+  color: #fff6e0;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.paper .bi {
+  border-left-color: var(--rc, var(--r1));
+}
+.paper .bi .ico {
+  color: color-mix(in oklab, var(--rc, var(--r1)) 55%, #2e1c0c);
+}
+.paper button.bi.sel {
+  background: #ffe9b8;
+}
+.paper .bi.keepsake {
+  --rc: #c08a2a;
+}
+.paper :is(.tab-btn, .seg) {
+  color: var(--dim);
+  background: rgba(255, 250, 235, 0.4);
+}
+.paper :is(.tab-btn.on, .seg button.on) {
+  color: #fff6e0;
+  background: #8a4f16;
+  border-color: #8a4f16;
+}
+.paper .toggle::after {
+  background: #7d6448;
+}
+.paper .toggle:checked {
+  background: var(--accent);
+  border-color: #8a4f16;
+}
+.paper .toggle:checked::after {
+  background: #fff8e6;
+}
+.paper input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, var(--accent) var(--p), var(--track) var(--p));
+}
+.paper input[type="range"]::-moz-range-track {
+  background: linear-gradient(90deg, var(--accent) var(--p), var(--track) var(--p));
+}
+.paper :is(input[type="range"]::-webkit-slider-thumb) {
+  background: #8a4f16;
+}
+.paper :is(.log, textarea, #dlgBody textarea) {
+  color: var(--text);
+  border-color: var(--line2);
+  background: rgba(255, 252, 242, 0.7);
+}
+.paper .kbd-hint {
+  color: var(--amber);
+  border-color: var(--line2);
+  background: rgba(255, 250, 235, 0.7);
+}
+
+/* ---- Buttons: the golden one leads, everything else is inked on the page ---- */
+.paper :is(.btn:not(.primary), .icon-btn, .arrow) {
+  color: var(--title);
+  border: 1px solid var(--line2);
+  background: linear-gradient(180deg, #fff8e6, #eedcb2);
+  box-shadow: 0 2px 0 rgba(140, 95, 45, 0.28);
+}
+.paper .btn.ghost:not(.danger) {
+  background: rgba(255, 248, 230, 0.35);
+  box-shadow: none;
+}
+.paper .btn.buy {
+  color: #5c340c;
+  border-color: var(--accent);
+  background: linear-gradient(180deg, #ffe9b8, #f0c673);
+}
+.paper .btn.danger {
+  color: var(--pink);
+  border-color: rgba(151, 50, 31, 0.5);
+  background: rgba(255, 238, 226, 0.5);
+}
+.paper .btn.primary {
+  border-color: #a8662a;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 252, 238, 0.8),
+    0 3px 0 var(--cta-lip);
+}
+.paper .btn.primary .kbd-hint {
+  color: var(--cta-ink);
+  border-color: rgba(28, 15, 4, 0.4);
+  background: rgba(255, 246, 220, 0.4);
+}
+#wsList .row .btn[disabled]:not(.max-btn) {
+  opacity: 0.7;
+  color: var(--dim);
+  border-color: var(--line);
+  background: none;
+  box-shadow: none;
+}
+#wsList .row .btn.max-btn {
+  opacity: 1;
+  color: var(--green);
+  border-color: rgba(46, 118, 90, 0.45);
+  background: rgba(46, 138, 104, 0.12);
+  box-shadow: none;
+}
+
+/* ---- Results ---- */
+.over-title.win.win {
+  color: #8a5a10;
+}
+.over-title.lose.lose {
+  color: var(--pink);
+}
+.paper .recap .hit.final {
+  background: rgba(176, 70, 42, 0.12);
+}
+.paper .recap .hit.final .hw {
+  color: var(--pink);
+}
+.paper .dmg-row .db i {
+  background: color-mix(in oklab, var(--dc, #b06a28) 72%, #6b3d12);
+}
+
+/* ---- Notices beside the text, never over it ---- */
+.paper .toast {
+  color: var(--title);
+  border-color: var(--line2);
+  background: #fbf0d2;
+  box-shadow: none;
+}
+.paper .toast.good {
+  color: var(--green);
+}
+.paper .toast.warn {
+  color: var(--pink);
+}
+#app:has(.screen.page:not([hidden])) #toasts {
+  top: auto;
+  bottom: calc(var(--sb) + 12px);
+}
+
+/* ten lifetime numbers in two even rows */
+@media (min-width: 640px) {
+  #statGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}

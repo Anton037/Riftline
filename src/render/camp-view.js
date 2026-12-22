@@ -3,7 +3,7 @@
 // board (News), a shelf of specimen jars (Bestiary) and four lantern posts around the edge. The props are baked into
 // one static mesh; only the fire, the lantern glass and the soft floor glow move. ui/camp-spots.js puts tappable
 // labels over CAMP_SPOTS, and the Bestiary shows one enemy on the Keeper's plinth (specimen).
-import { mergeGeometries, plane } from "../engine/geometry.js";
+import { mergeGeometries, plane, lathe } from "../engine/geometry.js";
 import { worldMaterial, emissiveMaterial, additiveMaterial, hexColor } from "./materials.js";
 import {
   part,
@@ -88,9 +88,9 @@ function campGeometry() {
         x: Math.cos(a) * 0.16,
         z: Math.sin(a) * 0.16,
         y: 0.16,
-        sx: 0.12,
-        sy: 0.75,
-        sz: 0.12,
+        sx: 0.17,
+        sy: 0.95,
+        sz: 0.17,
         rx: Math.PI / 2 - 0.35,
         ry: a + Math.PI / 2,
       }),
@@ -116,15 +116,25 @@ function campGeometry() {
       }),
     );
   }
-  add(G_SPH, IRON, at(F, { y: 0.78, sx: 0.32, sy: 0.24, sz: 0.32 }));
+  add(G_SPH, IRON, at(F, { y: 1.02, sx: 0.3, sy: 0.24, sz: 0.3 }));
 
-  // the tent: a striped canvas ridge with a dark doorway
-  const T = CAMP.tent;
-  add(G_CONE6, CANVAS, local(T, 0, 0, { y: 0.95, sx: 2.3, sy: 1.9, sz: 2.0 }));
-  add(G_CONE6, CANVAS_STRIPE, local(T, 0, 0, { y: 1.62, sx: 0.9, sy: 0.56, sz: 0.78 }));
-  add(G_BOX, 0x2a2018, local(T, 0, 0.82, { y: 0.45, sx: 0.55, sy: 0.9, sz: 0.06, rx: -0.42 }));
-  add(G_CYL6, WOOD, local(T, 0, 0, { y: 2.05, sx: 0.05, sy: 0.5, sz: 0.05 }));
-  add(G_BOX, CANVAS_STRIPE, local(T, 0.14, 0, { y: 2.24, sx: 0.28, sy: 0.16, sz: 0.02 }));
+  // the tent: a striped canvas ridge tent, open at the front, with a bedroll and warm light inside
+  const T = CAMP.tent,
+    lean = 0.567;
+  for (const s of [-1, 1]) {
+    add(G_BOX, CANVAS, local(T, s * 0.53, 0, { y: 0.83, sx: 0.07, sy: 1.98, sz: 2.1, rz: s * lean }));
+    for (const dz of [-0.7, 0, 0.7])
+      add(G_BOX, CANVAS_STRIPE, local(T, s * 0.55, dz, { y: 0.84, sx: 0.07, sy: 1.96, sz: 0.24, rz: s * lean }));
+    // the door flaps, folded back
+    add(G_BOX, 0xe8d8b4, local(T, s * 0.8, 1.02, { y: 0.55, sx: 0.34, sy: 1.05, sz: 0.05, rz: s * lean }));
+  }
+  add(G_CONE6, 0xa87850, local(T, 0, -0.98, { y: 0.82, sx: 2.1, sy: 1.64, sz: 0.1 }));
+  add(G_BOX, 0x8a5f42, local(T, 0, 0, { y: 0.03, sx: 1.7, sy: 0.05, sz: 2.0 }));
+  add(G_CYL8, CLOTH, local(T, 0.3, 0.1, { y: 0.2, sx: 0.55, sy: 1.4, sz: 0.3, rx: Math.PI / 2 }));
+  add(G_BEV, PARCHMENT, local(T, 0.3, -0.62, { y: 0.32, sx: 0.5, sy: 0.18, sz: 0.3 }));
+  for (const dz of [-1.02, 1.06]) add(G_CYL6, WOOD, local(T, 0, dz, { y: 0.98, sx: 0.07, sy: 1.95, sz: 0.07 }));
+  add(G_CYL6, WOOD, local(T, 0, 0, { y: 1.7, sx: 0.07, sy: 2.3, sz: 0.07, rx: Math.PI / 2 }));
+  add(G_BOX, CANVAS_STRIPE, local(T, 0.16, 1.06, { y: 1.86, sx: 0.3, sy: 0.17, sz: 0.02 }));
 
   // the weapon rack: two posts, a beam and five staves leaning in it
   const R = CAMP.rack;
@@ -205,11 +215,25 @@ function campGeometry() {
 
 const jarGeo = () => mergeGeometries([part(G_CYL8, 0xffffff, { sx: 0.3, sy: 0.36, sz: 0.3 })]);
 
+// one tongue of fire, 1 wide and 1 high from the ground: round at the coals and drawn out to a point
+const flameGeo = () =>
+  lathe(
+    [
+      [0.2, 0],
+      [0.44, 0.12],
+      [0.5, 0.28],
+      [0.4, 0.48],
+      [0.22, 0.72],
+      [0.02, 1],
+    ],
+    9,
+  );
+
 export class CampView {
   constructor(renderer, Pool) {
     this.r = renderer;
     this.camp = new Pool(campGeometry(), worldMaterial({ color: 0xffffff, surface: "wood", vertexColors: true }), 1);
-    this.flame = new Pool(G_CONE6, emissiveMaterial({ color: 0xffffff, emissiveIntensity: 1.6 }), 4);
+    this.flame = new Pool(flameGeo(), emissiveMaterial({ color: 0xffffff, emissiveIntensity: 1 }), 6);
     this.lamp = new Pool(
       mergeGeometries([part(G_LANTERN, 0xffffff, { sx: 0.3, sy: 0.36, sz: 0.3 })]),
       emissiveMaterial({ color: 0xffd98a, emissiveIntensity: 2.2 }),
@@ -269,28 +293,30 @@ export class CampView {
     this.camp.col(this.camp.y(0, 0, 0, 0, 1), 1, 1, 1);
     // the fire: three flickering tongues of flame and a hot core
     const [fx, fz] = CAMP.fire;
+    // deep orange outside, gold in the heart: five tongues of different height, so it never reads as one cone
     const tongues = [
-      [0, 0, 0.55, 1.25, 0xff9a30],
-      [0.14, 0.08, 0.4, 0.95, 0xff6a20],
-      [-0.12, -0.07, 0.38, 0.85, 0xffc860],
+      [0, -0.06, 0.62, 1.1, 0xe8501a],
+      [0.2, 0.06, 0.42, 0.78, 0xf0661e],
+      [-0.2, 0.04, 0.44, 0.86, 0xec5a1c],
+      [0.05, 0.16, 0.38, 0.66, 0xffa032],
+      [-0.06, 0.22, 0.24, 0.42, 0xffdc82],
     ];
     for (let i = 0; i < tongues.length; i++) {
       const [dx, dz, w, h, col] = tongues[i];
-      const k = 1 + 0.18 * Math.sin(t * (9 + i * 3.1) + i) + 0.08 * Math.sin(t * 21 + i * 2);
+      const k = 1 + 0.16 * Math.sin(t * (7 + i * 2.3) + i * 1.7) + 0.08 * Math.sin(t * 19 + i * 2);
       const idx = this.flame.yr(
         fx + dx,
-        0.2 + (h * k) / 2,
+        0.14,
         fz + dz,
-        t * (1.2 + i * 0.4),
-        w,
+        t * (0.8 + i * 0.3),
+        w * (2 - k),
         h * k,
-        w,
-        Math.sin(t * 3 + i) * 0.12,
+        w * (2 - k),
+        Math.sin(t * 3.1 + i) * 0.14,
         0,
       );
-      this.flame.colHex(idx, col, 1.8);
+      this.flame.colHex(idx, col, 1);
     }
-    this.flame.colHex(this.flame.y(fx, 0.22, fz, 0, 0.62, 0.12, 0.62), 0xff5a1a, 1.6);
     // embers drifting up and a soft warm pool on the ground
     if (Math.random() < dt * (power >= 2 ? 6 : 14))
       r.emit(

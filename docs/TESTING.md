@@ -93,6 +93,10 @@ node tools/verify.js visual review tablet all 60 boss
 # Guardian phase changes on a DPR 3 phone and all nine Blossom Meadow views on desktop
 node tools/verify.js visual review land all 60 overdrive 3
 node tools/verify.js visual review desktop blossomMeadow 60 map 1
+# Every menu, page and overlay in one tour, with an overlap audit (desktop, tablet, land or small)
+node tools/verify.js screens review land
+# Every land's cover pieces and creatures side by side from the gameplay camera
+node tools/verify.js cover review
 ```
 
 Pass the output tag, layout (`land`/`phone`, `tablet`, or `desktop`), biome ID or `all`,

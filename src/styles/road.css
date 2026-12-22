@@ -15,6 +15,7 @@ body.device-phone.is-landscape #road .road-book {
   width: 100%;
 }
 .road-head h2 {
+  margin-top: 6px;
   text-align: left;
 }
 .rift-meter {
@@ -22,7 +23,7 @@ body.device-phone.is-landscape #road .road-book {
   align-items: center;
   gap: 4px;
   font: 600 12px var(--display);
-  color: #5e3f8f;
+  color: var(--violet);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: help;
@@ -105,7 +106,7 @@ body.device-phone.is-landscape #road .road-book {
   fill: #ffe7b0;
 }
 .road-note {
-  color: #5e3f8f !important;
+  color: var(--violet) !important;
 }
 .road-choices,
 .guardian-choice {
@@ -125,9 +126,9 @@ body.device-phone.is-landscape #road .road-book {
   gap: 4px;
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid rgba(140, 95, 45, 0.45);
-  background: rgba(255, 250, 235, 0.55);
-  color: var(--ink-text);
+  border: 1px solid var(--line2);
+  background: var(--card-fill);
+  color: var(--text);
   text-align: left;
   cursor: pointer;
   transition:
@@ -150,20 +151,20 @@ body.device-phone.is-landscape #road .road-book {
   align-items: center;
   gap: 6px;
   font: 700 15px/1.2 var(--serif);
-  color: #5a3714;
+  color: var(--title);
 }
 .road-card p,
 .guardian-way p {
   margin: 0;
   font-size: 13px;
   line-height: 1.35;
-  color: var(--ink-dim);
+  color: var(--dim);
 }
 .road-tag {
   font: 700 10px var(--display);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #8a5a26;
+  color: var(--amber);
 }
 .road-card.kind-rift {
   border-color: rgba(154, 111, 216, 0.6);
@@ -172,7 +173,7 @@ body.device-phone.is-landscape #road .road-book {
 .road-card.kind-rift .road-tag,
 .guardian-way.way-take .road-tag,
 .guardian-way.way-take small {
-  color: #6c46a8;
+  color: var(--violet);
 }
 .road-card.kind-lamps,
 .road-card.kind-hold {
@@ -188,7 +189,7 @@ body.device-phone.is-landscape #road .road-book {
 .guardian-way small {
   font-size: 12px;
   font-style: italic;
-  color: #8a5a26;
+  color: var(--amber);
 }
 .guardian-way.way-take {
   border-color: rgba(154, 111, 216, 0.6);

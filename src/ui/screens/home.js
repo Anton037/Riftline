@@ -39,7 +39,7 @@ export function renderHome(ui) {
       ? "The road ahead"
       : run.offer
         ? run.offerBoss
-          ? "Boss reward"
+          ? "Guardian reward"
           : "Craft choice"
         : run.atRoad
           ? `Land ${land} map`

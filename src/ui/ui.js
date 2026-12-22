@@ -69,6 +69,7 @@ const GameUI = class {
     this.viewThreat = 0;
     this.recTab = "milestones";
     this.codexTab = "areas";
+    this.later = [];
     this.banishMode = false;
     this.chooseScroll = { left: 0, top: 0 };
     this.hudCache = {};
@@ -236,7 +237,13 @@ const GameUI = class {
       const up = upgradesById[btn.dataset.up],
         lv = world.up[btn.dataset.up] || 0;
       if (up) {
-        const tag = up.boss ? "Boss Reward" : up.evo ? "Master Craft" : up.repeat ? `\xD7${lv}` : `Lv ${lv}/${up.max}`;
+        const tag = up.boss
+          ? "Guardian Reward"
+          : up.evo
+            ? "Master Craft"
+            : up.repeat
+              ? `\xD7${lv}`
+              : `Lv ${lv}/${up.max}`;
         info.innerHTML = `<b>${escapeHtml(up.name)}</b> <span class="lv">${escapeHtml(tag)}</span> — ${escapeHtml(up.desc(Math.max(0, lv - 1)))}`;
         info.hidden = false;
       }
@@ -679,12 +686,20 @@ const GameUI = class {
       buttons: [{ label: "OK", value: true, cls: "primary" }],
     });
   }
+  // A message never covers a page being read: while the run's HUD is covered by a storybook page it waits, and
+  // showLater() brings it out one at a time on the HUD, or on the results page
   toast(text, cls = "", ms = 2900) {
-    const hud = getById("hud");
+    const hud = getById("hud"),
+      covered = !hud.hidden && hud.style.visibility === "hidden";
     let box = getById("toasts");
+    if (covered && !this.g.paused && ["dialog", "settings", "choose", "over"].every((id) => getById(id).hidden)) {
+      this.later = [...this.later, { text, cls, ms }].slice(-3);
+      return;
+    }
     if (!getById("dialog").hidden) box = getById("toasts");
     else if (!getById("settings").hidden) box = getById("settingsNotices");
     else if (!getById("choose").hidden) box = getById("chooseNotices");
+    else if (!getById("over").hidden) box = getById("overNotices");
     else if (!hud.hidden && hud.style.visibility !== "hidden" && !this.g.paused && !hud.classList.contains("editing"))
       box = getById("hudNotices");
     const el = document.createElement("div");
@@ -698,6 +713,10 @@ const GameUI = class {
       box.replaceChildren(el);
     }
     setTimeout(() => el.remove(), ms + 50);
+  }
+  showLater() {
+    const next = this.later.shift();
+    if (next) this.toast(next.text, next.cls, next.ms);
   }
   banner(big, small, cls = "", ms = 2200) {
     let el = getById("banner");

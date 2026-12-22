@@ -17,6 +17,8 @@ export function showWaysideHint(ui, world) {
   if (!box) return;
   const text = `${waysideName(world)} waits nearby. Walk over to talk, or walk on.`;
   if (getById("waysideHintText").textContent !== text) getById("waysideHintText").textContent = text;
+  // the visitor's hint and the land's title card share the same strip of a phone screen
+  if (box.hidden) ui.clearTitleCard();
   box.hidden = false;
 }
 export function hideWaysideHint() {

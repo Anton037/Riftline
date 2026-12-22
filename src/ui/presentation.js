@@ -87,11 +87,11 @@ export const RL_BIOME_CARD = {
   blossomMeadow:
     "A sunny spring orchard of blossom trees, beehives and hay bales, home to Bumblebees, Hedgehogs, Snapdragons and Acorn Lobbers. Weave between the trees and step clear of Pollen-dusted puffs.",
   snowRidge:
-    "Slippery glacier ice makes both you and Snow Ridge constructs slide. Watch for Longshot sightlines and Crystal Tower prism beams.",
+    "Frozen water makes you and the creatures slide. Watch for a Longshot's aiming line, and move behind a Crystal Tower when it sweeps its beam.",
   mossBog:
-    "Heavy mud drags your stride and acid pools burn, but enemies in acid take 25% more damage. Focus Moss Healers and Mushroom Nests early.",
+    "Heavy mud slows your stride and acid pools burn, but enemies in acid take 25% more damage. Focus Moss Healers and Mushroom Nests early.",
   starHall:
-    "Astral portals warp you, enemies, and your shots (dealing +20% damage through portals). Stay mobile against teleporting Star Hall hunters.",
+    "Astral portals warp you, enemies, and your shots (dealing +20% damage through portals). Keep moving: Blink Blades and Star Ghosts appear where you stood.",
   emberHill:
     "A volcanic forge of Iron Golems, Mine Carts, and Cinder Slingers. Shoot dropped bombs to detonate them against enemies and Ember King.",
   sunDunes:

@@ -96,7 +96,7 @@ test("entering Endless writes the exact reward checkpoint before the next frame"
   assert.ok(saved.run.offer.length > 0);
   assert.equal(saved.shards, 50);
   await page.reload();
-  assert.match(await page.locator("#continueBtn").textContent(), /BOSS REWARD/i);
+  assert.match(await page.locator("#continueBtn").textContent(), /GUARDIAN REWARD/i);
   await press("#continueBtn");
   await page.locator("#choose").waitFor();
   assert.equal(await page.locator("#chooseEyebrow").textContent(), "Star Heart Defeated");

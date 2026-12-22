@@ -36,8 +36,9 @@ export const GUARDIAN_LAND = {
   starHeart: "starHall",
 };
 
-const wrap = (body, label) =>
-  `<svg class="story-art" viewBox="0 0 320 180" role="img" aria-label="${label}"><g fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
+// top: where the drawing starts, so no empty sky pushes the text down the page
+const wrap = (body, label, top = 50) =>
+  `<svg class="story-art" viewBox="0 ${top} 320 ${176 - top}" role="img" aria-label="${label}"><g fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
 
 // A little lantern: x, y is the foot; lit adds the warm halo
 export function lantern(x, y, s = 1, lit = true, tint = WASH) {
@@ -119,21 +120,25 @@ export function storyArt(key) {
       return wrap(
         `${hills}<path d="M20 26 q90 30 150 20 t140 34" stroke-dasharray="5 5"/><path d="M226 24 l-50 64" stroke="${WASH}" stroke-width="3"/>${landIcon("starHall", 232, 20, 0.9)}${SIX.map((_, i) => lantern(34 + i * 50, 150 - (i % 2) * 6, 0.8, false)).join("")}`,
         "A falling star tears the sky",
+        0,
       );
     case "keeper":
       return wrap(
         `${hills}<path d="M10 40 q100 40 300 10" stroke-dasharray="5 5" opacity="0.7"/>${keeper(150, 152, 2.2)}`,
         "The Lantern Keeper with the last flame",
+        34,
       );
     case "close":
       return wrap(
         `${hills}<path d="M20 40 q140 36 280 6" stroke-dasharray="2 8" stroke="${WASH}" stroke-width="3"/>${landIcon("starHall", 160, 92, 1.6)}`,
         "The tear in the sky closes",
+        34,
       );
     case "riftline":
       return wrap(
         `${hills}${Array.from({ length: 7 }, (_, i) => lantern(30 + i * 44, 70 + Math.sin(i * 0.9) * 14, 0.7)).join("")}`,
         "A line of lanterns across the sky",
+        28,
       );
     case "camp":
       return wrap(
@@ -178,5 +183,5 @@ export function mapSvg(route, done, boons = []) {
       return `<g class="map-stop ${state}">${landIcon(id, x, y - 30, 0.9)}${lantern(x, y + 4, 0.62, i < done && !taken, LAND_TINT[id])}<text x="${x}" y="${y + 18}" text-anchor="middle">${biomesById[id]?.name || id}</text></g>`;
     })
     .join("");
-  return `<svg class="expedition-map" viewBox="0 0 384 196" role="img" aria-label="Expedition map"><g fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="map-road" d="${road}" stroke-dasharray="3 6" opacity="0.75"/>${stops}<g class="map-walker"><circle r="10" fill="url(#rlGlow)" stroke="none"/><circle r="3.2" fill="${WASH}" stroke="${INK}" stroke-width="1.2"/><animateMotion dur="2.6s" fill="freeze" begin="0.4s" path="${legPath}" calcMode="spline" keyTimes="0;1" keySplines="0.45 0 0.3 1"/></g></g></svg>`;
+  return `<svg class="expedition-map" viewBox="-10 0 404 196" role="img" aria-label="Expedition map"><g fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="map-road" d="${road}" stroke-dasharray="3 6" opacity="0.75"/>${stops}<g class="map-walker"><circle r="10" fill="url(#rlGlow)" stroke="none"/><circle r="3.2" fill="${WASH}" stroke="${INK}" stroke-width="1.2"/><animateMotion dur="2.6s" fill="freeze" begin="0.4s" path="${legPath}" calcMode="spline" keyTimes="0;1" keySplines="0.45 0 0.3 1"/></g></g></svg>`;
 }

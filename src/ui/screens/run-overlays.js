@@ -156,7 +156,7 @@ export function showChoose(ui, world) {
       : world.offerKind === "treasure"
         ? "A Forgotten Cache"
         : `${stepLabel(world.wave, world.endless)} Cleared`;
-  getById("chooseTitle").textContent = bossReward ? "Choose a Boss Reward" : "Choose a Craft";
+  getById("chooseTitle").textContent = bossReward ? "Choose a Guardian Reward" : "Choose a Craft";
   getById("chooseFirstHint").hidden = bossReward || world.wave !== 1;
   let hpFrac = clamp(world.player.hp / world.stats.maxHp, 0, 1);
   getById("chooseHp").style.transform = `scaleX(${hpFrac})`;
@@ -173,7 +173,7 @@ export function renderNextWave(ui, world) {
   const next = world.previewWave(world.wave + 1),
     chips = [[next.boss ? "Next: Guardian" : next.newBiome ? "Next: new land" : "Next: the map", ""]];
   if (next.newBiome) chips.push([`Entering ${biomesById[next.biome].name}`, "biome"]);
-  if (next.boss) chips.push([`Boss \u00b7 ${bossDefs[next.boss] ? bossDefs[next.boss].name : next.boss}`, "boss"]);
+  if (next.boss) chips.push([`Guardian \u00b7 ${bossDefs[next.boss] ? bossDefs[next.boss].name : next.boss}`, "boss"]);
   if (next.mutator && MUTATORS[next.mutator]) chips.push([`Modifier \u00b7 ${MUTATORS[next.mutator].name}`, "mut"]);
   box.innerHTML = chips.map(([text, cls]) => `<span class="nw ${cls}">${escapeHtml(text)}</span>`).join("");
 }
@@ -238,7 +238,7 @@ export function renderCards(ui, world, { resetScroll = false } = {}) {
         crest = tierCrests[up.rarity] || "",
         tierName = (rarityNames[up.rarity] || "").toUpperCase(),
         tag = up.boss
-          ? `${crest} ${bossDefs[up.boss] ? bossDefs[up.boss].name.toUpperCase() : "BOSS"} \xB7 BOSS REWARD`
+          ? `${crest} GUARDIAN REWARD`
           : up.evo
             ? `${crest} MASTER CRAFT`
             : up.repeat
@@ -256,11 +256,11 @@ export function renderCards(ui, world, { resetScroll = false } = {}) {
       } else if (id === "bellWave") {
         effect = level
           ? "Longer combos. Bigger, more frequent blasts."
-          : "Long combos and repeated boss hits release a blast.";
+          : "Long combos and repeated Guardian hits release a blast.";
       }
       const seal = up.boss ? `<span class="seal" aria-hidden="true">${iconSvg("star")}</span>` : "";
       const protectedReward = ui.banishMode && world.offerBoss && id === world.offerExclusive;
-      return `<button class="card r${up.rarity}" data-pick="${id}"${protectedReward ? " disabled" : ""}>${seal}<span class="cico">${iconSvg(up.icon)}</span><span><span class="ctop"><b>${escapeHtml(up.name)}<span class="kbd-hint" aria-hidden="true">${index + 1}</span></b><span class="lv">${escapeHtml(tag)}</span></span><span class="craft-effect" title="${escapeHtml(up.desc(level))}">${escapeHtml(keepUnits(effect))}</span>${delta}${evo}</span></button>`;
+      return `<button class="card paper r${up.rarity}" data-pick="${id}"${protectedReward ? " disabled" : ""}>${seal}<span class="cico">${iconSvg(up.icon)}</span><span><span class="ctop"><b>${escapeHtml(up.name)}<span class="kbd-hint" aria-hidden="true">${index + 1}</span></b><span class="lv">${escapeHtml(tag)}</span></span><span class="craft-effect" title="${escapeHtml(up.desc(level))}">${escapeHtml(keepUnits(effect))}</span>${delta}${evo}</span></button>`;
     })
     .join("");
   for (let card of cards.querySelectorAll("[data-pick]")) {
@@ -416,6 +416,7 @@ export function openPauseSettings(ui) {
 
 export function showOver(ui, result) {
   const overEl = getById("over");
+  getById("toasts").replaceChildren();
   overEl.classList.toggle("is-win", !!result.win);
   overEl.classList.toggle("is-lose", !result.win);
   const rules = threatLevels[result.threat].name;
@@ -439,7 +440,7 @@ export function showOver(ui, result) {
     ["Reached", stepLabel(result.wave, result.endless).replace(" \u00b7 ", " ")],
     ["Time", formatTime(result.time)],
     ["Kills", result.kills],
-    ["Bosses", result.bosses],
+    ["Guardians", result.bosses],
     ["Best combo", "\xD7" + formatCount(result.bestCombo || 0)],
   ]
     .map(([label, value]) => `<div class="cell"><div class="k">${label}</div><div class="v">${value}</div></div>`)
@@ -468,6 +469,7 @@ export function showOver(ui, result) {
   // R picks Endless when it is offered, so only one button may claim the key in its tooltip
   getById("retryBtn").title = result.canEndless ? "Play again" : "Play again (R)";
   overEl.hidden = false;
+  ui.showLater();
   ui.countUp(getById("payTotal"), result.total);
 }
 
@@ -588,7 +590,7 @@ export function biomeCard(ui, biome, wave, ms = 9000) {
   holdTitleCard(
     ui,
     "biome",
-    `<div class="tcard biome hold" data-biome="${escapeHtml(info.id)}" style="--bc:${info.color}"><div class="tc-band"><div class="tc-eye">${wave ? `Land ${escapeHtml(Math.floor((wave - 1) / 7) + 1)} \xB7 ` : ""}Entering</div><div class="tc-name">${escapeHtml(info.name)}</div>${info.hazard ? `<div class="tc-haz">${escapeHtml(info.hazard)}</div>` : ""}${info.boss ? `<div class="tc-boss"><span>Boss</span>${escapeHtml(info.boss)}</div>` : ""}</div></div>`,
+    `<div class="tcard biome hold" data-biome="${escapeHtml(info.id)}" style="--bc:${info.color}"><div class="tc-band"><div class="tc-eye">${wave ? `Land ${escapeHtml(Math.floor((wave - 1) / 7) + 1)} \xB7 ` : ""}Entering</div><div class="tc-name">${escapeHtml(info.name)}</div>${info.hazard ? `<div class="tc-haz">${escapeHtml(info.hazard)}</div>` : ""}${info.Guardian ? `<div class="tc-boss"><span>Boss</span>${escapeHtml(info.boss)}</div>` : ""}</div></div>`,
     2500,
     ms,
   );
@@ -601,13 +603,13 @@ export function bossCard(ui, id, biome, ms = 9000) {
   if (!boss) return null;
   // the eyebrow already reads "Boss · <area>": skip a subtitle that only repeats it ("Boss of <area>")
   const subtitle =
-    boss.title && !(biome && boss.title.toLowerCase() === `boss of ${biome.name}`.toLowerCase())
+    boss.title && !(biome && boss.title.toLowerCase() === `guardian of ${biome.name}`.toLowerCase())
       ? `<i class="tc-line"></i><div class="tc-title">${escapeHtml(boss.title)}</div>`
       : "";
   holdTitleCard(
     ui,
     "boss",
-    `<div class="tcard boss hold" data-boss="${escapeHtml(id)}" style="--bc:${rlHex(boss.color)}"><div class="tc-panel"><i class="tc-accent"></i><div class="tc-eye">Boss${biome ? " \xB7 " + escapeHtml(biome.name) : ""}</div><div class="tc-name">${escapeHtml(boss.name)}</div>${subtitle}</div></div>`,
+    `<div class="tcard boss hold" data-boss="${escapeHtml(id)}" style="--bc:${rlHex(boss.color)}"><div class="tc-panel"><i class="tc-accent"></i><div class="tc-eye">Guardian${biome ? " \xB7 " + escapeHtml(biome.name) : ""}</div><div class="tc-name">${escapeHtml(boss.name)}</div>${subtitle}</div></div>`,
     2800,
     ms,
   );

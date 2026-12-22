@@ -1,4 +1,4 @@
-// Star Hall enemy models: each pushes its parts onto body (lit) and glow (emissive).
+// Star Hall enemy models, in rose, silver, sky and apricot because the floor is violet: each pushes its parts onto body (lit) and glow (emissive).
 import {
   IVORY,
   CREAM,
@@ -19,9 +19,9 @@ import { TAU } from "../../../core/util.js";
 
 export const STARHALL_ENEMIES = {
   blinkBlade(accent, body, glow) {
-    // Hooded moon duelist: pale mask in a violet cowl, split cape and two crescent blades held wide
-    const COWL = 0x8a6cd0,
-      LINING = 0xff9ccc;
+    // Hooded moon duelist: pale mask in a rose cowl, split cape and two crescent blades held wide
+    const COWL = 0xe8607e,
+      LINING = 0xffd6a0;
     const blade = (side) =>
       [-1, 0, 1].map((k) =>
         part(G_OCT, IVORY, {
@@ -183,9 +183,9 @@ export const STARHALL_ENEMIES = {
     );
   },
   starSpider(accent, body, glow) {
-    // Night-sky spider: a big starry abdomen, small head and eight arched legs tipped in gold
-    const SILK = 0xb88ae0,
-      NIGHT = 0x6a4fb0;
+    // Star spider: a big sky-blue abdomen with a constellation, small head and eight arched legs tipped in gold
+    const SILK = 0xdce4ff,
+      NIGHT = 0x3f94d4;
     body.push(
       part(G_SPH, NIGHT, { x: -0.42, y: 0.86, sx: 1.06, sy: 0.96, sz: 0.98, anim: [4, 0.86, -0.42, -0.9] }),
       part(G_SPH, SILK, { x: 0.18, y: 0.7, sx: 0.56, sy: 0.46, sz: 0.54 }),
@@ -243,9 +243,9 @@ export const STARHALL_ENEMIES = {
     );
   },
   astralOrb(accent, body, glow) {
-    // Living planet: a banded lilac globe with a sleepy face, one tilted ring and two little moons in orbit
-    const GLOBE = 0xb48cf0,
-      BAND = 0x7a58c8;
+    // Living planet: a banded apricot globe with a sleepy face, one tilted ring and two little moons in orbit
+    const GLOBE = 0xf6a878,
+      BAND = 0xd06a50;
     body.push(
       part(G_SPH, GLOBE, { y: 1.08, sx: 0.98, sy: 0.98, sz: 0.98 }),
       part(G_TOR_SM, BAND, { y: 1.42, rx: Math.PI / 2, sx: 0.58, sy: 0.58, sz: 0.5 }),

@@ -74,6 +74,13 @@ on one shared clock (never within 1.1 s of another sound), and the nearest hazar
 in `src/audio/local.js`). In Blossom Meadow, the windmill's creak, the apiary's bees, the brook and the grove's wooden chimes
 play from the shared landmark stations. Combat sounds share lanes (`LANES` in `src/audio/event-router.js`) and reward chimes
 take turns (`rewardTurn`), so busy fights thin out instead of stacking.
+
+The interface has two materials. `src/styles/paper.css` turns every page the player stops to read into storybook paper
+(class `paper`, with `sheet` for a centred one); `src/styles/tokens.css` holds the dark lantern glass for everything over the
+living 3D scene. Give a new page one of these two and no colours of its own. Notices wait in `ui.later` while a page covers
+the HUD. `src/render/arena-cover-props.js` builds the cover of the five later lands from named objects and draws each one in
+until it fits its collision. `docs/QUALITY_PROMPT.md` is the brief for keeping all of this in one style.
+
 Asset credits and third-party notices ship under `public/`.
 
 The final screen pass also applies the per-biome colour grade, the boss-phase shift, the low-HP colour drain and the

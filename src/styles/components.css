@@ -443,7 +443,7 @@ textarea::-webkit-scrollbar-thumb {
   flex: 1;
   height: 4px;
   border-radius: 2px;
-  background: rgba(255, 244, 224, 0.16);
+  background: var(--track);
 }
 .stat .segs i.on {
   background: color-mix(in oklab, var(--wc, var(--cyan)) 55%, var(--amber));
@@ -459,7 +459,7 @@ textarea::-webkit-scrollbar-thumb {
   width: 14px;
   height: 4px;
   border-radius: 2px;
-  background: rgba(255, 244, 224, 0.16);
+  background: var(--track);
 }
 .pips i.on {
   background: var(--amber);
