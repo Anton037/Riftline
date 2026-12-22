@@ -460,7 +460,7 @@ export function consume(renderer, events, world, opts) {
             renderer.ring(ev.x, ev.y, 0.25, 2.35, goldColor, 0.32, 0.12);
             renderer.burst(ev.x, ev.y, 0.8, 10, 6.5, goldColor, 0.38, 0.22, { spark: true, up: 3.2, drag: 3.5 });
           }
-          // Family-specific tactile death pops (crystal shatter, spore mist, arcane wisps, clockwork sparks)
+          // Family-specific tactile death pops (crystal shatter, spore mist, arcane wisps, ember sparks)
           if (material === "crystal") {
             renderer.burst(ev.x, ev.y, 0.72, 7, 7.2, hexColor(0xcff6ff), 0.42, 0.22, {
               spark: true,
@@ -655,12 +655,14 @@ export function consume(renderer, events, world, opts) {
             ev.pts[i + 1],
             ev.pts[i + 2],
             ev.pts[i + 3],
-            hexColor(FINISH.copper),
-            0.24,
-            0.1,
+            hexColor(0xffa63c),
+            0.26,
+            0.19,
             0.64,
             0.24,
           );
+          // a white-hot core inside the amber arc, so the jump reads on bright and dark ground alike
+          renderer.line(ev.pts[i], ev.pts[i + 1], ev.pts[i + 2], ev.pts[i + 3], whiteColor, 0.2, 0.07, 0.66, 0.24);
         }
         break;
       case "zap":

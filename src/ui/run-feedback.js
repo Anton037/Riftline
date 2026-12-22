@@ -1,4 +1,5 @@
 // Wave banners, introductions, tutorials and combat sound cues.
+import { stepLabel } from "../data/biomes.js";
 import { biomeVariants, eliteAffixes, RL_ENEMY_TIPS, enemyDefs, bossDefs } from "../data/enemies.js";
 import { MUTATORS } from "../core/mutators.js";
 import { upgradesById } from "../data/upgrades.js";
@@ -230,7 +231,12 @@ export function createRunFeedback({ store, game, input, overlay, renderer, sound
           );
           break;
         case "cleared":
-          ui.banner(ev.boss ? "Boss Defeated" : "Cleared", ev.flawless ? "Flawless" : `Wave ${ev.n}`, "good", 1500);
+          ui.banner(
+            ev.boss ? "Boss Defeated" : "Cleared",
+            ev.flawless ? "Flawless" : stepLabel(ev.n, world.endless),
+            "good",
+            1500,
+          );
           // the boss track resolves first: switching to "quiet" while it still played cut it in 25 ms and the
           // bossDown event (handled later in the same frame) found nothing left to resolve
           if (ev.boss) sound.bossEnd();

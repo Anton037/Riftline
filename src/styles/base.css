@@ -159,6 +159,8 @@ h2 {
 .card b,
 .screen.page h2,
 .center-col h2,
+.choose-head h2,
+.bestiary .topbar h2,
 .over-title,
 .bn .big,
 .rotate-title,
@@ -167,6 +169,7 @@ h2 {
   font-weight: 400;
   letter-spacing: 0.01em;
   text-transform: none;
+  font-variant-numeric: lining-nums;
 }
 .num {
   font-family: var(--display);

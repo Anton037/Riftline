@@ -84,3 +84,53 @@ test("kill chain: quick kills climb, a pause resets", async () => {
   assert.equal(advanceKillChain(st, 0.6), 3);
   assert.equal(advanceKillChain(st, 0.6 + KILL_CHAIN_WINDOW + 0.01), 1);
 });
+
+test("a Star Ghost holds still on a locked line before it rushes, and throwers warn before they shoot", async () => {
+  const { World } = await import("../src/core/world.js");
+  const { GHOST_WINDUP, GLINT_WINDUP } = await import("../src/core/enemy-ai.js");
+  const arena = (type) => {
+    const world = new World({ seed: 4, weapon: "lanternGun", threat: 0, ws: {} });
+    world.startWave(1);
+    world.plan = [];
+    world.planIdx = world.planTotal = 0;
+    world.enemies.length = 0;
+    world.god = true;
+    const enemy = world.spawnEnemy(type, world.player.x + 6, world.player.y, {});
+    enemy.hp = enemy.maxHp = 1e9;
+    enemy.t = 0;
+    return { world, enemy };
+  };
+  const step = (world) => world.step(1 / 60, { mx: 0, my: 0, ax: 0, ay: 0, auto: false });
+  {
+    const { world, enemy } = arena("starGhost");
+    let held = 0,
+      line = null;
+    for (let i = 0; i < 1200 && !(line !== null && enemy.st === 2); i++) {
+      step(world);
+      if (enemy.st === 3) {
+        assert.equal(enemy.ghost, false, "it can be hit while it waits");
+        line ??= enemy.ta;
+        assert.equal(enemy.ta, line, "the line stays locked");
+        held += 1 / 60;
+      }
+    }
+    assert.ok(held > GHOST_WINDUP - 0.05, `held for ${held.toFixed(2)} s`);
+    assert.ok(Math.abs(Math.cos(line) * enemy.vy - Math.sin(line) * enemy.vx) < 0.5, "it rushes along that line");
+  }
+  for (const type of ["cinderSlinger", "sunLancer"]) {
+    const { world, enemy } = arena(type);
+    let warned = -1,
+      fired = -1;
+    for (let i = 0; i < 1200 && fired < 0; i++) {
+      world.fx.length = 0;
+      step(world);
+      for (const ev of world.fx) {
+        if (ev.type !== type) continue;
+        if (ev.k === "charge" && warned < 0) warned = i;
+        if (ev.k === "eshot") fired = i;
+      }
+    }
+    assert.ok(enemy.hp > 0 && warned >= 0 && fired > warned, `${type} warned at ${warned}, fired at ${fired}`);
+    assert.ok((fired - warned) / 60 > GLINT_WINDUP[type] - 0.05, `${type} gives its full warning`);
+  }
+});

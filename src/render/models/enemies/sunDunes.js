@@ -1,152 +1,155 @@
 // Sun Dunes enemy models: each pushes its parts onto body (lit) and glow (emissive).
 import {
-  part,
-  G_TOR_SM,
-  BRASS,
-  G_DOME,
-  CHITIN_DARK,
-  G_OCT,
-  G_CONE6,
-  G_CYL6,
-  G_ROBE,
-  IRON,
-  BRONZE,
   IVORY,
-  G_BEV,
-  G_BOX,
-  G_POT,
-  G_CYL8,
-  G_BELL,
+  CREAM,
+  BRASS,
   COPPER,
-  G_DRILL,
+  IRON,
   NAVY_ROBE,
-  VERMILION,
+  CHITIN_DARK,
+  SOCKET,
+  G_BEV,
+  G_OCT,
+  G_CYL8,
+  G_CYL6,
+  G_CONE6,
+  G_SPH,
+  G_TOR_SM,
+  G_POT,
+  G_ROBE,
   G_LANTERN,
+  G_DOME,
+  part,
+  eyePair,
 } from "../kit.js";
+import { TAU } from "../../../core/util.js";
 
 export const SUNDUNES_ENEMIES = {
   wildBoar(accent, body, glow) {
-    // Low-slung forged-iron & bronze boar-ram chariot with spinning brass drive-wheels, tusks & twin exhaust bells
+    // Barrel-chested bristleback boar: low head, upswept tusks, bristle mane and four trotting legs
+    const HIDE = 0x6e5660,
+      HIDE_DARK = 0x362a32,
+      SNOUT = 0xe2a08c;
     body.push(
-      part(G_CONE6, IVORY, { x: 0.34, y: 0.52, rz: -Math.PI / 2, sx: 0.92, sy: 1.18, sz: 1.04 }),
-      part(G_DOME, BRONZE, { x: -0.22, y: 0.32, sx: 0.96, sy: 0.64, sz: 1.02 }),
-      part(G_CYL8, IRON, {
-        x: 0.16,
-        y: 0.26,
-        z: -0.58,
-        rx: Math.PI / 2,
-        sx: 0.52,
-        sy: 0.16,
-        sz: 0.52,
-        anim: [6, 0.26, 0.16, 9.5],
-      }),
-      part(G_BOX, BRASS, { x: 0.16, y: 0.26, z: -0.66, sx: 0.44, sy: 0.08, sz: 0.05, anim: [6, 0.26, 0.16, 9.5] }),
-      part(G_CYL8, IRON, {
-        x: 0.16,
-        y: 0.26,
-        z: 0.58,
-        rx: Math.PI / 2,
-        sx: 0.52,
-        sy: 0.16,
-        sz: 0.52,
-        anim: [6, 0.26, 0.16, 9.5],
-      }),
-      part(G_BOX, BRASS, { x: 0.16, y: 0.26, z: 0.66, sx: 0.44, sy: 0.08, sz: 0.05, anim: [6, 0.26, 0.16, 9.5] }),
-      part(G_CYL8, BRASS, {
-        x: -0.38,
-        y: 0.24,
-        z: -0.58,
-        rx: Math.PI / 2,
-        sx: 0.48,
-        sy: 0.16,
-        sz: 0.48,
-        anim: [6, 0.24, -0.38, 10.5],
-      }),
-      part(G_BOX, IRON, { x: -0.38, y: 0.24, z: -0.66, sx: 0.4, sy: 0.08, sz: 0.05, anim: [6, 0.24, -0.38, 10.5] }),
-      part(G_CYL8, BRASS, {
-        x: -0.38,
-        y: 0.24,
-        z: 0.58,
-        rx: Math.PI / 2,
-        sx: 0.48,
-        sy: 0.16,
-        sz: 0.48,
-        anim: [6, 0.24, -0.38, 10.5],
-      }),
-      part(G_BOX, IRON, { x: -0.38, y: 0.24, z: 0.66, sx: 0.4, sy: 0.08, sz: 0.05, anim: [6, 0.24, -0.38, 10.5] }),
-      part(G_CONE6, BRASS, { x: 0.76, y: 0.46, z: -0.4, ry: -0.22, rz: -1.42, sx: 0.18, sy: 0.58, sz: 0.18 }),
-      part(G_CONE6, BRASS, { x: 0.76, y: 0.46, z: 0.4, ry: 0.22, rz: -1.42, sx: 0.18, sy: 0.58, sz: 0.18 }),
-      part(G_BELL, COPPER, {
-        x: -0.58,
-        y: 0.52,
-        z: -0.26,
-        rz: Math.PI / 2,
-        sx: 0.28,
-        sy: 0.28,
-        sz: 0.28,
-        anim: [4, 0.52, -0.58, 0.0],
-      }),
-      part(G_BELL, COPPER, {
-        x: -0.58,
-        y: 0.52,
-        z: 0.26,
-        rz: Math.PI / 2,
-        sx: 0.28,
-        sy: 0.28,
-        sz: 0.28,
-        anim: [4, 0.52, -0.58, 0.0],
+      part(G_SPH, HIDE, { x: -0.2, y: 0.62, sx: 1.24, sy: 0.86, sz: 0.86 }),
+      part(G_SPH, HIDE, { x: 0.2, y: 0.68, sx: 0.84, sy: 0.88, sz: 0.88 }),
+      part(G_SPH, HIDE, { x: 0.62, y: 0.58, sx: 0.66, sy: 0.6, sz: 0.6 }),
+      part(G_CYL8, SNOUT, { x: 0.94, y: 0.5, rz: -Math.PI / 2, sx: 0.34, sy: 0.24, sz: 0.36 }),
+      part(G_SPH, HIDE_DARK, { x: 1.06, y: 0.52, z: -0.08, sx: 0.05, sy: 0.1, sz: 0.07 }),
+      part(G_SPH, HIDE_DARK, { x: 1.06, y: 0.52, z: 0.08, sx: 0.05, sy: 0.1, sz: 0.07 }),
+      ...Array.from({ length: 6 }, (_, i) =>
+        part(G_CONE6, i % 2 ? HIDE_DARK : 0x54424c, {
+          x: 0.48 - i * 0.22,
+          y: 1.12 - Math.abs(i - 1.5) * 0.05,
+          rz: 0.5,
+          sx: 0.24,
+          sy: 0.42,
+          sz: 0.14,
+        }),
+      ),
+      ...[-1, 1].flatMap((side) => [
+        // Two-piece tusk: out from the jaw, then hooked up
+        part(G_CONE6, CREAM, {
+          x: 0.86,
+          y: 0.42,
+          z: side * 0.27,
+          rx: side * 0.5,
+          rz: -0.9,
+          sx: 0.16,
+          sy: 0.34,
+          sz: 0.16,
+        }),
+        part(G_CONE6, CREAM, { x: 0.98, y: 0.58, z: side * 0.32, rz: -0.1, sx: 0.13, sy: 0.4, sz: 0.13 }),
+        part(G_CONE6, HIDE_DARK, {
+          x: 0.44,
+          y: 0.96,
+          z: side * 0.28,
+          rx: side * 0.5,
+          rz: 0.3,
+          sx: 0.22,
+          sy: 0.3,
+          sz: 0.12,
+        }),
+        ...[0.32, -0.52].flatMap((lx, i) => {
+          const anim = [2, 0.44, lx, (i ? 0 : Math.PI) + (side > 0 ? Math.PI : 0)];
+          return [
+            part(G_CYL6, HIDE, { x: lx, y: 0.28, z: side * 0.27, sx: 0.24, sy: 0.4, sz: 0.24, anim }),
+            part(G_CYL6, HIDE_DARK, { x: lx + 0.02, y: 0.06, z: side * 0.27, sx: 0.24, sy: 0.12, sz: 0.24, anim }),
+          ];
+        }),
+      ]),
+      part(G_CONE6, HIDE_DARK, {
+        x: -0.86,
+        y: 0.78,
+        rz: 0.9,
+        sx: 0.09,
+        sy: 0.34,
+        sz: 0.09,
+        anim: [7, 0.74, -0.76, 5.0],
       }),
     );
-    glow.push(
-      part(G_BOX, 0xffffff, { x: -0.78, y: 0.52, sx: 0.12, sy: 0.24, sz: 0.62, anim: [4, 0.52, -0.78, 0.0] }),
-      part(G_OCT, 0xffffff, { x: 0.58, y: 0.72, sx: 0.24, sy: 0.22, sz: 0.28 }),
-    );
+    eyePair(body, glow, { x: 0.82, y: 0.74, z: 0.19, s: 0.15 });
   },
   burrowMole(accent, body, glow) {
-    // Stout bronze-and-iron mole-engine with GPU-spinning spiral brass auger cone, counter-rotating collar & roller treads
+    // Velvet star-nosed mole in a miner's helmet, with huge pink digging claws held out front
+    const VELVET = 0x6a4a68,
+      VELVET_LIGHT = 0x9a7490,
+      PINK = 0xf2928e;
     body.push(
-      part(G_POT, BRONZE, { x: -0.56, y: 0.56, rz: -Math.PI / 2, sx: 0.92, sy: 0.86, sz: 0.92 }),
-      part(G_BEV, IRON, { x: -0.18, y: 0.22, z: -0.5, sx: 0.88, sy: 0.24, sz: 0.22 }),
-      part(G_BEV, IRON, { x: -0.18, y: 0.22, z: 0.5, sx: 0.88, sy: 0.24, sz: 0.22 }),
-      // Rolling bronze tread wheels along both tracks
-      ...[-0.44, -0.18, 0.08].flatMap((tx) => [
-        part(G_CYL6, BRASS, { x: tx, y: 0.14, z: -0.5, rx: Math.PI / 2, sx: 0.22, sy: 0.26, sz: 0.22 }),
-        part(G_CYL6, BRASS, { x: tx, y: 0.14, z: 0.5, rx: Math.PI / 2, sx: 0.22, sy: 0.26, sz: 0.22 }),
-      ]),
-      part(G_DOME, IVORY, { x: -0.18, y: 0.88, sx: 0.58, sy: 0.28, sz: 0.62 }),
-      part(G_DRILL, BRASS, {
-        x: 0.18,
-        y: 0.56,
-        rz: -Math.PI / 2,
-        sx: 0.9,
-        sy: 1.08,
-        sz: 0.9,
-        anim: [5, 0.56, 0.0, 12.0],
+      part(G_SPH, VELVET, { x: -0.18, y: 0.6, sx: 1.2, sy: 1.06, sz: 1.08 }),
+      part(G_SPH, VELVET_LIGHT, { x: 0.06, y: 0.48, sx: 0.92, sy: 0.76, sz: 0.8 }),
+      part(G_SPH, VELVET, { x: 0.36, y: 0.76, sx: 0.66, sy: 0.6, sz: 0.66 }),
+      part(G_CONE6, VELVET_LIGHT, { x: 0.76, y: 0.7, rz: -Math.PI / 2, sx: 0.34, sy: 0.4, sz: 0.36 }),
+      // The star nose
+      ...Array.from({ length: 6 }, (_, i) => {
+        const a = (i * TAU) / 6;
+        return part(G_CONE6, PINK, {
+          x: 0.96,
+          y: 0.7 + Math.cos(a) * 0.12,
+          z: Math.sin(a) * 0.12,
+          rx: a,
+          sx: 0.1,
+          sy: 0.24,
+          sz: 0.1,
+        });
       }),
-      part(G_TOR_SM, COPPER, {
-        x: 0.2,
-        y: 0.56,
-        ry: Math.PI / 2,
-        sx: 0.94,
-        sy: 0.94,
-        sz: 0.94,
-        anim: [5, 0.56, 0.0, -7.5],
+      part(G_SPH, PINK, { x: 1.0, y: 0.7, sx: 0.16, sy: 0.16, sz: 0.16 }),
+      // Miner's helmet with a brim
+      part(G_DOME, BRASS, { x: 0.24, y: 0.96, rz: -0.12, sx: 0.66, sy: 0.38, sz: 0.68 }),
+      part(G_CYL8, BRASS, { x: 0.28, y: 0.98, rz: -0.12, sx: 0.82, sy: 0.06, sz: 0.8 }),
+      part(G_CYL8, IRON, { x: 0.55, y: 1.14, rz: -Math.PI / 2, sx: 0.2, sy: 0.12, sz: 0.2 }),
+      ...[-1, 1].flatMap((side) => {
+        const anim = [2, 0.62, 0.3, side > 0 ? Math.PI : 0];
+        return [
+          part(G_SPH, VELVET, { x: 0.4, y: 0.44, z: side * 0.52, sx: 0.42, sy: 0.34, sz: 0.32, anim }),
+          part(G_SPH, PINK, { x: 0.62, y: 0.34, z: side * 0.56, sx: 0.36, sy: 0.18, sz: 0.38, anim }),
+          ...[-1, 0, 1].map((k) =>
+            part(G_CONE6, CREAM, {
+              x: 0.86,
+              y: 0.32,
+              z: side * 0.56 + k * 0.12,
+              rz: -Math.PI / 2 - 0.18,
+              sx: 0.1,
+              sy: 0.32,
+              sz: 0.1,
+              anim,
+            }),
+          ),
+          part(G_SPH, PINK, {
+            x: -0.34,
+            y: 0.08,
+            z: side * 0.34,
+            sx: 0.42,
+            sy: 0.16,
+            sz: 0.24,
+            anim: [2, 0.4, -0.34, side > 0 ? 0 : Math.PI],
+          }),
+        ];
       }),
-      part(G_OCT, BRASS, { x: 0.34, y: 0.92, sx: 0.16, sy: 0.12, sz: 0.12, anim: [5, 0.56, 0.0, 12.0] }),
-      part(G_OCT, BRASS, { x: 0.34, y: 0.2, sx: 0.16, sy: 0.12, sz: 0.12, anim: [5, 0.56, 0.0, 12.0] }),
+      part(G_CONE6, PINK, { x: -0.84, y: 0.36, rz: 1.35, sx: 0.12, sy: 0.4, sz: 0.12, anim: [7, 0.36, -0.7, 4.0] }),
     );
-    glow.push(
-      part(G_TOR_SM, 0xffffff, {
-        x: 0.52,
-        y: 0.56,
-        ry: Math.PI / 2,
-        sx: 0.62,
-        sy: 0.62,
-        sz: 0.62,
-        anim: [5, 0.56, 0.0, 12.0],
-      }),
-      part(G_OCT, 0xffffff, { x: -0.18, y: 1.16, sx: 0.24, sy: 0.18, sz: 0.28 }),
-    );
+    eyePair(body, glow, { x: 0.64, y: 0.86, z: 0.2, s: 0.13 });
+    glow.push(part(G_SPH, 0xffffff, { x: 0.62, y: 1.14, sx: 0.12, sy: 0.17, sz: 0.17 }));
   },
   healingStone(accent, body, glow) {
     // Stacked stone dolmen arch (twin standing rune-monoliths + wide stone lintel) with swinging hanging censer
@@ -169,71 +172,111 @@ export const SUNDUNES_ENEMIES = {
     );
   },
   sandScarab(accent, body, glow) {
-    // Sun Dunes armored bronze-and-sunglass scarab with rhinoceros horn, dorsal ridge & hip-pivoted tripod legs
+    // Golden scarab: split wing cases, horned head and six jointed legs that reach the sand
+    const SHELL = 0xe0a030;
     body.push(
-      part(G_DOME, CHITIN_DARK, { x: -0.04, y: 0.3, sx: 0.92, sy: 0.44, sz: 0.78, anim: [4, 0.3, 0, -0.8] }),
-      part(G_DOME, accent, { x: -0.08, y: 0.46, sx: 0.8, sy: 0.48, sz: 0.68, anim: [4, 0.46, 0, -0.8] }),
-      part(G_BEV, BRASS, { x: -0.1, y: 0.72, sx: 0.68, sy: 0.14, sz: 0.16 }),
-      part(G_DOME, BRONZE, { x: 0.48, y: 0.36, sx: 0.44, sy: 0.36, sz: 0.48 }),
-      part(G_CONE6, BRONZE, { x: 0.78, y: 0.52, rz: -0.58, sx: 0.16, sy: 0.48, sz: 0.16 }),
-      part(G_CONE6, IVORY, { x: 0.74, y: 0.3, z: -0.22, rz: -Math.PI / 2 + 0.26, sx: 0.14, sy: 0.4, sz: 0.14 }),
-      part(G_CONE6, IVORY, { x: 0.74, y: 0.3, z: 0.22, rz: -Math.PI / 2 - 0.26, sx: 0.14, sy: 0.4, sz: 0.14 }),
-      ...Array.from({ length: 6 }, (_, i) => {
-        const side = i < 3 ? -1 : 1;
-        const idx = i % 3;
-        const lx = 0.28 - idx * 0.3;
-        return part(G_CYL6, BRONZE, {
-          x: lx,
-          y: 0.22,
-          z: side * 0.56,
-          rx: side * 0.62,
-          sx: 0.13,
-          sy: 0.44,
-          sz: 0.13,
-          anim: [2, 0.32, lx, ((idx + (side > 0 ? 1 : 0)) % 2) * Math.PI],
-        });
-      }),
+      part(G_SPH, CHITIN_DARK, { x: -0.08, y: 0.36, sx: 0.94, sy: 0.36, sz: 0.78 }),
+      ...[-1, 1].map((side) =>
+        part(G_SPH, SHELL, { x: -0.14, y: 0.48, z: side * 0.17, rx: side * 0.12, sx: 0.92, sy: 0.58, sz: 0.46 }),
+      ),
+      part(G_SPH, 0x2f8f80, { x: 0.3, y: 0.48, sx: 0.42, sy: 0.42, sz: 0.66 }),
+      part(G_SPH, CHITIN_DARK, { x: 0.56, y: 0.4, sx: 0.4, sy: 0.34, sz: 0.44 }),
+      part(G_CONE6, 0x2f8f80, { x: 0.78, y: 0.64, rz: -0.5, sx: 0.15, sy: 0.52, sz: 0.15 }),
+      ...[-1, 1].flatMap((side) =>
+        [0.3, 0, -0.32].flatMap((lx, i) => {
+          const anim = [2, 0.36, lx, ((i + (side > 0 ? 1 : 0)) % 2) * Math.PI];
+          return [
+            part(G_CYL6, CHITIN_DARK, {
+              x: lx,
+              y: 0.36,
+              z: side * 0.46,
+              rx: side * (Math.PI / 2 - 0.35),
+              sx: 0.1,
+              sy: 0.36,
+              sz: 0.1,
+              anim,
+            }),
+            part(G_CONE6, 0x6a4a34, {
+              x: lx,
+              y: 0.18,
+              z: side * 0.66,
+              rx: Math.PI - side * 0.3,
+              sx: 0.1,
+              sy: 0.42,
+              sz: 0.1,
+              anim,
+            }),
+          ];
+        }),
+      ),
     );
-    glow.push(
-      part(G_OCT, 0xffffff, { x: 0.56, y: 0.46, sx: 0.16, sy: 0.16, sz: 0.26 }),
-      part(G_OCT, 0xffffff, { x: -0.16, y: 0.8, sx: 0.24, sy: 0.14, sz: 0.22 }),
-    );
+    eyePair(body, glow, { x: 0.7, y: 0.46, z: 0.16, s: 0.13 });
+    glow.push(part(G_OCT, 0xffffff, { x: -0.2, y: 0.78, sx: 0.3, sy: 0.08, sz: 0.16 }));
   },
   sunLancer(accent, body, glow) {
-    // Sun Dunes desert-indigo prism-knight with brass sun-disc halo, bronze pauldrons & twin solar lances
+    // Hovering sun knight: cream tabard, bronze helm with a crest, a blazing sun disc behind and twin levelled lances
+    const TABARD = 0xf0e0b8,
+      TEAL = 0x2f8f8a;
     body.push(
-      part(G_ROBE, NAVY_ROBE, { x: 0, y: 0.62, sx: 0.66, sy: 0.9, sz: 0.66, anim: [4, 0.62, 0, -0.7] }),
-      part(G_TOR_SM, VERMILION, { x: 0, y: 0.72, rx: Math.PI / 2, sx: 0.64, sy: 0.64, sz: 0.64 }),
-      part(G_OCT, BRONZE, { x: 0, y: 1.08, sx: 0.58, sy: 0.46, sz: 0.66 }),
-      part(G_DOME, BRASS, { x: -0.02, y: 1.14, z: -0.44, rx: -0.35, sx: 0.32, sy: 0.24, sz: 0.32 }),
-      part(G_DOME, BRASS, { x: -0.02, y: 1.14, z: 0.44, rx: 0.35, sx: 0.32, sy: 0.24, sz: 0.32 }),
-      part(G_TOR_SM, BRASS, { x: -0.18, y: 1.46, ry: Math.PI / 2, sx: 0.74, sy: 0.74, sz: 0.74 }),
-      part(G_CONE6, accent, { x: 0.04, y: 1.48, sx: 0.4, sy: 0.48, sz: 0.4 }),
-      part(G_CONE6, BRASS, {
-        x: 0.64,
-        y: 0.94,
-        z: -0.46,
-        rz: -Math.PI / 2,
-        sx: 0.17,
-        sy: 0.98,
-        sz: 0.17,
-        anim: [4, 0.94, 0, 0.0],
+      part(G_ROBE, TABARD, { y: 0.3, sx: 0.72, sy: 0.82, sz: 0.72, anim: [4, 0.62, 0, -0.7] }),
+      part(G_TOR_SM, TEAL, { y: 0.38, rx: Math.PI / 2, sx: 0.7, sy: 0.7, sz: 0.7 }),
+      part(G_SPH, BRASS, { y: 1.0, sx: 0.58, sy: 0.46, sz: 0.64 }),
+      part(G_SPH, BRASS, { y: 1.12, z: -0.36, sx: 0.36, sy: 0.32, sz: 0.34 }),
+      part(G_SPH, BRASS, { y: 1.12, z: 0.36, sx: 0.36, sy: 0.32, sz: 0.34 }),
+      part(G_SPH, 0xd8963c, { x: 0.06, y: 1.42, sx: 0.5, sy: 0.54, sz: 0.5 }),
+      part(G_SPH, SOCKET, { x: 0.17, y: 1.41, sx: 0.36, sy: 0.24, sz: 0.4 }),
+      part(G_BEV, TEAL, { x: -0.04, y: 1.72, rz: 0.12, sx: 0.5, sy: 0.24, sz: 0.09 }),
+      // Sun disc and rays
+      part(G_TOR_SM, BRASS, { x: -0.3, y: 1.3, ry: Math.PI / 2, sx: 0.94, sy: 0.94, sz: 0.94 }),
+      ...Array.from({ length: 8 }, (_, i) => {
+        const a = (i * TAU) / 8;
+        return part(G_CONE6, 0xffc24a, {
+          x: -0.3,
+          y: 1.3 + Math.cos(a) * 0.64,
+          z: Math.sin(a) * 0.64,
+          rx: a,
+          sx: 0.13,
+          sy: 0.28,
+          sz: 0.13,
+        });
       }),
-      part(G_CONE6, BRASS, {
-        x: 0.64,
-        y: 0.94,
-        z: 0.46,
-        rz: -Math.PI / 2,
-        sx: 0.17,
-        sy: 0.98,
-        sz: 0.17,
-        anim: [4, 0.94, 0, 0.0],
-      }),
+      ...[-1, 1].flatMap((side) => [
+        part(G_CYL6, TEAL, {
+          x: 0.36,
+          y: 0.96,
+          z: side * 0.44,
+          rz: -Math.PI / 2,
+          sx: 0.09,
+          sy: 1.1,
+          sz: 0.09,
+          anim: [4, 0.96, 0, 0.0],
+        }),
+        part(G_CONE6, BRASS, {
+          x: 0.34,
+          y: 0.96,
+          z: side * 0.44,
+          rz: -Math.PI / 2,
+          sx: 0.28,
+          sy: 0.24,
+          sz: 0.28,
+          anim: [4, 0.96, 0, 0.0],
+        }),
+      ]),
     );
+    eyePair(body, glow, { x: 0.3, y: 1.42, z: 0.1, s: 0.12 });
     glow.push(
-      part(G_OCT, 0xffffff, { x: 0.3, y: 1.28, sx: 0.18, sy: 0.18, sz: 0.22 }),
-      part(G_OCT, 0xffffff, { x: 1.12, y: 0.94, z: -0.46, sx: 0.17, sy: 0.17, sz: 0.17, anim: [4, 0.94, 0, 0.0] }),
-      part(G_OCT, 0xffffff, { x: 1.12, y: 0.94, z: 0.46, sx: 0.17, sy: 0.17, sz: 0.17, anim: [4, 0.94, 0, 0.0] }),
+      ...[-1, 1].map((side) =>
+        part(G_CONE6, 0xffffff, {
+          x: 1.02,
+          y: 0.96,
+          z: side * 0.44,
+          rz: -Math.PI / 2,
+          sx: 0.17,
+          sy: 0.36,
+          sz: 0.17,
+          anim: [4, 0.96, 0, 0.0],
+        }),
+      ),
     );
   },
 };

@@ -9,6 +9,11 @@ const CARRIER_WINDUP = 0.32;
 const DART_WINDUP = 0.3;
 const SKATER_WINDUP = 0.28;
 const SCARAB_WINDUP = 0.25;
+const GHOST_WINDUP = 0.34;
+const HOPPER_WINDUP = 0.48;
+const MOLE_TUNNEL = 0.75;
+// Throwers that gather a visible glint before they let go, with the length of that beat.
+const GLINT_WINDUP = { cinderSlinger: 0.36, sunLancer: 0.4, astralOrb: 0.62 };
 
 const RL_KITERS = new Set([
   "snapdragon",
@@ -377,7 +382,7 @@ function updateLeaper(game, enemy, dt, ctx) {
       enemy.t -= dt;
       if (enemy.t <= 0 && alive) {
         enemy.st = 1;
-        enemy.t2 = 0.48;
+        enemy.t2 = HOPPER_WINDUP;
         enemy.ta = ang;
         game.emit("charge", { x: enemy.x, y: enemy.y, type: "bogHopper" });
       }
@@ -422,8 +427,8 @@ function updateLeaper(game, enemy, dt, ctx) {
   return true;
 }
 
-// Watch Tower ('turret'): walks into LOS, then anchors into a stationary belfry (speed = 0, -35% knockback taken)
-// that fires a 2-bolt chime salvo + a 3.2m radial brass shock-ring, only uprooting if the player stays out of range for 3.5s.
+// Watch Tower ('turret'): walks into LOS, then anchors into a rooted tower (speed = 0, -35% knockback taken)
+// that fires a 2-bolt chime salvo + a 3.2m radial shock-ring, only uprooting if the player stays out of range for 3.5s.
 function updateTurret(game, enemy, dt, ctx) {
   const { dist, ang, cdx, cdy, speed, alive } = ctx;
   const inRange = enemy.los && dist < 17.5;
@@ -440,7 +445,7 @@ function updateTurret(game, enemy, dt, ctx) {
     enemy.vy = 0;
     game.emit("plant", { x: enemy.x, y: enemy.y, type: "watchTower" });
   }
-  // Stationary anchored belfry
+  // Stationary rooted tower
   enemy.vx = 0;
   enemy.vy = 0;
   if (!inRange) {
@@ -478,7 +483,7 @@ function updateTurret(game, enemy, dt, ctx) {
             [1, 0.08],
           ];
       fireBarrels(game, enemy, enemy.ta, 19, enemy.dmg * 0.9, volley, 0.21);
-      // 3.2m radial brass shock-ring around the anchored belfry
+      // 3.2m radial shock-ring around the rooted tower
       game.hazard({
         x: enemy.x,
         y: enemy.y,
@@ -732,7 +737,7 @@ function updateSapper(game, enemy, dt, ctx) {
 }
 
 // Star Ghost ('starGhost'): while veiled (ghost = true), glides rapidly (8.5 m/s) toward the player's flank
-// leaving faint starlight footprints before materializing into its slash.
+// leaving faint starlight footprints, then materializes, holds for a readable beat and rushes along a locked line.
 function updatePhantom(game, enemy, dt, ctx) {
   const { dist, ang, cdx, cdy, speed, alive, player } = ctx;
   if (enemy.st === 0) {
@@ -769,12 +774,23 @@ function updatePhantom(game, enemy, dt, ctx) {
     enemy.t2 -= dt;
     if (enemy.t2 <= 0) {
       enemy.ghost = false;
+      enemy.st = 3;
+      enemy.t2 = GHOST_WINDUP;
+      enemy.ta = ang;
+      game.emit("blink", { x: enemy.x, y: enemy.y, small: true, in: true, phase: true, src: "starGhost" });
+    }
+  } else if (enemy.st === 3) {
+    // Solid again beside the Keeper: it hangs still with its heading locked for a beat, then rushes.
+    enemy.ghost = false;
+    dampVelocity(enemy, 0.6, dt);
+    enemy.face = turnToward(enemy.face, enemy.ta, 16 * dt);
+    enemy.t2 -= dt;
+    if (enemy.t2 <= 0) {
       enemy.st = 2;
       enemy.t2 = 0.32;
-      enemy.vx = Math.cos(ang) * 13.5;
-      enemy.vy = Math.sin(ang) * 13.5;
-      game.emit("blink", { x: enemy.x, y: enemy.y, small: true, in: true, phase: true, src: "starGhost" });
-      game.emit("edash", { x: enemy.x, y: enemy.y, a: ang, type: enemy.type });
+      enemy.vx = Math.cos(enemy.ta) * 13.5;
+      enemy.vy = Math.sin(enemy.ta) * 13.5;
+      game.emit("edash", { x: enemy.x, y: enemy.y, a: enemy.ta, type: enemy.type });
     }
   } else {
     enemy.ghost = false;
@@ -869,7 +885,7 @@ function updateCarrier(game, enemy, dt, ctx) {
   enemy.t -= dt;
   if (enemy.st === 0) {
     if (alive && dist < 15 && dist > 5.5 && enemy.t <= 0 && enemy.los) {
-      // The dynamo cannon crackles and ratchets for a beat before the broadside (the beat comes off the reload).
+      // A glob of honey swells at the hive mouth for a beat before it is flung (the beat comes off the reload).
       enemy.st = 1;
       enemy.t = CARRIER_WINDUP;
       game.emit("aim", { x: enemy.x, y: enemy.y, type: "hiveBalloon" });
@@ -880,7 +896,7 @@ function updateCarrier(game, enemy, dt, ctx) {
     enemy.st = 0;
     enemy.t = 2.4 - CARRIER_WINDUP + game.rng.next() * 1.0;
     if (!alive) return true;
-    // Fire heavy brass broadside cannonball
+    // Fling the heavy honey glob
     game.shoot(enemy.x, enemy.y, ang, 16, enemy.dmg * 1.05, {
       kind: "hiveBalloon",
       r: 0.28,
@@ -966,7 +982,7 @@ function updateDriller(game, enemy, dt, ctx) {
     enemy.t -= dt;
     if (alive && dist < 9.5 && dist > 3.2 && enemy.t <= 0 && enemy.los) {
       enemy.st = 1;
-      enemy.t2 = 0.75;
+      enemy.t2 = MOLE_TUNNEL;
       enemy.ta = ang;
       enemy.ghost = true;
       enemy.burrowY = -0.58;
@@ -1223,7 +1239,8 @@ function updateCinderSlinger(game, enemy, dt, ctx) {
   enemy.t -= dt;
   if (alive && dist < 13.5 && enemy.t <= 0 && enemy.los) {
     enemy.st = 1;
-    enemy.t = 0.36;
+    enemy.t = GLINT_WINDUP.cinderSlinger;
+    game.emit("charge", { x: enemy.x, y: enemy.y, type: "cinderSlinger" });
   }
   return true;
 }
@@ -1303,7 +1320,8 @@ function updateSunLancer(game, enemy, dt, ctx) {
   enemy.t -= dt;
   if (alive && dist < 14.5 && enemy.t <= 0 && enemy.los) {
     enemy.st = 1;
-    enemy.t = 0.4;
+    enemy.t = GLINT_WINDUP.sunLancer;
+    game.emit("charge", { x: enemy.x, y: enemy.y, type: "sunLancer" });
   }
   return true;
 }
@@ -1347,7 +1365,7 @@ function updateAstralOrb(game, enemy, dt, ctx) {
   enemy.t -= dt;
   if (alive && dist < 14.5 && enemy.t <= 0) {
     enemy.st = 1;
-    enemy.t = 0.62;
+    enemy.t = GLINT_WINDUP.astralOrb;
     game.emit("aim", { x: enemy.x, y: enemy.y, type: "astralOrb" });
   }
   return true;
@@ -1443,4 +1461,15 @@ function updateEnemy(game, enemy, dt) {
 
 const _aiCtx = { player: null, dx: 0, dy: 0, dist: 0, ang: 0, cdx: 0, cdy: 0, speed: 0, alive: false };
 
-export { updateEnemy, ENEMY_HANDLERS, CARRIER_WINDUP, DART_WINDUP, SKATER_WINDUP, SCARAB_WINDUP };
+export {
+  updateEnemy,
+  ENEMY_HANDLERS,
+  CARRIER_WINDUP,
+  DART_WINDUP,
+  SKATER_WINDUP,
+  SCARAB_WINDUP,
+  GHOST_WINDUP,
+  GLINT_WINDUP,
+  HOPPER_WINDUP,
+  MOLE_TUNNEL,
+};

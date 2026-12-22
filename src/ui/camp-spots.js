@@ -56,10 +56,13 @@ export function placeCampSpots(ui, renderer, now) {
       btn = buttons[i];
     if (!btn) continue;
     renderer.project(s.at[0], s.at[2], s.at[1], _p);
+    // The label stands above its point: its whole box must stay clear of the page's own words and buttons
+    const half = s.label.length * 4.8 + 16,
+      tall = 46;
     let show = _p.vis && _p.x > 24 && _p.x < W - 24 && _p.y > 24 && _p.y < H - 24;
     if (show)
       for (const r of blockers)
-        if (_p.x > r.left - 30 && _p.x < r.right + 30 && _p.y > r.top - 16 && _p.y < r.bottom + 16) {
+        if (_p.x > r.left - half && _p.x < r.right + half && _p.y > r.top - 6 && _p.y < r.bottom + tall) {
           show = false;
           break;
         }

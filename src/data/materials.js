@@ -13,6 +13,15 @@ const ORGANIC = new Set([
   "bogHopper",
   "mossHealer",
   "mossQueen",
+  "wildBoar",
+  "burrowMole",
+  "frostSkater",
+  "shieldGuard",
+  "longshot",
+  "cinderSlinger",
+  "bombMaker",
+  "blinkBlade",
+  "starSpider",
 ]);
 export function actorMaterial(type) {
   if (ORGANIC.has(type)) return "organic";
@@ -20,12 +29,11 @@ export function actorMaterial(type) {
     type === "iceCrystal" ||
     type === "sandDragon" ||
     type === "crystalTower" ||
-    type === "frostSkater" ||
     type === "sandScarab" ||
     type === "sunLancer"
   )
     return "crystal";
-  if (type === "starGhost" || type === "starSpider" || type === "astralOrb") return "energy";
-  if (type === "starHeart" || type === "emberKing" || type === "healingStone") return "stone";
+  if (type === "starGhost" || type === "dartSprite" || type === "astralOrb") return "energy";
+  if (type === "starHeart" || type === "emberKing" || type === "healingStone" || type === "watchTower") return "stone";
   return "armor";
 }
