@@ -1,7 +1,7 @@
 // Seamless CC0 biome ambience, studio string pad, and nature accent loader (public/audio/ambience.mp3).
 import { AMBIENCE_CLIPS, MUSIC_PAD_CLIP, AMBIENCE_ACCENTS } from "./ambience-bank.js";
 
-import { createSampleBank } from "./sample-bank.js";
+import { BankSampler, createSampleBank } from "./sample-bank.js";
 
 const sampleBank = createSampleBank("audio/ambience.mp3");
 export const preloadAmbienceAudio = sampleBank.preload;
@@ -77,18 +77,8 @@ export function playAmbienceAccent(engine, id, a = {}) {
   return true;
 }
 
-export class AmbienceSampler {
-  constructor(ctx, { decode = true } = {}) {
-    this.ctx = ctx;
-    this.buffer = null;
-    this.ready = decode ? this.load() : Promise.resolve(false);
-  }
-  load() {
-    if (this.buffer) return this.ready;
-    this.ready = sampleBank.decode(this.ctx).then((buffer) => {
-      this.buffer = buffer;
-      return !!buffer;
-    });
-    return this.ready;
+export class AmbienceSampler extends BankSampler {
+  constructor(ctx, options) {
+    super(sampleBank, ctx, options);
   }
 }

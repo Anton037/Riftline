@@ -14,9 +14,6 @@ export class Color {
       this.b = b;
     }
   }
-  get isColor() {
-    return true;
-  }
   setHex(hex) {
     hex = Math.floor(hex) & 0xffffff;
     this.r = ((hex >> 16) & 255) / 255;
@@ -148,18 +145,6 @@ export class Vec3 {
   }
   dot(v) {
     return this.x * v.x + this.y * v.y + this.z * v.z;
-  }
-  crossVectors(a, b) {
-    const ax = a.x,
-      ay = a.y,
-      az = a.z;
-    const bx = b.x,
-      by = b.y,
-      bz = b.z;
-    this.x = ay * bz - az * by;
-    this.y = az * bx - ax * bz;
-    this.z = ax * by - ay * bx;
-    return this;
   }
   applyMatrix4(m) {
     const e = m.elements;

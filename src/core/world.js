@@ -583,10 +583,6 @@ const World = class {
     if (byBiome) return byBiome;
     return bossOrder[(wave / WAVES_PER_BIOME - 1) % bossOrder.length];
   }
-  // The wave from which an enemy type can spawn in this run's biome at `wave`
-  enemyFrom(type, wave) {
-    return rlEnemyFrom(type, this.biomeFor(wave).id, wave);
-  }
   isFinalWave() {
     return !this.endless && this.wave >= RUN_WAVES;
   }

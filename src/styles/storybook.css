@@ -242,7 +242,7 @@
   cursor: default;
   justify-content: center;
   min-height: 80px;
-  opacity: 0.7;
+  color: var(--mute);
   font-style: italic;
 }
 

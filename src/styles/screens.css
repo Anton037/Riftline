@@ -992,7 +992,7 @@ button.bi.sel {
   display: block;
   font-size: 11px;
   line-height: 1.25;
-  opacity: 0.72;
+  color: var(--mute);
 }
 .stat-rows .sr-v {
   font: 700 13px/1.2 var(--display);
@@ -1460,7 +1460,12 @@ body.needs-rotate #app {
 .row.ms.mastery {
   align-items: flex-start;
 }
+/* a weapon not unlocked yet is an empty, dashed leaf, like an undiscovered page: the words stay readable */
 .row.ms.mastery.locked {
+  border-style: dashed;
+  background: none;
+}
+.row.ms.mastery.locked .rico {
   opacity: 0.55;
 }
 .mst-pips {
@@ -1492,7 +1497,8 @@ body.needs-rotate #app {
   gap: 4px;
 }
 .mst-goals .chip.mst:not(.done) {
-  opacity: 0.7;
+  color: var(--mute);
+  background: none;
 }
 .mst-goals .chip.mst.done {
   color: var(--amber);

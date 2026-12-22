@@ -240,7 +240,7 @@ body.device-desktop #settings > .settings-body {
 }
 
 /* Clean 2-column Game Over grid on landscape screens (zero cell collisions) */
-@media (min-width: 680px) and (orientation: landscape) {
+@media (min-width: 680px) and (orientation: landscape), (orientation: landscape) and (max-height: 430px) {
   #over .center-col {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -635,36 +635,8 @@ body.device-phone.is-landscape .hud-feedback {
   }
 
   #over .center-col {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-auto-flow: row dense;
-    align-items: start;
     gap: 6px 12px;
     max-width: 780px;
-  }
-  #over .center-col > .eyebrow,
-  #over .center-col > .over-title,
-  #over .center-col > .over-cause,
-  #over .center-col > .chip.best {
-    grid-column: 1 / -1;
-  }
-  #over .center-col > .chip.best {
-    justify-self: center;
-  }
-  #over #overStats,
-  #over #overDmg {
-    grid-column: 1;
-  }
-  /* 5.15.0: the stats stand beside the whole right column (payout, last hits, milestones, buttons), so a short
-     right column no longer leaves a gap under the payout before the buttons */
-  #over #overStats {
-    grid-row: span 4;
-  }
-  #over .payout,
-  #over #overRecap,
-  #over #overMs,
-  #over .over-actions {
-    grid-column: 2;
   }
   #over .payout {
     padding: 6px 12px;

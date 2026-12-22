@@ -9,7 +9,7 @@ import { touchInput } from "../input.js";
 import { upgradesById, rarityNames, upgradeList } from "../../data/upgrades.js";
 import { computeStats, buildStatRows } from "../../core/stats.js";
 import { applyKeepsakes, KEEPSAKES } from "../../data/keepsakes.js";
-import { threatLevels, threatMods } from "../../data/progression.js";
+import { threatLevels } from "../../data/progression.js";
 import { weaponDefs } from "../../data/weapons.js";
 import { MEDAL_NAMES } from "../../core/medals.js";
 
@@ -331,11 +331,6 @@ export function hideChoose(ui) {
   getById("choose").hidden = true;
   if (getById("chooseUpInfo")) getById("chooseUpInfo").hidden = true;
   ui.coverHud(false);
-}
-
-/* how many Workshop shards one run shard turns into at the end of a run (main.js endRun, before the clear bonus) */
-export function workshopShardRate(world) {
-  return threatMods(world.threat).shards * (1 + 0.1 * ((world.ws && world.ws.extraShards) || 0));
 }
 
 export function buildHtml(ui, world, interactive = false) {

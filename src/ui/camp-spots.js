@@ -112,8 +112,6 @@ export function renderBestiary(ui) {
     : "";
 }
 
-export const BESTIARY_IDS = BESTIARY;
-
 // Where the Bestiary's creature should stand on screen: in the middle of the space the card leaves free
 let spotAt = -1,
   spot = null;

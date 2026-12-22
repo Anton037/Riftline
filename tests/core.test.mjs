@@ -521,6 +521,27 @@ test("A Masterwork favors the active arm and deweights a prior offer while respe
   assert.equal(roll(0.99, [], ["halo"]), "sunGun");
 });
 
+test("Hot Shot is offered only once something can set enemies alight", async () => {
+  const { rollUpgradeOffer } = await import("../src/core/waves.js");
+  const { makeRng } = await import("../src/core/util.js");
+  const offered = (weapon, owned = {}) => {
+    const rng = makeRng(63);
+    for (let i = 0; i < 400; i++)
+      if (rollUpgradeOffer(rng, owned, 10, 1, 3, false, [], weapon).includes("hotShot")) return true;
+    return false;
+  };
+  assert.equal(offered("lanternGun"), false);
+  assert.equal(offered("lanternGun", { burningShot: 1 }), true);
+  assert.equal(offered("lanternGun", { fireBell: 1 }), true);
+  assert.equal(offered("fireBellows"), true);
+});
+
+test("a third Ring Blade still adds damage on a single target instead of flying wide", async () => {
+  const { weaponDefs } = await import("../src/data/weapons.js");
+  const { fan, r } = weaponDefs.ringBlade;
+  assert.ok(5 * Math.sin(fan) < r + 0.7, "the outer blades of a three-blade throw reach a target 5 m away");
+});
+
 test("Endless burst cap eases in at wave 60, refills after its window and exempts Fire Burst", async () => {
   const { burstFraction, BURST_WINDOW } = await import("../src/core/difficulty.js");
   assert.equal(burstFraction(59), 1);

@@ -7,7 +7,6 @@ export const AMBIENCE_CLIPS = {
   sunDunes: { start: 24.52, duration: 6.4 },
   starHall: { start: 31.08, duration: 6.4 },
 };
-export const RIVER_LOOP_CLIP = { start: 37.64, duration: 6.4 };
 export const MUSIC_PAD_CLIP = { start: 44.2, duration: 4.2, rootHz: 130.81 };
 export const AMBIENCE_ACCENTS = {
   bird: { start: 48.52, duration: 1.25 },

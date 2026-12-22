@@ -6,7 +6,7 @@
 // - soft creature voices for the little enemies (a chirp, a chitter or a squish, never a growl),
 // - a room (reverb) with its own character in each biome.
 import { SCAPE_LOOPS, SCAPE_VOICES } from "./soundscape-bank.js";
-import { createSampleBank } from "./sample-bank.js";
+import { BankSampler, createSampleBank } from "./sample-bank.js";
 import { holdParam } from "./audio-effects.js";
 import { takeSoundCues, soundLevel } from "./cues.js";
 import { RUN_WAVES } from "../data/biomes.js";
@@ -15,19 +15,9 @@ import { playLocalShot } from "./local.js";
 const sampleBank = createSampleBank("audio/soundscape.mp3");
 export const preloadSoundscapeAudio = sampleBank.preload;
 
-export class ScapeSampler {
-  constructor(ctx, { decode = true } = {}) {
-    this.ctx = ctx;
-    this.buffer = null;
-    this.ready = decode ? this.load() : Promise.resolve(false);
-  }
-  load() {
-    if (this.buffer) return this.ready;
-    this.ready = sampleBank.decode(this.ctx).then((buffer) => {
-      this.buffer = buffer;
-      return !!buffer;
-    });
-    return this.ready;
+export class ScapeSampler extends BankSampler {
+  constructor(ctx, options) {
+    super(sampleBank, ctx, options);
   }
 }
 

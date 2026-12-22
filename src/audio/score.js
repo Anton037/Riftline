@@ -1692,6 +1692,7 @@ export function playScore(engine, kind, biome, step, at) {
   const lead = bossScore ? bossScore.lead : theme.lead;
   // Ember King's march sits an octave lower than the other Guardians, under the drums
   const melLift = boss && id === "emberHill" ? 0 : 12;
+  const secondPass = kind === "fight" && section % 2 === 1;
   const noteHit = barNotes.find(([s]) => s === beat);
   if (noteHit) {
     const [, deg, durBeats, accent] = noteHit;
@@ -1714,7 +1715,15 @@ export function playScore(engine, kind, biome, step, at) {
       tone(midiOf(deg - 1, melLift), 0.07, lead, vol * 0.6, { ...leadOpts, attack: 0.006, hold: 0 });
       leadOpts.at = at + 0.065;
     }
-    tone(leadMidi, dur, lead, vol, leadOpts);
+    // The second pass of each tune is a conversation: the answer voice takes over the second half of every other bar,
+    // and in a hot fight a quiet third below follows the tune. So the sections differ without another layer on top.
+    const answering = secondPass && barInPhrase % 2 === 1 && beat >= 8;
+    tone(leadMidi, dur, answering ? theme.answer : lead, vol, leadOpts);
+    if (secondPass && hot)
+      tone(midiOf(deg - 2, melLift), dur, answering ? theme.answer : lead, vol * 0.4, {
+        ...leadOpts,
+        pan: -leadOpts.pan,
+      });
     // Ember Hill / Ember King: the brass plays in power fifths
     if (id === "emberHill" && !special && (style.leadFifth || boss))
       tone(leadMidi - 5, dur, lead, vol * 0.55, { ...leadOpts, pan: -leadOpts.pan, lp: 1800 });
@@ -1807,6 +1816,14 @@ export function playScore(engine, kind, biome, step, at) {
         perc(kit, vol * gMul, 0.09, { f: 3200, type: "bandpass", q: 1.4, color: "pink" });
       }
     }
+    // a short drum fill leads out of every phrase in a hot fight, fuller at the end of the second pass
+    if (kind === "fight" && hot && barInPhrase === 3 && beat >= 13)
+      perc(g.mid[0][1], g.mid[0][2] * gMul * (secondPass ? 0.8 : 0.5) * (beat === 15 ? 1.1 : 0.8), 0.12, {
+        f: 1800,
+        type: "bandpass",
+        q: 1.2,
+        color: "pink",
+      });
     // Snow Ridge: sleigh bells on the second and third triplet of every beat
     if (style.triplet && !menu && hot && beat % 4 === 0)
       for (let k = 1; k < 3; k++)

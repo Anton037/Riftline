@@ -10,6 +10,8 @@ import { RL_BIOME_INFO, WAVES_PER_BIOME, RUN_WAVES } from "../data/biomes.js";
 function deadForWeapon(id, weapon, owned) {
   // Growing Shots only grows on pierces and ricochets
   if (id === "momentum" && !(weaponDefs[weapon]?.pierce > 0) && !owned.pierce && !owned.bounceShot) return true;
+  // Hot Shot only helps against burning enemies
+  if (id === "hotShot" && !weaponDefs[weapon]?.burn && !owned.burningShot && !owned.fireBell) return true;
   if (weapon === "ringBlade") return id === "bounceShot" || id === "pierce";
   if (weapon === "starSpear") return id === "pierce" && (owned.starLance || 0) > 0;
   return false;

@@ -7,11 +7,11 @@ export const WHATS_NEW = [
     version: "6.3.0",
     title: "One storybook",
     items: [
-      "Every page you stop to read is now the same storybook paper: Workshop, Journal, Settings, Pause, Results, craft choices and Guardian rewards.",
+      "Every page you stop to read is now the same storybook paper, with darker ink where words were faint, and messages no longer cover it.",
       "Nineteen new things to hide behind in the later lands, among them snowy pines, a supply sled, frog statues, an orrery, a brick forge, a market stall and a gate ruin.",
-      "Blink Blades, Star Spiders and Astral Orbs have new colours, so they stand out from the violet floor of the Star Hall.",
-      "The camp has a real campfire, a cloth tent and a round wooden stage for your Keeper.",
-      "Messages no longer cover the page you are reading, and the game now uses the same words everywhere: lands, steps and Guardians.",
+      "The Star Heart is now a beating golden heart, and the Moss Queen, Blink Blades, Star Spiders and Astral Orbs stand out from their lands. The camp has a real campfire and a cloth tent.",
+      "Fight music changes as it goes: a second instrument answers the tune, and drums lead into each new part.",
+      "The Ring Blade no longer gets weaker against a single enemy with more Extra Shots, and Hot Shot is only offered once you can set enemies alight.",
     ],
   },
   {

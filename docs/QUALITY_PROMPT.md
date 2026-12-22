@@ -42,7 +42,11 @@ sound and read as if the same person made it.
 ### Creatures, Guardians and weapons
 
 - A creature looks like its name at gameplay distance, has eyes, and stands out from its land's floor.
+- A Guardian is what its name says: the Star Heart is a heart and it beats. Its body is lighter than the floor it
+  fights on, in every attack, not only when it stands still.
 - Warnings, beams and shots keep one colour language in every land.
+- An upgrade is never offered when it can do nothing, and no level makes a weapon weaker
+  (`node tools/upgrade-power.mjs`).
 
 ### Camp
 
@@ -58,6 +62,8 @@ sound and read as if the same person made it.
 ### Sound
 
 - One voice per object, one creature accent at a time, combat sounds share lanes, and each land has its own bed.
+- A tune that comes round again changes: another voice answers, a harmony joins, the drums lead on
+  (`node tools/verify.js music`).
 - A menu makes the same sound for the same action everywhere.
 
 ### Performance

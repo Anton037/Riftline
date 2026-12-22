@@ -25,10 +25,8 @@ const CLOAK_TRIM = 0xd88844; // warm amber hem trim
 const IRON = 0x2c2936; // dark wrought iron (warm plum-charcoal)
 const BRONZE = 0x4b746a; // patinated verdigris bronze
 const VERMILION = 0xb83834; // volatile kettle lacquer red
-const PLUM_ROBE = 0x3b2548; // hooded marksman burgundy-plum cloth
 const NAVY_ROBE = 0x243854; // artillery twilight-indigo cloth
 const CHITIN_DARK = 0x3a2a24; // warm umber critter carapace
-const CHITIN_MOSS = 0x4c6e4e; // organic mossy shell
 const PARCHMENT = 0xeee2c8; // paper-lantern ivory
 const SOCKET = 0x1c1620; // near-black behind every glowing eye
 
@@ -118,17 +116,6 @@ const G_LANTERN = closedLathe(
   ],
   6,
 );
-const G_DRILL = closedLathe(
-  [
-    [0.48, 0.0],
-    [0.35, 0.28],
-    [0.4, 0.34],
-    [0.25, 0.64],
-    [0.3, 0.68],
-    [0.02, 1.0],
-  ],
-  8,
-);
 const G_DOME = closedLathe(
   [
     [0.5, 0.0],
@@ -192,10 +179,8 @@ export {
   IRON,
   BRONZE,
   VERMILION,
-  PLUM_ROBE,
   NAVY_ROBE,
   CHITIN_DARK,
-  CHITIN_MOSS,
   PARCHMENT,
   SOCKET,
   G_BOX,
@@ -214,7 +199,6 @@ export {
   G_ROBE,
   G_BUG,
   G_LANTERN,
-  G_DRILL,
   G_DOME,
   part,
   eyePair,

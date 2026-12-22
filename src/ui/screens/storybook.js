@@ -1,7 +1,7 @@
 // The storybook screens: the interlude between two areas (the fallen Guardian's page beside the expedition map)
 // and the page-by-page book used for the prologue, the ending with its credits, and rereading in the Journal.
 import { getById, escapeHtml } from "../dom.js";
-import { biomesById, WAVES_PER_BIOME } from "../../data/biomes.js";
+import { WAVES_PER_BIOME } from "../../data/biomes.js";
 import { bossByBiome } from "../../data/enemies.js";
 import { ARRIVAL, GUARDIAN_FALLEN, GUARDIAN_CALMED } from "../../data/story.js";
 import { GUARDIAN_CHOICES, GUARDIAN_TAKEN, GUARDIAN_MEMORY, RIFT_ARRIVAL } from "../../data/road.js";
@@ -125,14 +125,4 @@ export function bindStorybook(ui) {
   ui.click(getById("storyNextBtn"), () => ui.story?.next(), { sound: false });
   ui.click(getById("storySkipBtn"), () => ui.story?.close(true), { sound: false });
   getById("storyArt").addEventListener("click", () => ui.story?.next());
-}
-
-// The pages a player has read, for the Journal's Story tab
-export function readPages(seen, pages) {
-  return pages.filter((p) => seen?.[`story_${p.id}`]);
-}
-
-export function guardianLandName(guardian) {
-  const land = Object.keys(bossByBiome).find((id) => bossByBiome[id] === guardian);
-  return biomesById[land]?.name || "";
 }

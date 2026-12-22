@@ -1,10 +1,11 @@
 // Screen tour: photographs every menu, card, storybook page and run moment, so the whole interface can be compared
-// side by side. It also runs the layout audit on each stop and fails on overlapping or covered controls.
+// side by side. It also audits each stop: overlapping or covered controls, faint text on paper and buttons without a name fail.
 // Usage: node tools/verify.js screens <tag> [desktop|tablet|land|small]
 import { chromium } from "playwright";
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import { launchOptions } from "../browser.js";
+import { auditText } from "../../tests/support/text-audit.mjs";
 
 const url = process.argv[2] || "http://localhost:8124/index.html";
 const tag = process.argv[3] || "current";
@@ -54,7 +55,7 @@ async function shot(name, ms) {
   await settle(ms);
   await page.screenshot({ path: `${out}/${name}.jpg`, type: "jpeg", quality: 88 });
   const audit = await page.evaluate(() => window.__riftLayoutAudit());
-  for (const f of audit.findings) findings.push(`${name}: ${f}`);
+  for (const f of [...audit.findings, ...(await page.evaluate(auditText))]) findings.push(`${name}: ${f}`);
 }
 // The wide layouts and the phone share ids, so every stop is driven by the same script
 const go = (id) => page.evaluate((id) => window.__riftTest.ui.show(id), id);
@@ -189,7 +190,11 @@ try {
     void window.__riftTest.ui.alert("Reset progress", "This is how a dialog reads.");
   });
   await shot("15-dialog");
-  console.log(findings.length ? findings.join("\n") : "Layout audit: nothing overlaps.");
+  console.log(
+    findings.length
+      ? findings.join("\n")
+      : "Layout and text audit: nothing overlaps, every text on paper is readable, every button has a name.",
+  );
   console.log(`Screens: ${fs.readdirSync(out).length} captures in ${out}`);
   assert.deepEqual(errors, []);
   assert.deepEqual(findings, []);

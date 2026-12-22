@@ -41,3 +41,21 @@ export function createSampleBank(url) {
 
   return { preload, decode };
 }
+
+/** One audio context's decoded copy of a bank: `ready` settles once it is loaded, `buffer` stays null if that failed. */
+export class BankSampler {
+  constructor(bank, ctx, { decode = true } = {}) {
+    this.bank = bank;
+    this.ctx = ctx;
+    this.buffer = null;
+    this.ready = decode ? this.load() : Promise.resolve(false);
+  }
+  load() {
+    if (this.buffer) return this.ready;
+    this.ready = this.bank.decode(this.ctx).then((buffer) => {
+      this.buffer = buffer;
+      return !!buffer;
+    });
+    return this.ready;
+  }
+}

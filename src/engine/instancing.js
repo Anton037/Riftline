@@ -264,6 +264,27 @@ export class CompactInstancePool {
 }
 
 /** Stateless GPU Ring-Buffer Particle System with O(1) time-wheel active budget counter and zero CPU stepping. */
+/* Grows a ring's upload ranges: two runs, because the write cursor wraps, or the whole buffer if slots jump about */
+function markDirty(ring, slot) {
+  if (ring.d0Start < 0) {
+    ring.d0Start = slot;
+    ring.d0End = slot + 1;
+  } else if (slot === ring.d0End && ring.d1Start < 0) {
+    ring.d0End = slot + 1;
+  } else if (ring.d1Start < 0 && slot < ring.d0Start) {
+    ring.d1Start = slot;
+    ring.d1End = slot + 1;
+  } else if (ring.d1Start >= 0 && slot === ring.d1End) {
+    ring.d1End = slot + 1;
+  } else {
+    // Fallback union if non-sequential
+    ring.d0Start = 0;
+    ring.d0End = ring.capacity;
+    ring.d1Start = -1;
+    ring.d1End = -1;
+  }
+}
+
 export class GpuParticleRing {
   constructor(quadGeo, capacity = 2048, getTime = () => 0, onClear = null) {
     this.capacity = capacity;
@@ -354,25 +375,6 @@ export class GpuParticleRing {
       this.mesh.visible = this.everUsed > 0;
     }
   }
-  _markDirty(slot) {
-    if (this.d0Start < 0) {
-      this.d0Start = slot;
-      this.d0End = slot + 1;
-    } else if (slot === this.d0End && this.d1Start < 0) {
-      this.d0End = slot + 1;
-    } else if (this.d1Start < 0 && slot < this.d0Start) {
-      this.d1Start = slot;
-      this.d1End = slot + 1;
-    } else if (this.d1Start >= 0 && slot === this.d1End) {
-      this.d1End = slot + 1;
-    } else {
-      // Fallback union if non-sequential
-      this.d0Start = 0;
-      this.d0End = this.capacity;
-      this.d1Start = -1;
-      this.d1End = -1;
-    }
-  }
   spawn(x, y, z, vx, vy, vz, spawnTime, life, size, r, g, b, drag, grav, grow, isSpark, seed) {
     this.advanceTime(spawnTime);
     const dur = Math.max(0.02, life);
@@ -400,7 +402,7 @@ export class GpuParticleRing {
     d[o + 14] = grow;
     const rotFrac = Math.min(0.999, Math.max(0.001, seed));
     d[o + 15] = isSpark ? 1 + rotFrac : rotFrac * 0.49;
-    this._markDirty(slot);
+    markDirty(this, slot);
 
     const expTick = Math.min(this._curTick + 255, Math.max(this._curTick + 1, Math.ceil(expireAt * 20)));
     const previousExpiry = this._slotExpiry[slot];
@@ -456,24 +458,6 @@ export class GpuDebrisRing {
     this.mesh.count = 0;
     this.mesh.ring = this;
   }
-  _markDirty(slot) {
-    if (this.d0Start < 0) {
-      this.d0Start = slot;
-      this.d0End = slot + 1;
-    } else if (slot === this.d0End && this.d1Start < 0) {
-      this.d0End = slot + 1;
-    } else if (this.d1Start < 0 && slot < this.d0Start) {
-      this.d1Start = slot;
-      this.d1End = slot + 1;
-    } else if (this.d1Start >= 0 && slot === this.d1End) {
-      this.d1End = slot + 1;
-    } else {
-      this.d0Start = 0;
-      this.d0End = this.capacity;
-      this.d1Start = -1;
-      this.d1End = -1;
-    }
-  }
   spawn(x, y, z, vx, vy, vz, spawnTime, life, size, r, g, b, sx = 0, sy = 0, sz = 0, rotSeed = 0) {
     const dur = Math.max(0.05, life);
     const slot = this.cursor;
@@ -499,7 +483,7 @@ export class GpuDebrisRing {
     d[o + 13] = sy;
     d[o + 14] = sz;
     d[o + 15] = rotSeed;
-    this._markDirty(slot);
+    markDirty(this, slot);
     this.mesh.count = this.everUsed;
     this.mesh.visible = true;
   }

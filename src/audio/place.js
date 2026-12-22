@@ -128,7 +128,7 @@ export const LIFE = {
   },
 };
 /* Seconds between two accents: [calm, busy fight]. A busy fight leaves the air to the fight. */
-export const LIFE_GAP = { lull: [2.6, 4.6], busy: [6, 10] };
+const LIFE_GAP = { lull: [2.6, 4.6], busy: [6, 10] };
 const LIFE_AFTER = 1.1;
 const BIG_EVERY = [38, 64];
 const PROP_HEAR = 7;
