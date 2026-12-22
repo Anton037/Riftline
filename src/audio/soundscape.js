@@ -36,7 +36,7 @@ export class ScapeSampler {
    local sounds of objects near the Lantern Keeper (local.js) stand out from the air of the whole place. Between waves the bed swells by up to
    LULL_SWELL more (about +6 dB), so the quiet moments sound like a place. Measured with `node tools/verify.js mix`. */
 export const SCAPE_LEVEL = {
-  blossomMeadow: 0.046,
+  blossomMeadow: 0.05,
   snowRidge: 0.055,
   mossBog: 0.05,
   emberHill: 0.078,
@@ -49,13 +49,13 @@ export const EDGE_SWELL = 0.6;
 /* Per biome: detail [first wave, Guardian wave] (the wind picks up toward the Guardian), early (the morning layer
    at the first wave; it fades out over the biome), weather (the boss weather loop at phase 3). */
 export const SCAPE_MIX = {
-  blossomMeadow: { detail: [0.2, 0.85], early: 0.75, weather: 1.5 },
-  snowRidge: { detail: [0.25, 0.95], weather: 1.6 },
+  blossomMeadow: { detail: [0.2, 0.85], early: 0.75, weather: 2.3 },
+  snowRidge: { detail: [0.25, 0.95], weather: 2.1 },
   mossBog: { detail: [0.15, 0.85], early: 0.8, weather: 1.0 },
   emberHill: { detail: [0.3, 0.9], weather: 1.4 },
   sunDunes: { detail: [0.25, 0.9], weather: 1.4 },
   // no weather loop: its falling stars are one-shots, and the dripping echoes of the hall grow instead
-  starHall: { detail: [1.4, 2.2], weatherDetail: 1.6 },
+  starHall: { detail: [1.4, 2.2], weatherDetail: 2.4 },
 };
 
 export function hasScape(engine, biome) {

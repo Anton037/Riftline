@@ -38,7 +38,7 @@ function buildEdgeDressing(view, biome, W, H, obstacles, rng, layout = null) {
   const look = GLAZES[biome.id] || GLAZES.blossomMeadow;
   const count = 28;
   const floraMat = worldMaterial({
-    color: biome.id === "mossBog" ? 0x387c54 : biome.id === "blossomMeadow" ? 0x5e9a40 : 0x568268,
+    color: biome.id === "mossBog" ? 0x387c54 : biome.id === "blossomMeadow" ? 0x6b8a42 : 0x568268,
     surface: "organic",
     wakeReact: 1.0,
     doubleSide: true,
@@ -138,7 +138,7 @@ function buildEdgeDressing(view, biome, W, H, obstacles, rng, layout = null) {
 // Short grass and flower tufts along the edges that sway in the wind and part when walked through. Each outdoor biome
 // has its own kind; Star Hall is indoors and Ember Hill is bare rock, so they have none.
 const TUFTS = {
-  blossomMeadow: { blade: 0x6aa84a, tip: 0xffb4cc, n: 20 },
+  blossomMeadow: { blade: 0x7a964a, tip: 0xffb4cc, n: 20 },
   snowRidge: { blade: 0xb89a5a, tip: null, n: 14 },
   mossBog: { blade: 0x4f8a56, tip: 0xf2d27a, n: 20 },
   sunDunes: { blade: 0x9aa860, tip: 0xf4b8c8, n: 16 },

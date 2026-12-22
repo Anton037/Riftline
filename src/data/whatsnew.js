@@ -4,6 +4,17 @@
 export const NEWS_KEEP = 5;
 export const WHATS_NEW = [
   {
+    version: "6.1.0",
+    title: "One road, six lands",
+    items: [
+      "Every land is rebuilt on the same plan: calm ground, a Lantern Road from gate to gate, and a centrepiece of its own.",
+      "Blossom Meadow has been redrawn with worn paths, a winding brook, a wooden bridge, flower beds and fuller blossom trees.",
+      "Look for the frost star, the giant stump, the forge seal, the sun disc and the brass star in the other lands.",
+      "The background sound is rebuilt in clean layers: one air, a few near objects, and one creature at a time.",
+      "Fights are easier to hear: hits, deaths, enemy shots and reward chimes no longer pile up on each other.",
+    ],
+  },
+  {
     version: "6.0.0",
     title: "The Lantern Road",
     items: [
@@ -45,16 +56,6 @@ export const WHATS_NEW = [
       "Shots that hit cover sound like what they hit and knock off sparks, shards, chips, embers or puffs; blasts in a pool throw water.",
       "Bees potter round the blossom trees and hives, and a frog stops croaking when you come near.",
       "A cleared wave no longer cuts the music: it rings out while the biome answers with its own soft cadence, and pausing or leaving fades gently.",
-    ],
-  },
-  {
-    version: "5.16.0",
-    title: "Arenas you can hear",
-    items: [
-      "Each biome now has its own long, layered soundscape that swells up in the quiet moments between waves.",
-      "Morning birdsong fades as a biome goes on, and the wind picks up as its Guardian draws near.",
-      "Guardian weather is heard as well as seen: rain, blizzard, a volcano's roar, bubbling spores, sand gusts and chiming stars.",
-      "Every biome has its own echo, its own arrival chime, and little creatures that chirp, chitter and squish.",
     ],
   },
 ];

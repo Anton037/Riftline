@@ -8,6 +8,7 @@ import {
   octahedron,
   sculptedCap,
   sculptedRock,
+  leafCrown,
   snowCoat,
   sculptedCrystal,
   cone,
@@ -60,8 +61,27 @@ function buildCover(view, biomeId, obstacles, rng) {
     if (biomeId === "blossomMeadow") {
       // 4 Archetypes: 0 = Blossom Tree (a blossoming hedge on long cover), 1 = Beehive Stand,
       //               2 = Stone Well (a dry-stone wall with a flower box on long cover), 3 = Hay Bales and Flower Pots
-      const mound = sculptedRock(w * 0.98, 0.3, d * 0.98, seed, isCircle);
-      place(props, mound, baseMat("organic", 0x4f7f34), obs.x, 0, obs.y);
+      // a low swell of turf in the colour of the meadow, with longer grass growing up round the foot of the prop
+      const mound = sculptedRock(w * 0.98, 0.26, d * 0.98, seed, isCircle);
+      place(props, mound, baseMat("organic", 0x5c7340), obs.x, 0, obs.y);
+      const blades = Math.round(9 + Math.max(w, d) * 2);
+      for (let k = 0; k < blades; k++) {
+        const a = (k / blades) * TAU + (seed % 11);
+        const c = Math.cos(a),
+          s = Math.sin(a);
+        // along the rim: a circle for round cover, the box outline for long cover
+        const edge = isCircle ? rad * 0.86 : 0.86 / Math.max(Math.abs(c) / (w * 0.5), Math.abs(s) / (d * 0.5));
+        const bh = 0.34 + ((seed >> (k % 13)) & 3) * 0.05;
+        place(
+          props,
+          cone(0.05, bh, 4),
+          baseMat("organic", k % 3 ? 0x6b8a42 : 0x87a052),
+          obs.x + c * edge,
+          bh * 0.5,
+          obs.y + s * edge,
+          k,
+        );
+      }
       const pinks = [0xf28fb4, 0xf6a8c4, 0xfcd0de];
       const blossom = (k) => pinks[(seed + k) % pinks.length];
 
@@ -93,25 +113,17 @@ function buildCover(view, biomeId, obstacles, rng) {
             -0.7,
           );
           const cy = trunkH + 0.75;
-          place(
+          leafCrown(
             props,
-            sculptedRock(rad * 1.7, 1.15, rad * 1.7, seed + 3, true),
-            baseMat("organic", blossom(0)),
+            pinks.map((c) => baseMat("organic", c)),
+            rad * 1.62,
+            1.55,
             obs.x,
-            cy - 0.35,
+            cy + 0.05,
             obs.y,
+            seed % 97,
+            10,
           );
-          for (let k = 0; k < 4; k++) {
-            const a = (k / 4) * TAU + (seed % 7);
-            place(
-              props,
-              sculptedRock(rad * 0.8, 0.7, rad * 0.8, seed + 7 + k, true),
-              baseMat("organic", blossom(k + 1)),
-              obs.x + Math.cos(a) * rad * 0.42,
-              cy - 0.2 + (k % 2) * 0.22,
-              obs.y + Math.sin(a) * rad * 0.42,
-            );
-          }
           const la = (seed % 628) * 0.01;
           const lx = obs.x + Math.cos(la) * rad * 0.66,
             lz = obs.y + Math.sin(la) * rad * 0.66;
@@ -122,7 +134,7 @@ function buildCover(view, biomeId, obstacles, rng) {
           place(
             props,
             beveledBox(w * 0.9, 1.15, d * 0.9, 0.22),
-            baseMat("organic", 0x3f6e2c),
+            baseMat("organic", 0x4b6136),
             obs.x,
             0.2 + 0.58,
             obs.y,
@@ -176,12 +188,12 @@ function buildCover(view, biomeId, obstacles, rng) {
           const hx = obs.x + (along ? f : 0),
             hz = obs.y + (along ? 0 : f);
           const sc = isCircle ? Math.min(1.3, rad * 1.05) : Math.min(0.95, (Math.min(w, d) * 0.4) / 0.52);
-          place(props, skep, baseMat("organic", 0xd8a44a), hx, 0.76, hz, 0, sc, sc, sc);
+          place(props, skep, baseMat("organic", 0xa88a5c), hx, 0.76, hz, 0, sc, sc, sc);
           for (const ry of [0.2, 0.42, 0.62])
             place(
               props,
-              torus(0.49 * sc - ry * 0.35 * sc, 0.035 * sc, 4, 14),
-              baseMat("organic", 0xb07c30),
+              torus(0.5 * sc - ry * 0.35 * sc, 0.045 * sc, 4, 14),
+              baseMat("organic", 0x5e4426),
               hx,
               0.76 + ry * sc,
               hz,
@@ -322,7 +334,7 @@ function buildCover(view, biomeId, obstacles, rng) {
           place(
             props,
             cylinder(br, br, br * 1.4, 12),
-            baseMat("cloth", 0xe2bf62),
+            baseMat("cloth", 0xc7a35c),
             bx,
             0.2 + br,
             bz,
@@ -336,7 +348,7 @@ function buildCover(view, biomeId, obstacles, rng) {
           place(
             props,
             torus(br * 1.01, 0.03, 4, 14),
-            baseMat("cloth", 0x9a7438),
+            baseMat("cloth", 0x6f4f28),
             bx,
             0.2 + br,
             bz,
@@ -354,7 +366,7 @@ function buildCover(view, biomeId, obstacles, rng) {
           place(
             props,
             cylinder(top, top, top * 1.4, 12),
-            baseMat("cloth", 0xd8b458),
+            baseMat("cloth", 0xbd9850),
             obs.x,
             0.2 + low * 2 + top * 0.75,
             obs.y,

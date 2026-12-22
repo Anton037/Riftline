@@ -422,7 +422,9 @@ export class AmbientLifeView {
         ? 1.15
         : this.biomeId === "sunDunes" || this.biomeId === "snowRidge"
           ? 0.7
-          : 1;
+          : this.biomeId === "blossomMeadow"
+            ? 0.4
+            : 1;
     for (const s of spots) {
       tmpCol.setHex(s.hex);
       const warm = tmpCol.r > tmpCol.b;

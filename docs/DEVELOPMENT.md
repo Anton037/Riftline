@@ -51,6 +51,12 @@ respect the existing simulation footprints. Blossom Meadow's orchard and its lan
 `src/render/exteriors/blossomMeadow.js`. Its scenery and positional audio share the station coordinates in
 `src/data/meadow-landmarks.js`.
 
+Every floor in `src/render/shaders/floor.js` has the same three layers, so the lands read as one game: a calm, low-contrast
+field; the Lantern Road (`roadFrame`) from gate to gate; and a centrepiece about 3.5 m in radius. Each land paves them in its own
+material. Keep hazard colours (bright ice, bog water, molten light, portal rings) off the field, and keep Moss Bog, Snow Ridge
+and Star Hall floors darker and quieter than the characters. The rim stands open at each gate (`openRail` and `gateSills` in
+`src/render/arena-kit.js`). The meadow's brook is drawn by the shader and followed by the props through `brookBend`.
+
 The foley bank (`public/audio/physical-bank.wav`) combines 29 trimmed CC0 recordings from `tools/audio-sources/`
 (Kenney Impact/RPG Audio and VSCO-2-CE Percussion), rebuilt with `python3 tools/build-audio-bank.py`. The multi-sampled
 acoustic orchestra & groove percussion bank (`public/audio/instruments.mp3`) packs 68 pitch-verified CC0 recordings
@@ -63,8 +69,11 @@ VSCO-2-CE studio Cello+Viola string pad, rebuilt with `python3 tools/build-ambie
 played via `src/audio/instrument-sampler.js`. The physical voice and sound modules drive surface foley,
 enemy material sounds, acoustic chamber reverb, and scale-keyed UI and reward chimes.
 Each Guardian has its own 4/4 boss score (`BOSS_SCORES` in `src/audio/score.js`): progression, melody, bass line and
-ostinato. `src/audio/place.js` drives proximity-reactive biome soundscapes. In Blossom Meadow, the windmill's creak,
-the apiary's bees, the brook and the grove's wooden chimes play from the shared landmark stations under a breezy, birdsong bed.
+ostinato. `src/audio/place.js` drives the biome soundscapes in four layers: the air, at most two near loops, life accents
+on one shared clock (never within 1.1 s of another sound), and the nearest hazard. An object has one voice at most (`COVER_LOOPS`
+in `src/audio/local.js`). In Blossom Meadow, the windmill's creak, the apiary's bees, the brook and the grove's wooden chimes
+play from the shared landmark stations. Combat sounds share lanes (`LANES` in `src/audio/event-router.js`) and reward chimes
+take turns (`rewardTurn`), so busy fights thin out instead of stacking.
 Asset credits and third-party notices ship under `public/`.
 
 The final screen pass also applies the per-biome colour grade, the boss-phase shift, the low-HP colour drain and the
