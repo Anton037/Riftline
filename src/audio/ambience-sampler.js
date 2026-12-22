@@ -1,5 +1,5 @@
-// Seamless CC0 biome ambience, spatial river loop, studio string pad, and nature accent loader (public/audio/ambience.mp3).
-import { AMBIENCE_CLIPS, RIVER_LOOP_CLIP, MUSIC_PAD_CLIP, AMBIENCE_ACCENTS } from "./ambience-bank.js";
+// Seamless CC0 biome ambience, studio string pad, and nature accent loader (public/audio/ambience.mp3).
+import { AMBIENCE_CLIPS, MUSIC_PAD_CLIP, AMBIENCE_ACCENTS } from "./ambience-bank.js";
 
 import { createSampleBank } from "./sample-bank.js";
 
@@ -8,10 +8,6 @@ export const preloadAmbienceAudio = sampleBank.preload;
 
 export function getAmbienceClip(biome) {
   return (biome && AMBIENCE_CLIPS[biome]) || AMBIENCE_CLIPS.blossomMeadow || null;
-}
-
-export function getRiverClip() {
-  return RIVER_LOOP_CLIP;
 }
 
 export function getMusicPadClip() {

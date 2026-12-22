@@ -165,7 +165,7 @@ export function _cozyChime(engine, id, arg) {
     });
   switch (id) {
     case "superCrit":
-      if (engine.gate("chime:superCrit", 0.06)) {
+      if (engine.gate("chime:superCrit", 0.06) && rewardTurn(engine, id)) {
         bell(m(4, 24), 0.16, "celesta", 0.036, 0, null, 5200);
         bell(m(6, 24), 0.22, "celesta", 0.032, 0.038, null, 5600);
       }
@@ -214,7 +214,7 @@ export function _cozyChime(engine, id, arg) {
     case "killChain": {
       // Kills landing close together climb a pentatonic ladder in the biome key (from the third kill on),
       // so clearing a pack sounds like a rising run instead of a pile of identical pops.
-      if (engine.gate("chime:killChain", 0.045)) {
+      if (engine.gate("chime:killChain", 0.045) && rewardTurn(engine, id)) {
         const ladder = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
         const step = Math.min(ladder.length - 1, Math.max(0, (arg | 0) - 3));
         const rootBase = Number.isFinite(engine.activeRoot) ? engine.activeRoot + 24 : m(0, 24);
@@ -226,7 +226,7 @@ export function _cozyChime(engine, id, arg) {
     }
     case "shard":
       // Soft pentatonic grace-note tracking the score's active chord root and inheriting world pan
-      if (engine.gate("chime:shard", 0.055)) {
+      if (engine.gate("chime:shard", 0.055) && rewardTurn(engine, id)) {
         const pent = [0, 2, 4, 7, 9];
         const step = (engine.shardStep = ((engine.shardStep || 0) + 1) % pent.length);
         const rootBase = Number.isFinite(engine.activeRoot) ? engine.activeRoot + 24 : m(0, 24);
@@ -325,7 +325,7 @@ export function _cozyChime(engine, id, arg) {
       }
       break;
     case "combo":
-      if (engine.gate("chime:combo", 0.08)) {
+      if (engine.gate("chime:combo", 0.08) && rewardTurn(engine, id)) {
         const lift = Math.max(0, Math.min(12, Number(arg) || 0));
         bell(m(lift % 7, 24), 0.16, "kalimba", 0.04, 0, null);
       }
@@ -397,6 +397,39 @@ export function _cozyChime(engine, id, arg) {
   }
 }
 
+/* Combat lanes: sounds of one kind share a lane that holds only so many starts at a time, so forty hits in a second
+   read as a rhythm instead of a wall. [starts, window in seconds]. Warnings, the player's own actions and anything
+   that hurts the player are never in a lane. */
+export const LANES = {
+  impact: [2, 0.09],
+  death: [3, 0.18],
+  enemyShot: [2, 0.12],
+};
+export function lane(engine, name, extra = 0) {
+  if (!engine.nowT) return true;
+  const [max, window] = LANES[name];
+  const now = engine.nowT();
+  const starts = ((engine.lanes ||= {})[name] ||= []);
+  // (a restarted clock leaves starts in the future behind: drop those too)
+  for (let i = starts.length - 1; i >= 0; i--) if (now - starts[i] >= window || starts[i] > now) starts.splice(i, 1);
+  if (starts.length >= max + extra) return false;
+  starts.push(now);
+  return true;
+}
+
+/* The little reward chimes (a shard, a super crit, a kill chain, a combo) play over the music in its own key. They
+   take turns: a small one stays silent right after a bigger one. */
+const REWARD = { shard: [1, 0.17], superCrit: [2, 0.12], killChain: [3, 0.07], combo: [4, 0] };
+export function rewardTurn(engine, id) {
+  if (!engine.nowT) return true;
+  const [rank, wait] = REWARD[id];
+  const now = engine.nowT(),
+    last = engine.lastReward;
+  if (last && now >= last.t && now - last.t < wait && last.rank >= rank) return false;
+  engine.lastReward = { t: now, rank };
+  return true;
+}
+
 // Kill chain: kills within KILL_CHAIN_WINDOW seconds of the previous one extend the chain. Returns its new length.
 export const KILL_CHAIN_WINDOW = 0.7;
 export function advanceKillChain(state, now) {
@@ -417,8 +450,7 @@ export function consume(engine, events, listener) {
     engine._syncMuffle?.();
   }
   const hasBossDown = events.some((e) => e.k === "bossDown");
-  let kills = 0,
-    chain = 0;
+  let chain = 0;
   for (let ev of events) {
     const hasPos = listener && ev.x != null && ev.y != null && lx != null && ly != null;
     const dist = hasPos ? Math.hypot(ev.x - lx, ev.y - ly) : 0;
@@ -430,7 +462,8 @@ export function consume(engine, events, listener) {
         engine.play(rlShotSfx(ev.w), ev.heavy || ev.lanternBeat ? ev : undefined);
         break;
       case "dmg":
-        if (!ev.burn) {
+        // crits may squeeze into a full lane, plain hits may not
+        if (!ev.burn && lane(engine, "impact", ev.superCrit ? 2 : ev.crit || ev.heavy ? 1 : 0)) {
           const voice = ev.superCrit ? "superCrit" : ev.crit ? "crit" : ev.heavy ? "heavyHit" : "hit";
           engine.play(voice, {
             type: ev.type,
@@ -444,7 +477,7 @@ export function consume(engine, events, listener) {
           if (!hasBossDown) engine.play("bigkill", ev.type);
         } else if (!ev.cleanup) {
           // minions swept away with a felled boss stay silent under its bossDown
-          if (kills++ < 3) {
+          if (lane(engine, "death", ev.elite ? 1 : 0)) {
             engine.play(RL_DEATH_FAMILY[ev.type] || "kill", ev.elite ? 1.8 : Math.max(1, ev.r * 1.6));
           }
           chain = advanceKillChain((engine.killChain ||= {}), engine.nowT());
@@ -511,6 +544,7 @@ export function consume(engine, events, listener) {
         engine.play("heal");
         break;
       case "eshot":
+        if (!lane(engine, "enemyShot", ev.boss ? 1 : 0)) break;
         engine.play(shotVoiceFor(ev));
         // A Frost enemy's shot rings with a glassy chime on top (its shot slows the player it hits)
         if (ev.frost) engine.play("eshotFrost");
@@ -742,7 +776,7 @@ export function consume(engine, events, listener) {
         engine.play("bounce");
         break;
       case "spark":
-        if (!engine.gate || engine.gate("sfx:spark", 0.055)) {
+        if ((!engine.gate || engine.gate("sfx:spark", 0.055)) && lane(engine, "impact")) {
           // a shot that hits cover sounds like what it hit: copper, ice, a mossy log, a crystal, an anvil
           const hit = ev.wall && listener?.arena ? coverHitAt(listener.arena, ev.x, ev.y) : null;
           engine.play(hit ? hit.voice : RL_BIOME_SPARK[engine.biome] || "sparkBlossomMeadow");

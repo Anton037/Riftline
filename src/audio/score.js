@@ -1549,6 +1549,10 @@ export function playScore(engine, kind, biome, step, at) {
   const active = boss || kind === "victory" || (!menu && energy > 0.22);
   const hot = boss || kind === "victory" || (!menu && energy > 0.55);
 
+  // One arrangement, one job per layer: once the drums (a hot fight) or the Guardian's ostinato fill the off-beats, the
+  // answer voice, the chord shells and the turnaround ornament leave them alone. They carry the calm passages instead.
+  const crowded = boss ? section >= 1 || engine.heat >= 1 : kind === "fight" && hot;
+
   const tone = (midi, dur, wave, vol, opts = {}) =>
     engine.tone(freq(midi), dur, wave, vol, { at, dest: engine.mus, ...opts });
   const perc = (kit, vol, dur = 0.14, opts = {}) =>
@@ -1665,6 +1669,7 @@ export function playScore(engine, kind, biome, step, at) {
     }
     // Warm two-note chord shell on strong comp beats during Sections A2/B1/B2 or Boss
     if (
+      !crowded &&
       (section >= 1 || boss) &&
       (beat === 2 || beat === 3 || beat === 10 || beat === 11 || (id === "menu" && beat === 4))
     ) {
@@ -1716,7 +1721,7 @@ export function playScore(engine, kind, biome, step, at) {
   }
 
   // Gentle stereo harmonic answer shimmer on phrase offbeats (widens the soundstage & gives A1/A2/B1/B2 real arc)
-  if (engine.bloom !== false && !noteHit && (beat === 6 || beat === 10 || beat === 14)) {
+  if (engine.bloom !== false && !crowded && !noteHit && (beat === 6 || beat === 10 || beat === 14)) {
     const playBloom = beat === 14 || (barInPhrase % 2 === 1 && beat === 10) || (section >= 1 && beat === 6);
     if (playBloom) {
       const ansDeg = beat === 6 ? chord[1] : beat === 10 ? chord[2] : chord[0] + 7;
@@ -1734,7 +1739,7 @@ export function playScore(engine, kind, biome, step, at) {
     }
   }
   // Section B2 (final 4-bar turnaround): warm rising cadence ornament into Bar 0
-  if (!menu && section === 3 && barInPhrase === 3 && (beat === 12 || beat === 14)) {
+  if (!menu && !crowded && section === 3 && barInPhrase === 3 && (beat === 12 || beat === 14)) {
     const turnDeg = beat === 12 ? chord[1] : chord[2];
     tone(midiOf(turnDeg, 12), Math.min(0.32, stepSec * 2.4), theme.answer, boss ? 0.038 : 0.03, {
       attack: 0.012,

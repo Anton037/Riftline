@@ -5,7 +5,7 @@ import fs from "node:fs";
 globalThis.__RL_VERSION__ ??= "test";
 globalThis.__RL_BUILD__ ??= "test";
 import { PhysicalVoices, physicalProfile } from "../src/audio/physical-voices.js";
-import { PLACE_IDS, SCAPE, placeTick } from "../src/audio/place.js";
+import { PLACE_IDS, LIFE, placeTick } from "../src/audio/place.js";
 import { rlSoundCatalog } from "./support/offline-audio.mjs";
 import { SOURCE_CLIPS } from "../src/audio/source-bank.js";
 import { setState } from "../src/audio/beds.js";
@@ -22,11 +22,8 @@ test("chip damage and revivals have distinct voices, with one Fire Burst on a re
   assert.deepEqual(voices, ["hurtChip", "hurt", "fireBurst", "revive"]);
 });
 
-test("spatial river clip, victory/defeat music tracks, and wave-clear profile are defined", async () => {
-  const { getRiverClip } = await import("../src/audio/ambience-sampler.js");
+test("victory/defeat music tracks, and wave-clear profile are defined", async () => {
   const { musicTrack } = await import("../src/audio/score.js");
-  const river = getRiverClip();
-  assert.ok(river && river.duration > 3 && river.start >= 0, "spatial river clip must exist in ambience bank");
   const victory = musicTrack("victory", "blossomMeadow");
   const defeat = musicTrack("defeat", "blossomMeadow");
   assert.ok(victory.bpm > defeat.bpm && victory.bars === 16 && defeat.bars === 16);
@@ -215,39 +212,43 @@ test("prefix and place rules map movement, desert/volcanic cues and place accent
   }
 });
 
-test("Blossom Meadow plays its windmill, hives, brook and chimes at its four visible landmarks", () => {
-  const arena = {
-    biome: { id: "blossomMeadow" },
-    W: 18,
-    H: 18,
-    obs: [],
-    ice: [],
-    acid: [],
-    portals: [],
-  };
-  const expected = [
+test("Blossom Meadow plays its windmill, hives, brook and chimes at its four visible landmarks", async () => {
+  const { localEmitters } = await import("../src/audio/local.js");
+  const { meadowLandmarks } = await import("../src/data/meadow-landmarks.js");
+  const arena = placeArena("blossomMeadow");
+  const spots = meadowLandmarks(18, 18);
+  // the apiary and the brook sound by themselves (loops), exactly once each
+  const loops = localEmitters(arena);
+  for (const [loop, spot] of [
+    ["bees", spots.apiary],
+    ["brook", spots.brook],
+  ]) {
+    const found = loops.filter((em) => em.loop === loop);
+    assert.equal(found.length, 1, loop);
+    assert.deepEqual([found[0].x, found[0].y], [spot.x, spot.z], loop);
+  }
+  // the windmill and the grove's chimes speak in accents, from their side and only when near
+  for (const [cue, x, y, side, sample] of [
     ["millCreak", -4.0, -17.25, -1, "wood"],
-    ["beeHum", 17.25, -4.8, 1, undefined],
-    ["brookBabble", -17.25, 2.2, -1, undefined],
     ["woodChime", 4.0, 17.25, 1, undefined],
-  ];
-  for (const [cue, x, y, side, sample] of expected) {
-    const calls = new Map();
-    const engine = { placePlay: (id, arg) => calls.set(id, arg) };
-    const world = { arena, player: { x: 0, y: 0 }, state: "fight" };
-    placeTick(engine, world, 20);
+  ]) {
+    const listen = (px, py) => {
+      const calls = [];
+      const engine = { placePlay: (id, arg) => id === cue && calls.push(arg) };
+      const world = { arena: { ...arena }, player: { x: px, y: py }, state: "fight" };
+      for (let i = 0; i < 40; i++) placeTick(engine, world, 6);
+      return calls;
+    };
+    assert.equal(listen(0, 0).length, 0, `${cue} is out of earshot in the middle of the meadow`);
+    const calls = listen(x, y);
+    assert.ok(calls.length > 3, cue);
     assert.ok(
-      expected.every(([id]) => !calls.has(id)),
-      "The court center is outside the landmark sound range",
+      calls.every((a) => Math.sign(a.pan) === side && a.g > 0.2),
+      cue,
     );
-    world.player.x = x;
-    world.player.y = y;
-    placeTick(engine, world, 20);
-    assert.equal(Math.sign(calls.get(cue)?.pan), side, cue);
-    assert.ok(calls.get(cue).g > 0.2, cue);
     assert.equal(physicalProfile(cue, null, true).sample, sample, cue);
   }
-  assert.ok(SCAPE.blossomMeadow.far.every(({ id }) => PLACE_IDS.includes(id)));
+  assert.ok(LIFE.blossomMeadow.far.every(([id]) => PLACE_IDS.includes(id)));
 });
 
 const placeArena = (id, extra = {}) => ({
@@ -261,7 +262,7 @@ const placeArena = (id, extra = {}) => ({
   ...extra,
 });
 
-test("Moss Bog acid pools never bubble closer together than a quarter second", () => {
+test("only the nearest Moss Bog pool bubbles, never closer together than two seconds", () => {
   const times = [];
   let t = 0;
   const engine = { placePlay: (id) => id === "acidBubble" && times.push(t) };
@@ -271,10 +272,9 @@ test("Moss Bog acid pools never bubble closer together than a quarter second", (
     player: { x: 0, y: 0, vx: 0, vy: 0, alive: true },
     state: "fight",
   };
-  for (; t < 60; t += 1 / 60) placeTick(engine, world, 1 / 60);
-  assert.ok(times.length > 60, `pools still bubble often (${times.length})`);
-  for (let i = 1; i < times.length; i++)
-    assert.ok(times[i] - times[i - 1] >= 0.25 - 1e-9, `gap ${times[i] - times[i - 1]}`);
+  for (; t < 120; t += 1 / 60) placeTick(engine, world, 1 / 60);
+  assert.ok(times.length > 25, `pools still bubble often (${times.length})`);
+  for (let i = 1; i < times.length; i++) assert.ok(times[i] - times[i - 1] >= 2, `gap ${times[i] - times[i - 1]}`);
 });
 
 test("regression: physical audio voice lookup maps bOverdrive, bRing, shieldPop and hover cleanly", () => {
