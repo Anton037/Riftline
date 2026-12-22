@@ -49,6 +49,7 @@ import {
 import { showInterlude, hideInterlude, openStory, bindStorybook } from "./screens/storybook.js";
 import { showWayside, hideWayside, showWaysideHint, hideWaysideHint, bindWayside } from "./screens/wayside.js";
 import { showRoad, hideRoad, bindRoad } from "./screens/road.js";
+import { stepLabel } from "../data/biomes.js";
 import { bindCamp, openBestiary, stepBestiary, renderBestiary } from "./camp-spots.js";
 
 function rlBiomeTitle(biome) {
@@ -541,7 +542,7 @@ const GameUI = class {
       save.run &&
       !(await this.confirm(
         "Start a new run?",
-        `Your run at wave ${save.run.wave} ends here. You keep the shards collected in it.`,
+        `Your run at ${stepLabel(save.run.wave, save.run.endless)} ends here. You keep the shards collected in it.`,
         "New run",
         true,
       ))

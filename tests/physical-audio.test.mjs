@@ -164,7 +164,8 @@ test("ambient weather, wildlife and machinery stay independent of weapon and imp
 test("hits and critical hits use the target material; only crystal targets use glass", () => {
   const families = {
     hedgehog: "hitOrganic",
-    longshot: "hitArmor",
+    ironGolem: "hitArmor",
+    longshot: "hitOrganic",
     healingStone: "hitStone",
     crystalTower: "hitCrystal",
     smallBug: "hitOrganic",

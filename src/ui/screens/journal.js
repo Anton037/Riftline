@@ -125,7 +125,7 @@ function renderChronicle(save, stats) {
   let bossKills = Object.values(stats.bosses).reduce((sum, count) => sum + count, 0),
     cells = [
       ["Runs", stats.runs],
-      ["Best wave", stats.bestWave || "\u2014"],
+      ["Best step", stats.bestWave || "\u2014"],
       ["Clears", stats.clears],
       ["Kills", formatCount(stats.kills)],
       ["Bosses felled", bossKills],
@@ -239,7 +239,7 @@ function renderMastery(save, readySet) {
         best = save.stats.bestBy?.[weapon] || 0,
         owned = !!save.weapons?.[weapon],
         line = next
-          ? `${next.desc}${best ? ` \u00b7 best wave ${best}` : ""}`
+          ? `${next.desc}${best ? ` \u00b7 best step ${best}` : ""}`
           : claimed === goals.length
             ? "Mastered"
             : "Claim your reward";

@@ -14,7 +14,8 @@ export function startGoal(world, kind) {
   if (kind === "lamps") {
     // three lanterns around the middle of the arena, about a third of a turn apart and a short run from each other
     const rng = makeRng(hashString(`${world.seed}:lamps:${world.wave}`)),
-      reach = Math.min(8.5, Math.min(world.arena.W, world.arena.H) / 2 - 3),
+      // W and H are half the arena: the lanterns stand well apart, but never against the edge
+      reach = Math.min(8.5, Math.min(world.arena.W, world.arena.H) - 5),
       turn = rng.next() * Math.PI * 2;
     for (let i = 0; i < LAMP_COUNT; i++) {
       let spot = null;

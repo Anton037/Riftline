@@ -51,8 +51,18 @@
 }
 .brand {
   position: relative;
+  isolation: isolate;
   align-self: center;
   text-align: center;
+}
+/* A soft dusk behind the title, so the words stay readable over the lit camp */
+.brand::before {
+  content: "";
+  position: absolute;
+  inset: -14% -8% -16%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(14, 6, 24, 0.62), rgba(14, 6, 24, 0.42) 55%, transparent);
+  pointer-events: none;
 }
 .logo {
   position: relative;

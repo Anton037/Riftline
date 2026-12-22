@@ -30,6 +30,7 @@ const NAVY_ROBE = 0x243854; // artillery twilight-indigo cloth
 const CHITIN_DARK = 0x3a2a24; // warm umber critter carapace
 const CHITIN_MOSS = 0x4c6e4e; // organic mossy shell
 const PARCHMENT = 0xeee2c8; // paper-lantern ivory
+const SOCKET = 0x1c1620; // near-black behind every glowing eye
 
 // Cached primitive & sculpted storybook lathe geometries reused by kit builders
 const G_BOX = box(1, 1, 1);
@@ -141,6 +142,36 @@ const G_DOME = closedLathe(
 
 const part = (geo, color, p) => meshPart(geo, color, p);
 
+// A straight rod between two points, so jointed shapes (antlers, horns, spider legs) always connect.
+function limb(from, to, thickness, color, geo = G_CYL6, extra = {}) {
+  const dx = to[0] - from[0],
+    dy = to[1] - from[1],
+    dz = to[2] - from[2];
+  const length = Math.hypot(dx, dy, dz) || 1e-6;
+  return part(geo, color, {
+    x: (from[0] + to[0]) / 2,
+    y: (from[1] + to[1]) / 2,
+    z: (from[2] + to[2]) / 2,
+    rx: Math.atan2(dz, dy),
+    rz: -Math.asin(dx / length),
+    sx: thickness,
+    sy: length,
+    sz: thickness,
+    ...extra,
+  });
+}
+
+// The shared face of every enemy: a dark socket on the body and a glowing eye in the enemy's own colour, one per side.
+// It is what tells a foe from scenery at gameplay distance and shows which way it is looking.
+function eyePair(body, glow, { x, y, z, s = 0.16, socket = 1.45, anim }) {
+  for (const side of [-1, 1]) {
+    body.push(
+      part(G_SPH, SOCKET, { x: x - s * 0.24, y, z: side * z, sx: s * socket, sy: s * socket, sz: s * socket, anim }),
+    );
+    glow.push(part(G_SPH, 0xffffff, { x: x + s * 0.3, y, z: side * z, sx: s * 0.9, sy: s * 1.05, sz: s, anim }));
+  }
+}
+
 function addMesh(parent, geo, mat, p = {}) {
   const m = new MeshNode(geo, mat);
   if (p.x || p.y || p.z) m.position.set(p.x || 0, p.y || 0, p.z || 0);
@@ -166,6 +197,7 @@ export {
   CHITIN_DARK,
   CHITIN_MOSS,
   PARCHMENT,
+  SOCKET,
   G_BOX,
   G_BEV,
   G_OCT,
@@ -185,5 +217,7 @@ export {
   G_DRILL,
   G_DOME,
   part,
+  eyePair,
+  limb,
   addMesh,
 };

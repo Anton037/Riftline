@@ -1,16 +1,10 @@
 import { Node, MeshNode } from "../../engine/scene.js";
 import { worldMaterial, enemySurface, emissiveMaterial } from "../materials.js";
-import {
-  mergeGeometries,
-  torus,
-  sculptedCap,
-  sculptedRock,
-  sculptedCrystal,
-  octahedron,
-} from "../../engine/geometry.js";
+import { mergeGeometries, torus, sculptedCap, sculptedCrystal, octahedron } from "../../engine/geometry.js";
 import {
   part,
   G_DOME,
+  G_POT,
   IVORY,
   G_BEV,
   BRASS,
@@ -22,6 +16,10 @@ import {
   G_CYL6,
   G_OCT,
   addMesh,
+  eyePair,
+  limb,
+  SOCKET,
+  CREAM,
   G_BUG,
   COPPER,
 } from "./kit.js";
@@ -69,6 +67,14 @@ export function buildBossModel(type, accentHex = 0xff6644) {
   phase2.visible = false;
   group.add(phase2);
 
+  const addFace = (face, parent = group) => {
+    const socket = [],
+      light = [];
+    eyePair(socket, light, face);
+    parent.add(new MeshNode(mergeGeometries(socket), bodyMat));
+    parent.add(new MeshNode(mergeGeometries(light), glowMat));
+  };
+
   if (type === "blossomStag") {
     // BLOSSOM MEADOW — The Blossom Stag: a great moss-and-bark stag whose antlers are flowering branches,
     // with a swinging bluebell lantern at its breast and four striding legs ending in mossy hooves.
@@ -98,8 +104,8 @@ export function buildBossModel(type, accentHex = 0xff6644) {
       part(G_CYL8, COAT, { x: 1.7, y: 3.3, rz: -0.62, sx: 0.9, sy: 1.6, sz: 0.8 }),
       part(G_DOME, MOSS, { x: 1.62, y: 3.5, rz: -0.62, sx: 0.96, sy: 0.6, sz: 0.86 }),
       part(G_SPH, COAT, { x: 2.3, y: 4.1, sx: 0.9, sy: 0.8, sz: 0.74 }),
-      part(G_CONE6, COAT_LIGHT, { x: 2.9, y: 3.92, rz: -Math.PI / 2 - 0.2, sx: 0.56, sy: 0.9, sz: 0.5 }),
-      part(G_SPH, 0x3a2418, { x: 3.34, y: 3.84, sx: 0.2, sy: 0.16, sz: 0.24 }),
+      part(G_SPH, COAT_LIGHT, { x: 2.82, y: 3.96, rz: -0.25, sx: 0.96, sy: 0.5, sz: 0.52 }),
+      part(G_SPH, 0x3a2418, { x: 3.24, y: 3.94, sx: 0.22, sy: 0.18, sz: 0.28 }),
       // Leaf-shaped ears
       part(G_OCT, COAT_LIGHT, { x: 2.0, y: 4.42, z: -0.5, rx: -0.9, sx: 0.5, sy: 0.12, sz: 0.24 }),
       part(G_OCT, COAT_LIGHT, { x: 2.0, y: 4.42, z: 0.5, rx: 0.9, sx: 0.5, sy: 0.12, sz: 0.24 }),
@@ -173,21 +179,33 @@ export function buildBossModel(type, accentHex = 0xff6644) {
     const makeAntler = (side) => {
       const antler = new Node();
       antler.position.set(2.1, 4.5, side * 0.3);
+      // One curved main beam with four tines, every piece starting exactly where the last one ends.
+      const at = (x, y, z) => [x, y, side * z];
+      const root = at(0, -0.12, 0),
+        bend = at(-0.3, 0.62, 0.55),
+        crook = at(-0.22, 1.35, 1.05),
+        tip = at(0.18, 2.05, 1.12);
+      const tines = [
+        [at(-0.12, 0.3, 0.3), at(0.55, 0.78, 0.42)],
+        [bend, at(-0.95, 1.12, 0.75)],
+        [at(-0.27, 0.98, 0.8), at(0.42, 1.42, 0.72)],
+        [crook, at(-0.6, 1.98, 1.45)],
+      ];
       const branch = [
-        part(G_CYL8, BARK, { x: -0.1, y: 0.5, z: side * 0.3, rx: side * -0.55, rz: 0.2, sx: 0.16, sy: 1.1, sz: 0.16 }),
-        part(G_CYL8, BARK, { x: -0.34, y: 1.2, z: side * 0.82, rx: side * -0.9, rz: 0.4, sx: 0.12, sy: 0.9, sz: 0.12 }),
-        part(G_CYL8, BARK, { x: 0.2, y: 1.1, z: side * 0.5, rx: side * -0.2, rz: -0.5, sx: 0.1, sy: 0.7, sz: 0.1 }),
-        part(G_CYL8, BARK, { x: -0.5, y: 0.9, z: side * 0.5, rx: side * -0.3, rz: 0.9, sx: 0.1, sy: 0.6, sz: 0.1 }),
-        part(G_CONE6, BARK, { x: -0.1, y: 1.7, z: side * 0.48, rx: side * -0.2, sx: 0.1, sy: 0.5, sz: 0.1 }),
-        part(G_OCT, MOSS, { x: 0.36, y: 1.38, z: side * 0.56, rz: -0.6, sx: 0.4, sy: 0.08, sz: 0.2 }),
-        part(G_OCT, MOSS, { x: -0.7, y: 1.12, z: side * 0.7, rz: 0.7, sx: 0.36, sy: 0.08, sz: 0.2 }),
+        limb(root, bend, 0.24, BARK, G_CYL8),
+        limb(bend, crook, 0.2, BARK, G_CYL8),
+        limb(crook, tip, 0.15, BARK, G_CYL8),
+        ...tines.map(([from, to]) => limb(from, to, 0.13, BARK)),
+        ...[root, bend, crook].map(([x, y, z], i) =>
+          part(G_SPH, BARK, { x, y, z, sx: 0.28 - i * 0.03, sy: 0.28 - i * 0.03, sz: 0.28 - i * 0.03 }),
+        ),
+        part(G_OCT, MOSS, { x: -0.5, y: 0.9, z: side * 0.66, rz: 0.7, sx: 0.4, sy: 0.1, sz: 0.24 }),
+        part(G_OCT, MOSS, { x: 0.1, y: 1.2, z: side * 0.76, rz: -0.6, sx: 0.4, sy: 0.1, sz: 0.24 }),
       ];
       const blooms = [
-        [-0.52, 1.6, 1.16, 0.34],
-        [0.36, 1.48, 0.6, 0.3],
-        [-0.12, 2.0, 0.5, 0.32],
-        [-0.8, 1.18, 0.66, 0.26],
-        [0.02, 0.9, 0.62, 0.22],
+        [0.18, 2.1, 1.12, 0.46],
+        ...tines.map(([, [x, y, z]], i) => [x, y, Math.abs(z), 0.4 - (i % 2) * 0.05]),
+        [-0.22, 1.42, 1.05, 0.3],
       ];
       for (const [x, y, z, r] of blooms)
         branch.push(part(G_SPH, PINK, { x, y, z: side * z, sx: r, sy: r * 0.8, sz: r }));
@@ -196,7 +214,7 @@ export function buildBossModel(type, accentHex = 0xff6644) {
         new MeshNode(
           mergeGeometries(
             blooms.map(([x, y, z, r]) =>
-              part(G_SPH, 0xffffff, { x, y: y + r * 0.32, z: side * z, sx: r * 0.4, sy: r * 0.3, sz: r * 0.4 }),
+              part(G_OCT, 0xffffff, { x, y: y + r * 0.32, z: side * z, sx: r * 0.4, sy: r * 0.3, sz: r * 0.4 }),
             ),
           ),
           glowMat,
@@ -209,15 +227,7 @@ export function buildBossModel(type, accentHex = 0xff6644) {
     pose.armR = makeAntler(1);
 
     // Gentle glowing eyes
-    group.add(
-      new MeshNode(
-        mergeGeometries([
-          part(G_SPH, 0xffffff, { x: 2.72, y: 4.24, z: -0.36, sx: 0.14, sy: 0.16, sz: 0.1 }),
-          part(G_SPH, 0xffffff, { x: 2.72, y: 4.24, z: 0.36, sx: 0.14, sy: 0.16, sz: 0.1 }),
-        ]),
-        glowMat,
-      ),
-    );
+    addFace({ x: 2.6, y: 4.22, z: 0.3, s: 0.2 });
 
     // Phase 2 overdrive: the mossy back bursts into a glowing ridge of full blossoms.
     phase2.position.set(-0.2, 3.3, 0);
@@ -476,6 +486,19 @@ export function buildBossModel(type, accentHex = 0xff6644) {
     // Glowing heart shard set into the plinth at the foot of the main spire.
     addMesh(group, octahedron(0.38), glowMat, { x: 1.18, y: 1.32, z: 0.42, rz: -0.3, sx: 0.5, sy: 1.25, sz: 0.62 });
 
+    // The mountain looks back: two cold eyes under a heavy ice brow
+    addFace({ x: 0.7, y: 2.62, z: 0.33, s: 0.34, socket: 1.5 });
+    group.add(
+      new MeshNode(
+        mergeGeometries(
+          [-1, 1].map((side) =>
+            part(G_BEV, 0xd8f0f8, { x: 0.86, y: 2.95, z: side * 0.35, rx: side * -0.38, sx: 0.36, sy: 0.17, sz: 0.66 }),
+          ),
+        ),
+        iceMat,
+      ),
+    );
+
     // Detached frost lances fan out around the glacier.
     phase2.position.y = 2.08;
     phase2.add(
@@ -520,6 +543,18 @@ export function buildBossModel(type, accentHex = 0xff6644) {
     coreBody.add(new MeshNode(plinth, bodyMat));
     group.add(coreBody);
     pose.coreBody = coreBody;
+
+    // One great watching eye in front of the heart
+    coreBody.add(
+      new MeshNode(
+        mergeGeometries([
+          part(G_SPH, SOCKET, { x: 0.78, y: 0.05, sx: 0.74, sy: 1.0, sz: 1.06 }),
+          part(G_SPH, SOCKET, { x: 1.24, y: 0.05, sx: 0.16, sy: 0.44, sz: 0.24 }),
+        ]),
+        bodyMat,
+      ),
+    );
+    coreBody.add(new MeshNode(part(G_SPH, 0xffffff, { x: 0.92, y: 0.05, sx: 0.66, sy: 0.72, sz: 0.8 }), glowMat));
 
     const pylonRing = new Node();
     pylonRing.position.set(0, 0, 0);
@@ -609,11 +644,12 @@ export function buildBossModel(type, accentHex = 0xff6644) {
       ),
     );
   } else if (type === "emberKing") {
-    // A mobile basalt kiln with a full-width firebox, offset stacks and an integral drop hammer.
-    // Forged dark iron with hammered-bronze banding; the only bright colour is the fire behind the grate.
-    const iron = 0x392d33;
-    const slag = 0x312229;
-    const COPPER = 0x7a4e34;
+    // The Ember King: a crowned furnace giant. His barrel belly is the firebox, two chimneys ride his shoulders,
+    // a beard of live flame hangs under burning eyes, and he carries a bellows cannon and a forge hammer.
+    const iron = 0x6c6470;
+    const slag = 0x4c4450;
+    const COPPER = 0xc87c44;
+    const GOLD = 0xffc848;
     const metal = worldMaterial({ surface: "metal", vertexColors: true, biomeSkin: true });
     mats.push(metal);
     fadeMats.push(metal);
@@ -621,57 +657,71 @@ export function buildBossModel(type, accentHex = 0xff6644) {
     group.add(
       new MeshNode(
         mergeGeometries([
-          part(G_BEV, slag, { x: -0.26, y: 1.13, sx: 2.98, sy: 0.9, sz: 3.18 }),
-          part(G_DOME, 0x523e40, { x: -0.42, y: 1.42, sx: 3.42, sy: 1.62, sz: 3.44 }),
-          part(sculptedRock(1.48, 1.05, 0.92, 601), 0x553841, { x: -0.32, y: 1.3, z: -1.57 }),
-          part(sculptedRock(1.58, 0.78, 0.88, 602), 0x65454a, { x: -0.67, y: 1.3, z: 1.59 }),
-          part(G_BEV, 0x21191c, { x: 1.12, y: 1.66, sx: 0.73, sy: 1.53, sz: 2.82 }),
+          part(G_POT, slag, { x: -0.16, y: 0.72, sx: 2.9, sy: 2.6, sz: 3.1 }),
+          part(G_SPH, slag, { x: -0.1, y: 2.75, sx: 2.2, sy: 1.2, sz: 3.1 }),
+          // Heavy red mantle down his back
+          part(G_BEV, 0xa8322c, { x: -1.36, y: 1.9, rz: -0.16, sx: 0.24, sy: 2.7, sz: 2.5 }),
+          part(G_BEV, 0xf0e4d0, { x: -0.86, y: 3.12, rz: -0.3, sx: 0.62, sy: 0.4, sz: 2.6 }),
         ]),
         bodyMat,
       ),
     );
 
     const stacks = [
-      { x: -1.02, z: -0.66, y: 3.06, h: 2, w: 0.88 },
-      { x: -0.59, z: 0.62, y: 2.76, h: 1.25, w: 0.62 },
+      { x: -0.42, z: -1.36, y: 3.5, h: 1.5, w: 0.66 },
+      { x: -0.42, z: 1.36, y: 3.32, h: 1.14, w: 0.56 },
     ];
     const shell = [
-      part(G_BEV, COPPER, { x: 0.04, y: 2.37, sx: 2.62, sy: 0.28, sz: 2.96 }),
-      part(G_BEV, iron, { x: -0.36, y: 2.58, sx: 1.78, sy: 0.28, sz: 2.3 }),
-      part(G_BEV, COPPER, { x: 0.1, y: 0.91, sx: 2.79, sy: 0.27, sz: 3.06 }),
-      part(G_BEV, iron, { x: 1.42, y: 2.16, sx: 0.4, sy: 0.25, sz: 2.8 }),
-      part(G_BEV, COPPER, { x: 1.44, y: 1.17, sx: 0.43, sy: 0.26, sz: 2.81 }),
-      part(G_BEV, 0x986252, { x: 0.55, y: 2.7, rz: -0.32, sx: 1.04, sy: 0.19, sz: 0.68 }),
-      part(G_BEV, iron, { x: 0.83, y: 2.66, rz: -0.32, sx: 0.28, sy: 0.26, sz: 0.86 }),
+      part(G_TOR_SM, COPPER, { x: -0.16, y: 1.02, rx: Math.PI / 2, sx: 2.72, sy: 2.92, sz: 1.5 }),
+      part(G_TOR_SM, COPPER, { x: -0.14, y: 2.44, rx: Math.PI / 2, sx: 2.7, sy: 2.9, sz: 1.5 }),
+      ...[-1, 1].map((side) => part(G_SPH, iron, { x: -0.1, y: 2.86, z: side * 1.42, sx: 1.3, sy: 0.96, sz: 1.06 })),
+      // Beard of flame
+      ...[-2, -1, 0, 1, 2].map((i) =>
+        part(G_CONE6, i % 2 ? 0xffa83c : 0xff6a1e, {
+          x: 1.02 - Math.abs(i) * 0.1,
+          y: 3.12 + Math.abs(i) * 0.1,
+          z: i * 0.25,
+          rx: Math.PI,
+          rz: 0.2,
+          sx: 0.4,
+          sy: 1.06 - Math.abs(i) * 0.17,
+          sz: 0.38,
+        }),
+      ),
+      // Head, brow and crown
+      part(G_SPH, iron, { x: 0.42, y: 3.72, sx: 1.44, sy: 1.36, sz: 1.5 }),
+      part(G_BEV, slag, { x: 1.0, y: 4.02, rz: -0.24, sx: 0.44, sy: 0.24, sz: 1.24 }),
+      part(G_SPH, COPPER, { x: 1.16, y: 3.6, sx: 0.36, sy: 0.4, sz: 0.36 }),
+      part(G_CYL8, GOLD, { x: 0.34, y: 4.42, rz: -0.08, sx: 1.42, sy: 0.4, sz: 1.42 }),
+      ...Array.from({ length: 8 }, (_, i) => {
+        const angle = (i / 8) * TAU;
+        return part(G_CONE6, GOLD, {
+          x: 0.36 + Math.cos(angle) * 0.6,
+          y: 4.84,
+          z: Math.sin(angle) * 0.6,
+          sx: 0.36,
+          sy: i % 2 ? 0.56 : 0.86,
+          sz: 0.36,
+        });
+      }),
     ];
-    for (const z of [-1.25, 1.25]) {
-      shell.push(
-        part(G_BEV, COPPER, { x: 1.46, y: 1.66, z, sx: 0.38, sy: 1.08, sz: 0.28 }),
-        part(G_CYL6, BRASS, { x: 1.66, y: 1.94, z, rz: Math.PI / 2, sx: 0.17, sy: 0.07, sz: 0.17 }),
-        part(G_CYL6, BRASS, { x: 1.66, y: 1.39, z, rz: Math.PI / 2, sx: 0.17, sy: 0.07, sz: 0.17 }),
-      );
-    }
-    // Recessed firebox: one glowing panel set back behind a grate of dark forged bars.
-    const heat = [part(G_BEV, 0xffffff, { x: 1.38, y: 1.66, sx: 0.06, sy: 0.74, sz: 2.06 })];
-    shell.push(part(G_BEV, 0x1c1518, { x: 1.4, y: 1.66, sx: 0.18, sy: 0.94, sz: 2.3 }));
-    for (const z of [-0.84, -0.5, -0.17, 0.17, 0.5, 0.84])
-      shell.push(part(G_CYL6, 0x2a2124, { x: 1.52, y: 1.66, z, sx: 0.09, sy: 0.84, sz: 0.09 }));
-    shell.push(
-      part(G_BEV, iron, { x: 1.52, y: 2.1, sx: 0.14, sy: 0.1, sz: 2.24 }),
-      part(G_BEV, iron, { x: 1.52, y: 1.22, sx: 0.14, sy: 0.1, sz: 2.24 }),
-    );
+    // Recessed firebox in the belly: a round glowing hearth behind forged bars and a copper door ring.
+    const heat = [part(G_SPH, 0xff9a3c, { x: 0.98, y: 1.72, sx: 0.7, sy: 1.14, sz: 1.56 })];
+    shell.push(part(G_TOR_SM, COPPER, { x: 1.14, y: 1.72, ry: Math.PI / 2, sx: 1.6, sy: 1.26, sz: 1.3 }));
+    for (const z of [-0.5, -0.17, 0.17, 0.5])
+      shell.push(part(G_CYL6, 0x2a2124, { x: 1.36, y: 1.72, z, sx: 0.11, sy: 1.16 - Math.abs(z) * 0.5, sz: 0.11 }));
     for (const { x, y, z, h, w } of stacks) {
       const top = y + h * 0.5;
       shell.push(
         part(G_CYL8, iron, { x, y, z, sx: w, sy: h, sz: w }),
         part(G_CYL8, COPPER, { x, y: top - 0.13, z, sx: w * 1.25, sy: 0.28, sz: w * 1.25 }),
         part(G_TOR_SM, iron, { x, y: top + 0.03, z, rx: Math.PI / 2, sx: w, sy: w, sz: w }),
-        part(G_CYL8, COPPER, { x, y: y - 0.22, z, sx: w * 1.12, sy: 0.19, sz: w * 1.12 }),
       );
       heat.push(part(G_CYL8, 0xffffff, { x, y: top + 0.01, z, sx: w * 0.7, sy: 0.04, sz: w * 0.7 }));
     }
     group.add(new MeshNode(mergeGeometries(shell), metal));
     group.add(new MeshNode(mergeGeometries(heat), glowMat));
+    addFace({ x: 1.02, y: 3.82, z: 0.32, s: 0.26, socket: 1.4 });
 
     const exhaust = new Node();
     exhaust.position.set(stacks[0].x, stacks[0].y + stacks[0].h * 0.5 + 0.1, stacks[0].z);
@@ -700,7 +750,7 @@ export function buildBossModel(type, accentHex = 0xff6644) {
 
     // Low bellows and an offset, long-nosed anvil give the two attack arms different silhouettes.
     const armL = new Node();
-    armL.position.set(0.25, 1.42, -1.7);
+    armL.position.set(0.25, 2.3, -1.86);
     armL.add(
       new MeshNode(
         mergeGeometries([
@@ -721,18 +771,18 @@ export function buildBossModel(type, accentHex = 0xff6644) {
     pose.armL = armL;
 
     const armR = new Node();
-    armR.position.set(0.24, 1.47, 1.74);
+    armR.position.set(0.24, 2.3, 1.9);
     armR.add(
       new MeshNode(
         mergeGeometries([
           part(G_CYL8, COPPER, { rz: -Math.PI / 2, sx: 0.77, sy: 0.58, sz: 0.77 }),
           part(G_BEV, iron, { x: 0.75, sx: 1.48, sy: 0.64, sz: 0.67 }),
           // Drop hammer: a thick haft carrying a forged drum head with bronze bands and a squared striking face.
-          part(G_CYL8, 0x2e2427, { x: 1.55, y: 0.5, rz: -0.22, sx: 0.3, sy: 1.5, sz: 0.3 }),
-          part(G_CYL8, 0x3a2e31, { x: 1.78, y: 1.18, rx: Math.PI / 2, sx: 0.98, sy: 1.5, sz: 0.98 }),
+          part(G_CYL8, 0x8a5a3c, { x: 1.55, y: 0.5, rz: -0.22, sx: 0.3, sy: 1.5, sz: 0.3 }),
+          part(G_CYL8, 0x7c7482, { x: 1.78, y: 1.18, rx: Math.PI / 2, sx: 0.98, sy: 1.5, sz: 0.98 }),
           part(G_CYL8, COPPER, { x: 1.78, y: 1.18, z: -0.58, rx: Math.PI / 2, sx: 1.06, sy: 0.14, sz: 1.06 }),
           part(G_CYL8, COPPER, { x: 1.78, y: 1.18, z: 0.58, rx: Math.PI / 2, sx: 1.06, sy: 0.14, sz: 1.06 }),
-          part(G_BEV, 0x2a2124, { x: 1.78, y: 0.66, sx: 0.86, sy: 0.18, sz: 1.36 }),
+          part(G_BEV, 0x968e9c, { x: 1.78, y: 0.66, sx: 0.86, sy: 0.18, sz: 1.36 }),
         ]),
         metal,
       ),
@@ -758,47 +808,60 @@ export function buildBossModel(type, accentHex = 0xff6644) {
       addMesh(phase2, mergeGeometries(plumes), overdriveMat, { x, y: y + h * 0.5, z, sy: 0.001 });
     }
   } else {
-    // Sunglass plates, a broad jaw and an articulated seven-segment tail.
+    // Glass-scaled serpent: teal hide that stands clear of the sand, a cream belly, gold brow, a long horned head
+    // with a frill of sunglass, and an articulated seven-segment tail.
+    const SCALE = 0x2f8f8c,
+      SCALE_LIGHT = 0x54bcae,
+      UNDER = 0xf6e2ac;
     const head = mergeGeometries([
-      part(G_DOME, 0x623b24, { x: 0.54, y: 0.62, sx: 1.94, sy: 1.16, sz: 1.58 }),
-      part(G_BEV, BRASS, { x: 0.78, y: 1.4, rz: -0.36, sx: 1.42, sy: 0.26, sz: 1.17 }),
-      part(G_OCT, 0x8dd3b6, { x: 1.31, y: 1.47, rz: -0.38, sx: 0.72, sy: 0.24, sz: 0.69 }),
-      part(sculptedCrystal(0.96, 2.02, 0.74, 701), 0x20a498, { x: -0.1, y: 1.35, z: -0.86, rx: -0.48, rz: 0.34 }),
-      part(sculptedCrystal(0.96, 2.02, 0.74, 702), 0x20a498, { x: -0.1, y: 1.35, z: 0.86, rx: 0.48, rz: 0.34 }),
-      part(sculptedCrystal(0.68, 1.46, 0.56, 703), 0x36c0b2, { x: 0.32, y: 1.56, z: 0, rz: 0.42 }),
-      // Tapered wedge snout with a scaled brow ridge and nostril ridges (was a single bevelled box).
-      part(G_CONE6, 0xa9704b, { x: 1.72, y: 0.92, rz: -Math.PI / 2 - 0.22, sx: 0.92, sy: 1.18, sz: 0.74 }),
-      part(G_DOME, 0x8a5a3a, { x: 1.36, y: 1.04, rz: -0.22, sx: 0.84, sy: 0.38, sz: 0.8 }),
-      part(G_CONE6, 0x6e4630, { x: 2.02, y: 0.98, z: -0.2, rz: -1.1, sx: 0.12, sy: 0.34, sz: 0.12 }),
-      part(G_CONE6, 0x6e4630, { x: 2.02, y: 0.98, z: 0.2, rz: -1.1, sx: 0.12, sy: 0.34, sz: 0.12 }),
+      part(G_SPH, SCALE, { x: 0.1, y: 1.1, sx: 1.9, sy: 1.5, sz: 1.6 }),
+      part(G_SPH, UNDER, { x: 0.3, y: 0.78, sx: 1.7, sy: 0.9, sz: 1.24 }),
+      // Skull, long muzzle and lower jaw
+      part(G_SPH, SCALE_LIGHT, { x: 1.0, y: 1.56, sx: 1.5, sy: 1.12, sz: 1.34 }),
+      part(G_SPH, SCALE_LIGHT, { x: 1.86, y: 1.32, rz: -0.16, sx: 1.4, sy: 0.62, sz: 0.86 }),
+      part(G_SPH, UNDER, { x: 1.62, y: 0.98, rz: -0.06, sx: 1.36, sy: 0.34, sz: 0.74 }),
+      part(G_BEV, BRASS, { x: 1.2, y: 2.06, rz: -0.3, sx: 0.8, sy: 0.18, sz: 0.62 }),
       ...[-1, 1].flatMap((side) => [
-        part(G_CONE6, IVORY, {
-          x: 0.19,
-          y: 1.87,
-          z: side * 0.62,
-          rx: side * 0.34,
-          rz: 0.8,
-          sx: 0.34,
-          sy: 1.49,
-          sz: 0.36,
-        }),
-        part(G_OCT, 0x395e62, {
-          x: -0.16,
-          y: 1.27,
-          z: side * 0.96,
-          rx: side * 0.8,
+        part(G_CONE6, SCALE, { x: 2.38, y: 1.6, z: side * 0.2, rz: 0.3, sx: 0.2, sy: 0.32, sz: 0.2 }),
+        // Two-piece horns sweeping back
+        limb([0.8, 1.9, side * 0.42], [0.1, 2.62, side * 0.78], 0.36, IVORY, G_CYL8),
+        limb([0.1, 2.62, side * 0.78], [-0.72, 2.9, side * 0.92], 0.28, IVORY, G_CONE6),
+        part(G_SPH, IVORY, { x: 0.1, y: 2.62, z: side * 0.78, sx: 0.36, sy: 0.36, sz: 0.36 }),
+        ...[0, 1, 2].map((i) =>
+          part(G_CONE6, CREAM, {
+            x: 2.32 - i * 0.3,
+            y: 1.08,
+            z: side * (0.26 + i * 0.05),
+            rx: Math.PI,
+            sx: 0.13,
+            sy: 0.3,
+            sz: 0.13,
+          }),
+        ),
+        // Sunglass frill
+        part(sculptedCrystal(0.66, 1.7, 0.4, 701 + side), 0x64e0cc, {
+          x: 0.1,
+          y: 1.3,
+          z: side * 0.72,
+          rx: side * 0.72,
           rz: 0.3,
-          sx: 1.48,
-          sy: 1.42,
-          sz: 0.31,
+        }),
+        part(sculptedCrystal(0.5, 1.2, 0.34, 705 + side), 0xa8f4e0, {
+          x: 0.3,
+          y: 0.9,
+          z: side * 0.8,
+          rx: side * 1.15,
+          rz: 0.2,
         }),
       ]),
+      part(sculptedCrystal(0.5, 1.2, 0.5, 703), 0x64e0cc, { x: 0.34, y: 1.9, rz: 0.42 }),
     ]);
     group.add(new MeshNode(head, bodyMat));
+    addFace({ x: 1.46, y: 1.84, z: 0.46, s: 0.34 });
 
     const makeWyrmJaw = (side) => {
       const jaw = new Node();
-      jaw.position.set(1.38, 0.86, side * 0.52);
+      jaw.position.set(1.5, 0.98, side * 0.5);
       jaw.add(new MeshNode(part(G_CONE6, BRASS, { x: 0.28, rz: -1.35, sx: 0.28, sy: 0.74, sz: 0.28 }), bodyMat));
       group.add(jaw);
       return jaw;
@@ -806,20 +869,13 @@ export function buildBossModel(type, accentHex = 0xff6644) {
     pose.jawL = makeWyrmJaw(-1);
     pose.jawR = makeWyrmJaw(1);
 
-    const eyes = mergeGeometries([
-      part(G_OCT, 0xffffff, { x: 1.32, y: 1.38, z: -0.6, sx: 0.4, sy: 0.26, sz: 0.28 }),
-      part(G_OCT, 0xffffff, { x: 1.32, y: 1.38, z: 0.6, sx: 0.4, sy: 0.26, sz: 0.28 }),
-      part(G_OCT, 0xffffff, { x: 0.38, y: 2.16, sx: 0.48, sy: 0.68, sz: 0.48 }),
-    ]);
-    group.add(new MeshNode(eyes, glowMat));
-
     const tail = [];
     for (let i = 1; i <= 7; i++) {
       const sc = 1 - i * 0.105;
       const seg = new Node();
       seg.position.set(-i * 0.88, 0.92 - i * 0.05, 0);
       const segParts = [
-        part(G_DOME, i % 2 ? 0x90603b : 0x573a28, {
+        part(G_DOME, i % 2 ? SCALE_LIGHT : SCALE, {
           x: 0.05,
           y: -0.4 * sc,
           sx: 0.98 + 0.26 * sc,
@@ -827,12 +883,12 @@ export function buildBossModel(type, accentHex = 0xff6644) {
           sz: 1.34 * sc,
         }),
         part(G_BEV, BRASS, { x: 0.23, y: 0.12 * sc, sx: 0.17, sy: 0.23 * sc, sz: 1.13 * sc }),
-        part(sculptedCrystal(0.46 * sc, 1.18 * sc, 0.46 * sc, 710 + i), 0x26b2a6, { y: 0.38 * sc }),
+        part(sculptedCrystal(0.46 * sc, 1.18 * sc, 0.46 * sc, 710 + i), 0x64e0cc, { y: 0.38 * sc }),
       ];
       if (i <= 4) {
         for (const side of [-1, 1]) {
           segParts.push(
-            part(sculptedCrystal(0.36 * sc, 0.8 * sc, 0.36 * sc, 720 + i * side), 0x44877c, {
+            part(sculptedCrystal(0.36 * sc, 0.8 * sc, 0.36 * sc, 720 + i * side), 0xa8f4e0, {
               x: 0.12,
               y: 0.15 * sc,
               z: side * 0.35 * sc,
