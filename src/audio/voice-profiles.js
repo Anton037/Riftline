@@ -965,6 +965,29 @@ const P = {
   // a seed pod popping open, an ember tossed by hand
   eshotSeed: { dur: 0.15, sample: "wood", body: 300, air: 0.16, grain: 0.03, gain: 0.18, gate: 0.07, lowpass: 2600 },
   eshotEmber: { dur: 0.22, sample: "cinder", body: 150, air: 0.32, grain: 0.18, gain: 0.2, gate: 0.07, lowpass: 2300 },
+  // the cinder slinger blows its coal bright, the sun lancer's tip catches the light: short and light, not a heavy wind-up
+  windKindle: {
+    dur: 0.36,
+    sample: "cinder",
+    body: 210,
+    air: 0.4,
+    grain: 0.22,
+    gain: 0.2,
+    gate: 0.12,
+    lowpass: 3200,
+    warn: true,
+  },
+  windGleam: {
+    dur: 0.4,
+    sample: "glass",
+    body: 620,
+    air: 0.12,
+    grain: 0.05,
+    gain: 0.17,
+    gate: 0.12,
+    lowpass: 5200,
+    warn: true,
+  },
   // the boar paws the ground faster and faster, and snorts
   windSnort: {
     dur: 0.55,

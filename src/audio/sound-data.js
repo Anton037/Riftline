@@ -56,6 +56,8 @@ export const RL_DEATH_FAMILY = {
 export const RL_CHARGE_VOICE = {
   ironGolem: "windHeavy",
   wildBoar: "windSnort",
+  cinderSlinger: "windKindle",
+  sunLancer: "windGleam",
   blinkBlade: "windSlash",
   burrowMole: "windDrill",
   bogHopper: "windLeap",
