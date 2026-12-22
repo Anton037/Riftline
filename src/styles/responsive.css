@@ -461,7 +461,7 @@ body.device-phone.is-landscape #hud {
 /* The Guardian's title card names it in the bottom centre (where its bar then appears), not over the
    Guardian the camera is panning to near the top of a short screen. */
 body.device-phone.is-landscape #hud #titleCard:has(.tcard.boss) {
-  width: min(340px, calc((100% - var(--sl) - var(--sr)) * 0.46));
+  width: min(340px, calc((100vw - var(--sl) - var(--sr)) * 0.46));
   margin-inline: auto;
 }
 /* 5.15.0: tips, enemy intros and banners also sit in the bottom centre, between the thumbs. Near the top they

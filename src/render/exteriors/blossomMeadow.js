@@ -81,7 +81,7 @@ export function buildBlossomMeadow(view, W, H, mat, glow) {
       const crown = new Node();
       crown.position.set(cx, 3.4, cz);
       scenery.add(crown);
-      leafCrown(crown, blossomMats, 4.0, 2.9, 0, 0.35, 0, 5 + sx + sz * 2, 13);
+      leafCrown(crown, blossomMats, 4.0, 2.9, 0, 0.35, 0, 5 + sx + sz * 2, 9);
       view.rlAnim.push({ o: crown, k: "sway", s: 0.9 + (sx + 2) * 0.07, a: 0.025, ph: sx * 1.3 + sz * 2.1 });
       for (let k = 0; k < 6; k++) {
         const a = k * 1.05 + sz;
@@ -198,7 +198,7 @@ export function buildBlossomMeadow(view, W, H, mat, glow) {
   const groveCrown = new Node();
   groveCrown.position.set(0, 4.9, -0.4);
   grove.add(groveCrown);
-  leafCrown(groveCrown, blossomMats, 6.2, 3.6, 0, 0.4, 0, 21, 16);
+  leafCrown(groveCrown, blossomMats, 6.2, 3.6, 0, 0.4, 0, 21, 12);
   view.rlAnim.push({ o: groveCrown, k: "sway", s: 0.8, a: 0.02, ph: 0.7 });
   const swing = new Node();
   swing.position.set(2.0, 4.0, -0.2);
@@ -233,7 +233,7 @@ export function buildBlossomMeadow(view, W, H, mat, glow) {
       const tx = px + (k - 0.5) * w * 0.34,
         tz = pz + (k ? -1 : 1) * 0.8;
       place(scenery, cylinder(0.14, 0.2, 1.1, 6), bark, tx, h * 0.7 + 0.35, tz);
-      leafCrown(scenery, k ? blossomMats : leafMats, 2.0, 1.7, tx, h * 0.7 + 1.35, tz, seed + k, 7);
+      leafCrown(scenery, k ? blossomMats : leafMats, 2.0, 1.7, tx, h * 0.7 + 1.35, tz, seed + k, 4);
     }
   }
   const farm = station({ x: W + 9.5, z: H + 5.2 }, -0.6);

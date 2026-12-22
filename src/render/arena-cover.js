@@ -64,7 +64,7 @@ function buildCover(view, biomeId, obstacles, rng) {
       // a low swell of turf in the colour of the meadow, with longer grass growing up round the foot of the prop
       const mound = sculptedRock(w * 0.98, 0.26, d * 0.98, seed, isCircle);
       place(props, mound, baseMat("organic", 0x5c7340), obs.x, 0, obs.y);
-      const blades = Math.round(9 + Math.max(w, d) * 2);
+      const blades = Math.round(5 + Math.max(w, d) * 1.4);
       for (let k = 0; k < blades; k++) {
         const a = (k / blades) * TAU + (seed % 11);
         const c = Math.cos(a),
@@ -122,7 +122,7 @@ function buildCover(view, biomeId, obstacles, rng) {
             cy + 0.05,
             obs.y,
             seed % 97,
-            10,
+            7,
           );
           const la = (seed % 628) * 0.01;
           const lx = obs.x + Math.cos(la) * rad * 0.66,

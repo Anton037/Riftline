@@ -264,6 +264,7 @@ body.device-desktop .act {
   color: var(--amber);
 }
 #choose .choose-top-actions,
+#road .choose-top-actions,
 #interlude .choose-top-actions {
   position: absolute;
   top: calc(var(--st) + 12px);

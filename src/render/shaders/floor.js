@@ -73,7 +73,7 @@ void main() {
     albedo *= 1.0 - verge * 0.16;
 
     // The round: three courses of flagstones with grass in the joints
-    vec3 flag = chartStones(p, 1.16, 1.5);
+    vec3 flag = rRound < 3.6 ? chartStones(p, 1.16, 1.5) : vec3(0.0);
     float laid = smoothstep(0.035, 0.1, flag.x) * (1.0 - smoothstep(3.42, 3.5, rRound));
     laid *= step(0.09, flag.z);
     vec3 flagCol = mix(vec3(0.255, 0.232, 0.188), vec3(0.355, 0.325, 0.262), flag.y) * mix(0.9, 1.08, strokes);
@@ -84,7 +84,7 @@ void main() {
     // Flower drifts: every bed has one colour of its own, thick in the heart and thinning out
     float bed = smoothstep(0.60, 0.74, vnoise(p * 0.19 + vec2(9.4, 2.7)));
     bed = max(bed, smoothstep(0.42, 0.7, vnoise(p * 0.4 + 1.9)) * borderRich * 0.9) * (1.0 - path);
-    float bedHue = vnoise(p * 0.075 + vec2(4.1, 17.0));
+    float bedHue = bed > 0.0 ? vnoise(p * 0.075 + vec2(4.1, 17.0)) : 0.0;
     vec3 bloomA = bedHue < 0.42 ? vec3(0.86, 0.42, 0.56) : bedHue < 0.58 ? vec3(0.92, 0.88, 0.78) : vec3(0.90, 0.66, 0.16);
     vec3 bloomB = bedHue < 0.42 ? vec3(0.94, 0.74, 0.80) : bedHue < 0.58 ? vec3(0.62, 0.50, 0.84) : vec3(0.94, 0.90, 0.78);
     albedo *= 1.0 - bed * 0.14;
@@ -137,7 +137,7 @@ void main() {
     albedo = snow;
     // the odd dark stone, half buried, with the snow lying over its windward side
     vec3 rock = scatter(p, 2.6, 0.13, 0.12, 0.26);
-    float rockCap = scatter(p + vec2(0.075, 0.05), 2.6, 0.13, 0.12, 0.26).x;
+    float rockCap = rock.x <= 0.0 ? 0.0 : scatter(p + vec2(0.075, 0.05), 2.6, 0.13, 0.12, 0.26).x;
     float bare = rock.x * (1.0 - rockCap * 0.85);
     albedo = mix(albedo, vec3(0.062, 0.078, 0.108), bare * 0.8);
     detailRelief += rock.y * 0.22;
@@ -216,7 +216,7 @@ void main() {
     logs *= smoothstep(3.55, 3.75, rHeart);
     road = max(max(logs, heart), (1.0 - smoothstep(1.15, 1.5, abs(rf.x))) * 0.6) * inside;
     // mycelium threads the moss but never crosses the road
-    float mycoEdge = (n2 > 0.44 && outDist < 9.5) ? crackNet(p * 0.30, vec2(n1, n2) * 0.72) : 1.0;
+    float mycoEdge = (n2 > 0.46 && road < 1.0 && outDist < 9.5) ? crackNet(p * 0.30, vec2(n1, n2) * 0.72) : 1.0;
     float vein = (1.0 - smoothstep(0.010, 0.044, mycoEdge)) * smoothstep(0.46, 0.72, n2) * (1.0 - road);
     float mudRim = exp(-sq((wakeTrack - 0.26) * 8.5)) * step(0.04, wakeTrack) * inside;
     albedo = mix(albedo * 0.88, albedo * 1.12, mossTuft * detailAmt);
@@ -383,7 +383,7 @@ void main() {
     albedo = mix(albedo, vec3(0.030, 0.026, 0.027), cinder.x * 0.85 * (1.0 - road * 0.6));
     detailRelief += cinder.y * 0.2;
     float pocket = smoothstep(0.40, 0.78, n1);
-    float basaltEdge = (outDist < 9.5) ? crackNet(p * 0.26, vec2(n1, n2) * 0.42) : 1.0;
+    float basaltEdge = (inside < 1.0 && outDist < 9.5) ? crackNet(p * 0.26, vec2(n1, n2) * 0.42) : 1.0;
     float crackLine = 1.0 - smoothstep(0.008, mix(0.058, 0.036, inside), basaltEdge);
     // Inside the wall the ember seams run in the joints between the basalt columns
     crackLine = mix(crackLine, (1.0 - smoothstep(0.0, 0.065, sl.x)) * (1.0 - road), inside);

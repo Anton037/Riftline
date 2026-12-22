@@ -4,7 +4,7 @@
 export const NEWS_KEEP = 5;
 export const WHATS_NEW = [
   {
-    version: "6.1.0",
+    version: "6.2.0",
     title: "One road, six lands",
     items: [
       "Every land is rebuilt on the same plan: calm ground, a Lantern Road from gate to gate, and a centrepiece of its own.",
@@ -12,6 +12,17 @@ export const WHATS_NEW = [
       "Look for the frost star, the giant stump, the forge seal, the sun disc and the brass star in the other lands.",
       "The background sound is rebuilt in clean layers: one air, a few near objects, and one creature at a time.",
       "Fights are easier to hear: hits, deaths, enemy shots and reward chimes no longer pile up on each other.",
+    ],
+  },
+  {
+    version: "6.1.0",
+    title: "Creatures with character",
+    items: [
+      "Twenty creatures have new bodies that match their names: a real boar, a mole in a miner's helmet, a penguin on skates, a snow bear, a sheet ghost and many more, each easy to pick out from the ground it walks on.",
+      "The Ember King is now a crowned furnace giant, the Sand Dragon a teal-scaled dragon, and the Blossom Stag, Ice Crystal and Star Heart have faces.",
+      "Attack warnings you can trust: Star Ghosts pause before they rush, throwers gather a glint before they shoot, and warning lanes now fill in step with the attack.",
+      "The Ring Blade is larger in flight and turns gold on its stronger way back, and the Spark Wand's chain shines brighter.",
+      "Tidier screens: clearer numbers, a Guardian name card that fits on phones, no labels over the title, and lantern goals spread wider across the land.",
     ],
   },
   {
@@ -45,17 +56,6 @@ export const WHATS_NEW = [
       "The Guardian is now the Blossom Stag, Keeper of the Spring Orchard, with flowering antlers, petal rings and lashing bramble rows.",
       "A windmill, an apiary, a babbling brook and a swing in the grove dress the edges; breezes carry petals and bees potter round the trees.",
       "New music for the meadow and its Guardian, with songbirds, bees and a spring shower in the soundscape; your old Storm Court records carry over.",
-    ],
-  },
-  {
-    version: "5.17.0",
-    title: "A world that answers",
-    items: [
-      "Objects sound from where they stand: beehives hum, braziers burn, lava bubbles, bog pools lap, glass spires whistle and the orrery ticks.",
-      "Stepping into a bog pool splashes, wading sloshes and you drip a little as you climb out; skates hiss on ice and cinder crust crackles underfoot.",
-      "Shots that hit cover sound like what they hit and knock off sparks, shards, chips, embers or puffs; blasts in a pool throw water.",
-      "Bees potter round the blossom trees and hives, and a frog stops croaking when you come near.",
-      "A cleared wave no longer cuts the music: it rings out while the biome answers with its own soft cadence, and pausing or leaving fades gently.",
     ],
   },
 ];

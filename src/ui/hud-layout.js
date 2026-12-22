@@ -481,7 +481,7 @@ class HudEditor {
     if (!back) return;
     if (!drag.from) this.draft.layouts[drag.orient] = null;
     else Object.assign(this.spotOf(this.draft.layouts[drag.orient], drag.id), drag.from);
-    if (!cancelled) this.note = "Not there: it would cover another button or the HP and wave display.";
+    if (!cancelled) this.note = "Not there: it would cover another button or the HP and step display.";
   }
   /* the size slider: the picked control grows or shrinks around its centre (never below its smallest size on screen) */
   setSize(value) {
@@ -587,7 +587,7 @@ class HudEditor {
     note.textContent =
       this.note ||
       (bad.size
-        ? "Red buttons cover another button or the HP and wave display: move them."
+        ? "Red buttons cover another button or the HP and step display: move them."
         : this.draft.stickFixed
           ? "Drag a button or the stick to move it, tap a button to resize it."
           : "Drag buttons to move them. Tap to resize. The move stick follows your thumb.");

@@ -10,7 +10,15 @@ import { Vec3 } from "../engine/math.js";
 import { RL_BIOME_TINT } from "./arena-view.js";
 import { enemyMuzzlePoint } from "../data/combat-effects.js";
 import { logError } from "../core/error-log.js";
-import { CARRIER_WINDUP, DART_WINDUP, SKATER_WINDUP } from "../core/enemy-ai.js";
+import {
+  CARRIER_WINDUP,
+  DART_WINDUP,
+  SKATER_WINDUP,
+  GHOST_WINDUP,
+  GLINT_WINDUP,
+  HOPPER_WINDUP,
+  MOLE_TUNNEL,
+} from "../core/enemy-ai.js";
 
 // How enemies enter each biome (cosmetic; the simulation spawn is unchanged).
 const SPAWN_ENTRY = {
@@ -855,10 +863,10 @@ export function drawWorld(renderer, dt, world) {
       actionK,
     );
 
-    // Visible 3D Biome-Variant & Elite Affix sculpted gear flush to per-enemy `gearY` crown height!
+    // Visible 3D Biome-Variant & Elite Affix sculpted gear flush to the crown of each model (gearY is measured from the mesh)
     const gearScale = Math.max(0.55, enemy.r * 1.15) * scale;
     const gearScaleY = gearScale * (scaleY / Math.max(1e-4, scale));
-    const gearTop = (enemy.def?.gearY ?? pools.gearY ?? 1.1) * scaleY;
+    const gearTop = pools.gearY * scaleY;
     const crownY = lift + (gearTop - 1.1 * gearScaleY);
     if (enemy.variant && renderer.variantPools[enemy.variant]) {
       const vp = renderer.variantPools[enemy.variant];
@@ -1011,7 +1019,7 @@ export function drawWorld(renderer, dt, world) {
     if (enemy.type === "ironGolem" && enemy.st === 1)
       renderer.chargeLine(enemy.x, enemy.y, enemy.ta, 9.5, 1.7, 1 - enemy.t2 / 0.8);
     if (enemy.type === "bogHopper" && enemy.st === 1)
-      renderer.chargeLine(enemy.x, enemy.y, enemy.ta, 7.5, 1.35, 1 - enemy.t2 / 0.55);
+      renderer.chargeLine(enemy.x, enemy.y, enemy.ta, 7.5, 1.35, 1 - enemy.t2 / HOPPER_WINDUP);
     if (enemy.type === "firePot" && enemy.st === 1) {
       const k = 1 - enemy.t2 / 0.55;
       renderer.ringPool.colC(renderer.ringPool.y(enemy.x, 0.05, enemy.y, 0, 2.6), warnColor, 0.9);
@@ -1033,6 +1041,22 @@ export function drawWorld(renderer, dt, world) {
           0.86,
         );
       }
+    }
+    if (GLINT_WINDUP[enemy.type] && enemy.st === 1) {
+      // the throwers gather their fire, sunlight or starlight in front of them, so the shot is never a surprise
+      const k = clamp(1 - enemy.t / GLINT_WINDUP[enemy.type], 0, 1),
+        f = enemy.type === "astralOrb" ? 0 : enemy.r * 1.35;
+      renderer.sprites.colC(
+        renderer.sprites.bb(
+          enemy.x + Math.cos(angle) * f,
+          lift + 0.95 * scaleY,
+          enemy.y + Math.sin(angle) * f,
+          0.4 + k * (enemy.type === "astralOrb" ? 1.5 : 0.95),
+          basis,
+        ),
+        pools.color,
+        0.55 + k * 0.4,
+      );
     }
     if (enemy.type === "hiveBalloon" && enemy.st === 1) {
       // a heavy glob of honey gathers, glowing, at the mouth of the hive
@@ -1104,9 +1128,9 @@ export function drawWorld(renderer, dt, world) {
       renderer.aimLine(world, muzzle.x, muzzle.y, enemy.ta, enemy.t2 < 0.22, 1 - enemy.t2 / 0.58);
     }
     if (enemy.type === "wildBoar" && enemy.st === 1)
-      renderer.chargeLine(enemy.x, enemy.y, enemy.ta, 9.5, 1.35, 1 - enemy.t2 / 0.48);
+      renderer.chargeLine(enemy.x, enemy.y, enemy.ta, 9.5, 1.35, 1 - enemy.t2 / 0.46);
     if (enemy.type === "burrowMole" && enemy.st === 1)
-      renderer.chargeLine(enemy.x, enemy.y, enemy.ta, 9.5, 1.6, 1 - enemy.t2 / 0.58);
+      renderer.chargeLine(enemy.x, enemy.y, enemy.ta, 9.5, 1.6, 1 - enemy.t2 / MOLE_TUNNEL);
     if (enemy.type === "starSpider" && enemy.st === 1) {
       renderer.aimLine(
         world,
@@ -1177,6 +1201,8 @@ export function drawWorld(renderer, dt, world) {
     }
     if (enemy.type === "blinkBlade" && enemy.st === 2)
       renderer.chargeLine(enemy.x, enemy.y, enemy.ta, 4.2, 1, 1 - enemy.t2 / 0.32);
+    if (enemy.type === "starGhost" && enemy.st === 3)
+      renderer.chargeLine(enemy.x, enemy.y, enemy.ta, 4.4, 1, 1 - enemy.t2 / GHOST_WINDUP);
     if (enemy.type === "starGhost" && enemy.ghost) {
       // Crisp glowing spectral floor ring so veiled Star Ghost glide is unmistakable and never looks like a despawn
       renderer.ringPool.colC(
@@ -1194,7 +1220,7 @@ export function drawWorld(renderer, dt, world) {
       );
     }
     if (enemy.type === "bogHopper" && (enemy.st === 1 || enemy.st === 2)) {
-      const k = enemy.st === 1 ? 1 - enemy.t2 / 0.32 : 1;
+      const k = enemy.st === 1 ? 1 - enemy.t2 / HOPPER_WINDUP : 1;
       renderer.ringPool.colC(
         renderer.ringPool.y(enemy.x, 0.04, enemy.y, time * 3, enemy.r * (1.25 + (1 - k) * 0.35)),
         hexColor(0x88c87a),

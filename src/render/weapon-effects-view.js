@@ -242,14 +242,28 @@ export class WeaponEffectsView {
           break;
         }
         case "returning-blade": {
+          // Drawn a good deal larger than its hit circle, with a swept edge and a wake, so the blade is easy to follow
+          // both ways; on the way back, when it hits harder, edge and wake turn gold.
           const spin = time * 26 + (shot.id || 0);
-          const idx = r.discPool.y(shotX, height, shotZ, spin, shot.r, 1, shot.r);
+          const size = shot.r * 1.5,
+            edge = shot.back ? GOLD : color;
+          const idx = r.discPool.y(shotX, height, shotZ, spin, size, 1.3, size);
           r.discPool.col(idx, 1, 1, 1);
-          for (let i = 0; i < 4; i++) {
-            const a = spin - i * 0.38;
-            const x = shotX + Math.cos(a) * shot.r * 0.9;
-            const z = shotZ + Math.sin(a) * shot.r * 0.9;
-            this.segment(x, z, x - ca * 0.32, z - sa * 0.32, height + 0.01, 0.045, color, 1.05 - i * 0.18);
+          let px = shotX + Math.cos(spin) * size,
+            pz = shotZ + Math.sin(spin) * size;
+          for (let i = 1; i <= 5; i++) {
+            const a = spin - i * 0.42,
+              x = shotX + Math.cos(a) * size,
+              z = shotZ + Math.sin(a) * size;
+            this.segment(px, pz, x, z, height + 0.02, 0.09 - i * 0.01, edge, 1.3 - i * 0.2);
+            px = x;
+            pz = z;
+          }
+          const wake = Math.min(1.5, Math.max(0.1, (shot.age || 0) * speed));
+          for (const side of [-1, 1]) {
+            const ex = shotX - sa * side * size * 0.8,
+              ez = shotZ + ca * side * size * 0.8;
+            this.segment(ex - ca * wake, ez - sa * wake, ex, ez, height, 0.06, edge, 0.7);
           }
           break;
         }

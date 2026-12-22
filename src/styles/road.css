@@ -3,6 +3,10 @@
 .storybook .book.road-book {
   width: min(820px, calc(100vw - var(--sl) - var(--sr) - 32px));
 }
+/* The pause button keeps its corner: on a phone the page leaves that strip free */
+body.device-phone.is-landscape #road .road-book {
+  max-width: calc(100vw - 132px);
+}
 .road-head {
   display: flex;
   align-items: flex-end;

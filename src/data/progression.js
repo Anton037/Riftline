@@ -21,7 +21,7 @@ const threatLevels = THREAT_NAMES.map((name, lvl) => {
     desc:
       lvl === 0
         ? "Start with the standard difficulty."
-        : `${lvl} omen${lvl > 1 ? "s" : ""} awaken${lvl > 1 ? "" : "s"} as new areas begin \xB7 enemies +${pct(m.hp)}% HP \xB7 +${pct(m.dmg)}% damage \xB7 +${pct(m.budget)}% wave size \xB7 +${Math.round(m.elite * 100)}% elite chance \xB7 bosses +${pct(m.boss)}% HP \xB7 shards +${pct(m.shards)}%`,
+        : `${lvl} omen${lvl > 1 ? "s" : ""} awaken${lvl > 1 ? "" : "s"} as new areas begin \xB7 enemies +${pct(m.hp)}% HP \xB7 +${pct(m.dmg)}% damage \xB7 +${pct(m.budget)}% more enemies \xB7 +${Math.round(m.elite * 100)}% elite chance \xB7 bosses +${pct(m.boss)}% HP \xB7 shards +${pct(m.shards)}%`,
   };
 });
 const workshopModules = [
@@ -86,7 +86,7 @@ const workshopModules = [
     group: "arms",
     name: "Banked Embers",
     icon: "star",
-    desc: "Start every wave with at least 25% Fire Burst charge per level",
+    desc: "Start every fight with at least 25% Fire Burst charge per level",
     costs: [120, 280, 650, 1300],
   },
   {
@@ -142,7 +142,7 @@ const workshopModules = [
     group: "craft",
     name: "Supply Chest",
     icon: "map",
-    desc: "+1 supply cache per wave and +50% cache shards per level (non-boss waves)",
+    desc: "+1 supply cache per fight and +50% cache shards per level (except Guardians)",
     costs: [400, 850, 1500],
   },
   {
@@ -158,7 +158,7 @@ const workshopModules = [
     group: "ward",
     name: "Emergency Shield",
     icon: "shield",
-    desc: "Once per wave below 30% HP, each level grants 1 s of shielding and restores 8% HP.",
+    desc: "Once per fight below 30% HP, each level grants 1 s of shielding and restores 8% HP.",
     costs: [900, 2200],
   },
 ];
@@ -229,7 +229,7 @@ const milestones = [
   {
     id: "flawless",
     name: "No Damage",
-    desc: "Clear wave 8 or later without taking damage",
+    desc: "Clear step 8 or later without taking damage",
     reward: 150,
     test: (save) => save.stats.flawless > 0,
   },
@@ -390,7 +390,7 @@ const milestones = [
   {
     id: "allbiomes",
     name: "All Six Areas",
-    desc: `Reach wave ${WAVES_PER_BIOME * (biomeList.length - 1) + 1} \u2014 visit all six areas in one run`,
+    desc: `Reach step ${WAVES_PER_BIOME * (biomeList.length - 1) + 1} \u2014 visit all six areas in one run`,
     reward: 1100,
     test: (save) => save.stats.bestWave >= WAVES_PER_BIOME * (biomeList.length - 1) + 1,
   },
@@ -423,7 +423,7 @@ const MASTERY_TIERS = [
   {
     tier: 1,
     title: "Steady Hand",
-    desc: (name) => `Reach wave 15 with the ${name}`,
+    desc: (name) => `Reach step 15 with the ${name}`,
     reward: 120,
     test: (save, w) => (save.stats.bestBy[w] || 0) >= 15,
   },

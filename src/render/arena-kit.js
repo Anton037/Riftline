@@ -72,7 +72,7 @@ const knoll = () =>
 const leafClump = (seed = 1) => {
   const s = (Math.abs(Math.round(seed)) % 6) + 1;
   return cachedGeo(`clump:${s}`, () => {
-    const g = rawSphere(0.5, 9, 6);
+    const g = rawSphere(0.5, 8, 5);
     const pos = g.positions;
     for (let i = 0; i < pos.length; i += 3) {
       const [x, y, z] = [pos[i], pos[i + 1], pos[i + 2]];
@@ -98,7 +98,7 @@ function place(parent, geometry, material, x = 0, y = 0, z = 0, ry = 0, sx = 1, 
 }
 
 /** A tree crown of overlapping clumps, `w` wide and `h` high round its middle: the last materials light its top. */
-function leafCrown(parent, mats, w, h, x, y, z, seed = 1, clumps = 11) {
+function leafCrown(parent, mats, w, h, x, y, z, seed = 1, clumps = 9) {
   place(parent, leafClump(seed), mats[0], x, y, z, seed, w * 0.78, h * 0.86, w * 0.78);
   for (let k = 0; k < clumps; k++) {
     // golden-angle spiral from the rim up to the top
