@@ -5,6 +5,8 @@ import {
   cone as rawCone,
   octahedron as rawOctahedron,
   torus as rawTorus,
+  sphere as rawSphere,
+  lathe as rawLathe,
   sculptedRock as rawSculptedRock,
   sculptedCrystal as rawSculptedCrystal,
   sculptedCap as rawSculptedCap,
@@ -55,6 +57,34 @@ const snowCoat = (sourceGeo, lift = 0.025, minNy = 0.45) =>
     ? cachedGeo(`sc:${sourceGeo._cacheKey}:${qk(lift)}:${qk(minNy)}`, () => rawSnowCoat(sourceGeo, lift, minNy))
     : rawSnowCoat(sourceGeo, lift, minNy);
 
+// A soft rise of ground, 1 wide and 1 high (scale it): it leaves the ground at a level angle, so no edge shows.
+const knoll = () =>
+  cachedGeo("knoll", () =>
+    rawLathe(
+      Array.from({ length: 9 }, (_, i) => {
+        const t = i / 8;
+        return [Math.max(0.002, 0.5 * (1 - t)), 0.5 - 0.5 * Math.cos(Math.PI * t)];
+      }),
+      20,
+    ),
+  );
+// A rounded clump of leaves or blossom about 1 across
+const leafClump = (seed = 1) => {
+  const s = (Math.abs(Math.round(seed)) % 6) + 1;
+  return cachedGeo(`clump:${s}`, () => {
+    const g = rawSphere(0.5, 8, 5);
+    const pos = g.positions;
+    for (let i = 0; i < pos.length; i += 3) {
+      const [x, y, z] = [pos[i], pos[i + 1], pos[i + 2]];
+      const swell = 1 + 0.1 * Math.sin(x * 9 + s * 2.1) * Math.cos(z * 8 - s) + 0.06 * Math.sin(y * 11 + s * 1.7);
+      pos[i] = x * swell;
+      pos[i + 1] = y * swell * (y < 0 ? 0.62 : 0.94);
+      pos[i + 2] = z * swell;
+    }
+    g.computeNormals();
+    return g;
+  });
+};
 export const RL_BIOME_LOOK = GLAZES;
 export const RL_BIOME_TINT = Object.fromEntries(Object.entries(GLAZES).map(([id, look]) => [id, hexColor(look.trim)]));
 
@@ -67,12 +97,52 @@ function place(parent, geometry, material, x = 0, y = 0, z = 0, ry = 0, sx = 1, 
   return m;
 }
 
+/** A tree crown of overlapping clumps, `w` wide and `h` high round its middle: the last materials light its top. */
+function leafCrown(parent, mats, w, h, x, y, z, seed = 1, clumps = 9) {
+  place(parent, leafClump(seed), mats[0], x, y, z, seed, w * 0.78, h * 0.86, w * 0.78);
+  for (let k = 0; k < clumps; k++) {
+    // golden-angle spiral from the rim up to the top
+    const t = (k + 0.5) / clumps;
+    const a = k * 2.39996 + seed;
+    const r = Math.sqrt(1 - t * t) * w * 0.34;
+    const size = w * (0.46 - t * 0.12);
+    const m = mats[Math.min(mats.length - 1, Math.floor((t * 0.75 + (((seed + k * 7) % 5) / 5) * 0.35) * mats.length))];
+    place(
+      parent,
+      leafClump(seed + k),
+      m,
+      x + Math.cos(a) * r,
+      y - h * 0.16 + t * h * 0.46,
+      z + Math.sin(a) * r,
+      a,
+      size,
+      size * 0.86,
+      size,
+    );
+  }
+}
+
+/** One side of the rim, left open at its gate: two halves of `len` in all with `gap` between them. */
+function openRail(parent, build, material, len, gap, alongX, off, y, rx = 0, rz = 0) {
+  const half = (len - gap) / 2;
+  for (const s of [-1, 1]) {
+    const at = s * (gap / 2 + half / 2);
+    place(parent, build(half), material, alongX ? at : off, y, alongX ? off : at, 0, 1, 1, 1, rx, rz);
+  }
+}
+
+/** The low step in each of the four gates that ties the road inside to the bridge outside. */
+function gateSills(parent, material, W, H, width, h = 0.2) {
+  for (const s of [-1, 1]) {
+    place(parent, beveledBox(width, h, 1.6, 0.05), material, 0, h / 2, s * (H + 0.86));
+    place(parent, beveledBox(1.6, h, width, 0.05), material, s * (W + 0.86), h / 2, 0);
+  }
+}
+
 /** True when a circle of radius `r` centered at `(x, z)` lies strictly outside the walkable `[-W, W] x [-H, H]` box. */
 function safeExterior(x, z, r, W, H, pad = 0.35) {
   return Math.abs(x) - r >= W + pad || Math.abs(z) - r >= H + pad;
 }
-
-/** Multi-curtain stylized aurora ribbons & polar starfield strictly outside the Snow Ridge arena bounds. */
 
 export {
   GEO_CACHE,
@@ -85,6 +155,11 @@ export {
   sculptedCrystal,
   sculptedCap,
   snowCoat,
+  knoll,
+  leafClump,
+  leafCrown,
   place,
+  openRail,
+  gateSills,
   safeExterior,
 };

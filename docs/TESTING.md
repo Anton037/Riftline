@@ -158,6 +158,8 @@ serialize lifecycle notifications. Failed activation includes the worker states 
 cache bound, multi-sampled instruments (`instruments.mp3`), and biome ambiences (`ambience.mp3`).
 It verifies that weather and wildlife remain independent of the material recordings and that the four
 Blossom Meadow cues play at the matching landmarks with distance and stereo placement.
+`tests/ambience-layers.test.mjs` simulates each biome's ambience and checks that loops, accents and gaps stay within the
+layer limits.
 The full audio health suite requires the CC0 acoustic audio banks to decode, then checks samples, tails, mixing, continuous
 fire and voice protection. Its cache includes the binary banks, so changing any bank invalidates previous results.
 Rebuild the banks with `python3 tools/build-audio-bank.py`, `python3 tools/build-instruments.py`, and `python3 tools/build-ambience.py` (Python 3), which also update `src/audio/source-bank.js`, `src/audio/instrument-bank.js`, and `src/audio/ambience-bank.js`.

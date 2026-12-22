@@ -1,99 +1,19 @@
 import { stopLocal } from "./local.js";
 import { ROOM_TONE_HIGHPASS, ROOM_TONE_LEVEL, ROOM_TONE_RECIPES } from "./sound-data.js";
-import { setNaturalWave } from "./physical-voices.js";
-import { getAmbienceClip, getMusicPadClip, getRiverClip } from "./ambience-sampler.js";
+import { getAmbienceClip, getMusicPadClip } from "./ambience-sampler.js";
 import { holdParam, stopSources } from "./audio-effects.js";
 import { scoreOrigin, musicTrack, scoreBed } from "./score.js";
 import { foldSampleRate } from "./instrument-sampler.js";
 import { buildScapeLayers, hasScape, SCAPE_LEVEL } from "./soundscape.js";
 
-/* Called every frame of a running world: `speed` (0..1, null: no lantern-craft hum) drives the lantern-craft
-   hum, and optional `state` drives muffle warmth.
-   Everything here stops by itself when this is not called for 0.8 s (pause, menus) or the music mode is not a fight. */
+/* Called every frame of a running world: the optional `state` drives the muffle warmth. The place sounds stop by
+   themselves when this is not called for 0.8 s (pause, menus) or the music mode is not a fight. */
 export function setState(engine, speed, state) {
   if (state !== undefined) engine.setMuffleState(state);
   if (!engine.ctx) return;
   engine.liveT = engine.ctx.currentTime;
   engine.speed = speed;
   engine._syncMuffle();
-  let hum = engine.beds.hum;
-  if (hum && speed != null && Math.abs(speed - (engine._humSpeed ?? -1)) > 0.018) {
-    engine._humSpeed = speed;
-    let now = engine.ctx.currentTime;
-    hum.parts.a.frequency.setTargetAtTime(76 + 26 * speed, now, 0.08);
-    hum.parts.b.frequency.setTargetAtTime(152 + 52 * speed, now, 0.08);
-    hum.parts.lp.frequency.setTargetAtTime(270 + 190 * speed, now, 0.08);
-  }
-}
-
-/* Beds are the quiet loops (the lantern-craft hum). */
-export function startBed(engine, name) {
-  if (engine.beds[name] || name !== "hum") return;
-  let ctx = engine.ctx,
-    now = ctx.currentTime,
-    gain = ctx.createGain(),
-    nodes = [],
-    parts = {};
-  gain.gain.setValueAtTime(1e-4, now);
-  // Kept well under the music (about 15 dB at the default volumes) and high-passed so the 76 Hz fundamental
-  // reads as a faint presence rather than headphone pressure.
-  gain.gain.setTargetAtTime(0.0075, now, 0.35);
-  const thin = ctx.createBiquadFilter();
-  thin.type = "highpass";
-  thin.frequency.value = 120;
-  thin.Q.value = 0.6;
-  gain.connect(thin);
-  thin.connect(engine.sfx);
-  let bed = { name, gain, nodes, parts };
-  engine.beds[name] = bed;
-  let osc = (type, freq) => {
-      let node = ctx.createOscillator();
-      node.type = type;
-      node.frequency.value = freq;
-      node.start(now);
-      nodes.push(node);
-      return node;
-    },
-    filter = (type, freq, q, from) => {
-      let node = ctx.createBiquadFilter();
-      node.type = type;
-      node.frequency.value = freq;
-      node.Q.value = q;
-      from.connect(node);
-      return node;
-    };
-  try {
-    engine._humSpeed = -1;
-    parts.a = osc("sine", 76);
-    parts.b = osc("sine", 152);
-    setNaturalWave(ctx, parts.b, "bow");
-    parts.lp = filter("lowpass", 270, 0.9, parts.a);
-    const trim = ctx.createGain();
-    trim.gain.value = 0.22;
-    parts.b.connect(trim);
-    trim.connect(gain);
-    parts.lp.connect(gain);
-  } catch (err) {
-    engine.stopBed(name, 0, 0.02);
-    engine.fail(err);
-    return;
-  }
-}
-
-export function stopBed(engine, name, at = 0, rel) {
-  let bed = engine.beds[name];
-  if (!bed) return;
-  let ctx = engine.ctx,
-    now = ctx.currentTime + at,
-    fade = rel ?? 0.08,
-    end = now + Math.max(0.4, fade * 3);
-  try {
-    holdParam(bed.gain.gain, now);
-    bed.gain.gain.setTargetAtTime(0, now, fade);
-    stopSources(bed.nodes, bed.gain, end, engine.offline);
-  } catch {}
-  if (end > engine.maxEnd) engine.maxEnd = end;
-  delete engine.beds[name];
 }
 
 /* Music harmonic bed: loops quietly under the score (studio Cello+Viola pad) through the music chain. */
@@ -180,78 +100,6 @@ export function stopMusicBed(engine, fade = 0.8) {
     holdParam(bed.out.gain, now);
     bed.out.gain.setTargetAtTime(0, now, fade / 4);
     stopSources(bed.nodes, bed.out, now + fade + 0.1, engine.offline);
-  } catch {}
-}
-
-/* Proximity-reactive biome loops for wind, fire, marsh water and rift resonance. */
-function spatialClipFor(biome) {
-  if (biome === "mossBog") return getRiverClip();
-  return getAmbienceClip(biome);
-}
-
-export function updateSpatialBed(engine, biome, gainLevel, pan = 0, cutoffHz = 1200) {
-  const ctx = engine?.ctx;
-  if (!ctx || engine.offline || engine.ambVol <= 0 || !engine.ambBus) {
-    stopSpatialBed(engine);
-    return;
-  }
-  const buf = engine.ambience?.buffer;
-  const clip = buf && spatialClipFor(biome);
-  if (!buf || !clip) return;
-  const now = ctx.currentTime;
-  let sb = engine.spatialBed;
-  if (sb && sb.biome !== biome) {
-    stopSpatialBed(engine, 0.35);
-    sb = null;
-  }
-  if (!sb) {
-    if (gainLevel < 0.001) return;
-    try {
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      src.loop = true;
-      src.loopStart = clip.start;
-      src.loopEnd = clip.start + clip.duration;
-      const lp = ctx.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.setValueAtTime(Math.max(220, Math.min(3600, cutoffHz)), now);
-      lp.Q.value = 0.7;
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(1e-4, now);
-      src.connect(lp);
-      lp.connect(gain);
-      let out = gain;
-      let panner = null;
-      if (ctx.createStereoPanner) {
-        panner = ctx.createStereoPanner();
-        panner.pan.setValueAtTime(Math.max(-0.85, Math.min(0.85, pan)), now);
-        gain.connect(panner);
-        out = panner;
-      }
-      out.connect(engine.ambBus);
-      src.start(now, clip.start);
-      sb = engine.spatialBed = { biome, src, lp, gain, panner, out, nodes: [src] };
-    } catch {
-      return;
-    }
-  }
-  try {
-    sb.gain.gain.setTargetAtTime(Math.max(0, gainLevel), now, 0.16);
-    sb.lp.frequency.setTargetAtTime(Math.max(220, Math.min(3600, cutoffHz)), now, 0.18);
-    if (sb.panner) sb.panner.pan.setTargetAtTime(Math.max(-0.85, Math.min(0.85, pan)), now, 0.14);
-  } catch {}
-}
-
-export function stopSpatialBed(engine, fade = 0.4) {
-  const sb = engine?.spatialBed;
-  if (!sb) return;
-  engine.spatialBed = null;
-  try {
-    const now = engine.ctx.currentTime;
-    const end = now + Math.max(0.25, fade * 2.5);
-    holdParam(sb.gain.gain, now);
-    sb.gain.gain.setTargetAtTime(0, now, fade * 0.45);
-    stopSources(sb.nodes, sb.out, end, engine.offline);
   } catch {}
 }
 
@@ -352,7 +200,6 @@ export function startTone(engine, name) {
 }
 
 export function stopTone(engine, name, at = 0, fade = 1.2) {
-  stopSpatialBed(engine, Math.min(0.4, fade));
   stopLocal(engine, Math.min(0.4, fade));
   let tone = engine.toneBed;
   if (!tone || (name && tone.name !== name)) return;
@@ -367,7 +214,7 @@ export function stopTone(engine, name, at = 0, fade = 1.2) {
 }
 
 /* Runs with the scheduler: keeps the room tone of the current biome alive, crossfades it on a biome change,
-   and silences the spatial proximity loop whenever combat is paused or in menus. */
+   and silences the local loops whenever combat is paused or in menus. */
 export function syncTone(engine) {
   let ctx = engine.ctx;
   if (!ctx) return;
@@ -388,9 +235,6 @@ export function syncTone(engine) {
     ctx.currentTime - engine.liveT < 0.8 &&
     (engine.mode === "fight" || engine.mode === "boss" || engine.mode === "quiet") &&
     engine.ambVol > 0;
-  if (engine.spatialBed && (!liveRun || !want || engine.spatialBed.biome !== want)) {
-    stopSpatialBed(engine, 0.35);
-  }
   if (engine.localSt?.channels.size && (!liveRun || !want)) stopLocal(engine, 0.35);
   // the layered soundscape sets its own level every frame (soundscape.js updateScape)
   if (engine.toneBed && !engine.toneBed.layers) {
@@ -406,25 +250,15 @@ export function syncTone(engine) {
   }
 }
 
-/* Runs with the scheduler: starts and stops the lantern-craft hum bed by state. */
+/* Runs with the scheduler: forgets the voices that have finished. */
 export function syncAudio(engine) {
-  let ctx = engine.ctx,
-    now = ctx.currentTime,
-    live = now - engine.liveT < 0.8 && (engine.mode === "fight" || engine.mode === "boss"),
-    hum = live && engine.sfxVol > 0 && engine.speed != null;
-  if (hum !== !!engine.beds.hum) {
-    if (hum) engine.startBed("hum");
-    else engine.stopBed("hum");
-  }
-  for (let name of Object.keys(engine.beds)) {
-    if (name !== "hum") engine.stopBed(name);
-  }
-  if (engine.voices.length > 8) {
-    for (let i = engine.voices.length - 1; i >= 0; i--)
-      if (engine.voices[i].end < now) {
-        if (!engine.voices[i].bed) engine._cleanupVoice(engine.voices[i]);
-        engine.voices[i] = engine.voices[engine.voices.length - 1];
-        engine.voices.pop();
-      }
-  }
+  const now = engine.ctx.currentTime,
+    voices = engine.voices;
+  if (voices.length <= 8) return;
+  for (let i = voices.length - 1; i >= 0; i--)
+    if (voices[i].end < now) {
+      engine._cleanupVoice(voices[i]);
+      voices[i] = voices[voices.length - 1];
+      voices.pop();
+    }
 }

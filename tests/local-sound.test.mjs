@@ -29,7 +29,7 @@ test("local sound: every cover archetype has a material and sounds use loops of 
     assert.equal(COVER_MATERIAL[id]?.length, 4, `${id} materials`);
     for (const [voice] of COVER_MATERIAL[id]) assert.ok(P[voice], `${id}: ${voice} is a voice`);
     assert.equal(COVER_LOOPS[id]?.length, 4, `${id} cover loops`);
-    for (const list of COVER_LOOPS[id]) for (const [loop] of list || []) assert.ok(LOCAL_LOOPS[loop], loop);
+    for (const spec of COVER_LOOPS[id]) if (spec) assert.ok(LOCAL_LOOPS[spec[0]], spec[0]);
     assert.ok(CLEAR_CUES[id]?.notes.length >= 3 && CLEAR_CUES[id].flawless, `${id} clear cue`);
     // the cue rings on: at least one note lasts over a second
     assert.ok(

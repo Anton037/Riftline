@@ -1,16 +1,19 @@
 // Exterior scenery around the arena. BIOME 5: EMBER HILL — Forge Bridges, Lava Aqueducts & Anvils
 import { FINISH } from "../palette.js";
 import { worldMaterial } from "../materials.js";
-import { place, beveledBox, cylinder, torus, octahedron, safeExterior } from "../arena-kit.js";
+import { place, beveledBox, cylinder, torus, octahedron, safeExterior, openRail, gateSills } from "../arena-kit.js";
 import { box } from "../../engine/geometry.js";
 import { Node } from "../../engine/scene.js";
 import { TAU } from "../../core/util.js";
 
+// How wide the rim stands open where the road leaves (the bridge beyond is 3.8)
+const GATE = 3.8;
+
 export function buildEmberHillExterior({ view, props, W, H, rng, mat, glow }) {
   // Lighter basalt and iron with a lava-warm rim so the big pillars, chimneys and aqueduct piers shade into faces
   // and edges instead of reading as flat black blocks against the moat.
-  const basaltMat = worldMaterial({ color: 0x5a3c3a, surface: "basalt", rimStrength: 0.5 });
-  const basaltDark = worldMaterial({ color: 0x46302f, surface: "basalt", rimStrength: 0.46 });
+  const basaltMat = worldMaterial({ color: 0x564a4c, surface: "basalt", rimStrength: 0.5 });
+  const basaltDark = worldMaterial({ color: 0x40383c, surface: "basalt", rimStrength: 0.46 });
   const copperMat = mat("metal", FINISH.copper);
   const ironMat = worldMaterial({ color: 0x4a4048, surface: "metal", rimStrength: 0.42 });
   const lavaGlow = glow(0xf05c18, 1.28);
@@ -19,26 +22,30 @@ export function buildEmberHillExterior({ view, props, W, H, rng, mat, glow }) {
   // Bespoke Perimeter: Interlocking Carved Basalt-and-Bronze Forge Battlements
   for (const sz of [-1, 1]) {
     const zWall = sz * (H + 0.78);
-    place(props, beveledBox(W * 2 + 2.4, 0.78, 1.08, 0.1), basaltDark, 0, 0.39, zWall);
-    place(props, box(W * 2 + 2.46, 0.1, 1.14), copperMat, 0, 0.78, zWall);
+    openRail(props, (l) => beveledBox(l, 0.78, 1.08, 0.1), basaltDark, W * 2 + 2.4, GATE, true, zWall, 0.39);
+    openRail(props, (l) => box(l, 0.1, 1.14), copperMat, W * 2 + 2.46, GATE, true, zWall, 0.78);
     const merlons = Math.max(7, Math.round(W * 0.65));
     for (let m = 0; m <= merlons; m++) {
       const mx = -W + (m / merlons) * (W * 2);
+      if (Math.abs(mx) < GATE / 2 + 0.6) continue;
       place(props, beveledBox(1.12, 0.44, 0.92, 0.07), basaltMat, mx, 1.04, zWall);
       place(props, box(0.56, 0.12, 0.16), lavaGlow, mx, 0.44, sz * (H + 0.3));
     }
   }
   for (const sx of [-1, 1]) {
     const xWall = sx * (W + 0.78);
-    place(props, beveledBox(1.08, 0.78, H * 2 + 0.6, 0.1), basaltDark, xWall, 0.39, 0);
-    place(props, box(1.14, 0.1, H * 2 + 0.66), copperMat, xWall, 0.78, 0);
+    openRail(props, (l) => beveledBox(1.08, 0.78, l, 0.1), basaltDark, H * 2 + 0.6, GATE, false, xWall, 0.39);
+    openRail(props, (l) => box(1.14, 0.1, l), copperMat, H * 2 + 0.66, GATE, false, xWall, 0.78);
     const merlons = Math.max(7, Math.round(H * 0.65));
     for (let m = 0; m <= merlons; m++) {
       const mz = -H + (m / merlons) * (H * 2);
+      if (Math.abs(mz) < GATE / 2 + 0.6) continue;
       place(props, beveledBox(0.92, 0.44, 1.12, 0.07), basaltMat, xWall, 1.04, mz);
       place(props, box(0.16, 0.12, 0.56), lavaGlow, sx * (W + 0.3), 0.44, mz);
     }
   }
+
+  gateSills(props, ironMat, W, H, GATE - 0.1, 0.28);
 
   // 4 Corner Landmarks: Roaring Corner Furnace-Chimney Braziers with flickering flame plumes
   let calFlameIdx = 0;

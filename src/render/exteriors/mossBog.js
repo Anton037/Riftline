@@ -1,9 +1,23 @@
 // Exterior scenery around the arena. BIOME 3: MOSS BOG — Stilt-Boardwalk Piers, Bog Huts, Lily Pads & Fungi
 import { worldMaterial } from "../materials.js";
-import { place, beveledBox, cylinder, torus, cone, octahedron, safeExterior, sculptedCap } from "../arena-kit.js";
+import {
+  place,
+  beveledBox,
+  cylinder,
+  torus,
+  cone,
+  octahedron,
+  safeExterior,
+  sculptedCap,
+  openRail,
+  gateSills,
+} from "../arena-kit.js";
 import { box, mergeGeometries } from "../../engine/geometry.js";
 import { Node, MeshNode } from "../../engine/scene.js";
 import { TAU } from "../../core/util.js";
+
+// How wide the rim stands open where the road leaves (the pier beyond is 3.1)
+const GATE = 3.2;
 
 export function buildMossBogExterior({ view, props, W, H, rng, mat, glow, accentGlow }) {
   const capJade = mat("organic", 0x2c8c68);
@@ -13,7 +27,7 @@ export function buildMossBogExterior({ view, props, W, H, rng, mat, glow, accent
   const barkMat = mat("wood", 0x2c382c);
   const timberMat = mat("wood", 0x4c3a28);
   const padMat = mat("organic", 0x2e6e48);
-  const mossRoof = mat("organic", 0x356b46);
+  const mossRoof = mat("organic", 0x2f5a3c);
   const reedMat = worldMaterial({ color: 0x3e7852, surface: "organic", reedWind: true, doubleSide: true });
   const sporeLamp = glow(0xffe08a, 1.24);
   const lotusGlow = glow(0xff9ec4, 1.18);
@@ -21,24 +35,23 @@ export function buildMossBogExterior({ view, props, W, H, rng, mat, glow, accent
   // Bespoke Perimeter: Braided Mossy Cypress Roots & Crooked Weathered Boardwalk Pilings with Rope Railings
   for (const sz of [-1, 1]) {
     const zRoot = sz * (H + 0.72);
-    place(props, beveledBox(W * 2 + 2.0, 0.42, 0.88, 0.14), mossRoof, 0, 0.21, zRoot);
-    place(
+    openRail(props, (l) => beveledBox(l, 0.42, 0.88, 0.14), mossRoof, W * 2 + 2.0, GATE, true, zRoot, 0.21);
+    openRail(
       props,
-      cylinder(0.055, 0.055, W * 2 + 1.6, 6),
+      (l) => cylinder(0.055, 0.055, l, 6),
       timberMat,
-      0,
-      0.92,
+      W * 2 + 1.6,
+      GATE,
+      true,
       sz * (H + 0.78),
-      0,
-      1,
-      1,
-      1,
+      0.92,
       0,
       Math.PI / 2,
     );
     const pilings = Math.max(7, Math.round(W * 0.75));
     for (let p = 0; p <= pilings; p++) {
       const px = -W + (p / pilings) * (W * 2);
+      if (Math.abs(px) < GATE / 2 - 0.1) continue;
       const tilt = ((p % 3) - 1) * 0.07;
       place(props, cylinder(0.13, 0.19, 1.16, 6), barkMat, px, 0.58, sz * (H + 0.78), p * 0.6, 1, 1, 1, 0, tilt);
       if (p % 3 === 1) {
@@ -48,28 +61,28 @@ export function buildMossBogExterior({ view, props, W, H, rng, mat, glow, accent
   }
   for (const sx of [-1, 1]) {
     const xRoot = sx * (W + 0.72);
-    place(props, beveledBox(0.88, 0.42, H * 2 + 0.5, 0.14), mossRoof, xRoot, 0.21, 0);
-    place(
+    openRail(props, (l) => beveledBox(0.88, 0.42, l, 0.14), mossRoof, H * 2 + 0.5, GATE, false, xRoot, 0.21);
+    openRail(
       props,
-      cylinder(0.055, 0.055, H * 2 + 0.4, 6),
+      (l) => cylinder(0.055, 0.055, l, 6),
       timberMat,
+      H * 2 + 0.4,
+      GATE,
+      false,
       sx * (W + 0.78),
       0.92,
-      0,
-      0,
-      1,
-      1,
-      1,
       Math.PI / 2,
-      0,
     );
     const pilings = Math.max(7, Math.round(H * 0.75));
     for (let p = 0; p <= pilings; p++) {
       const pz = -H + (p / pilings) * (H * 2);
+      if (Math.abs(pz) < GATE / 2 - 0.1) continue;
       const tilt = ((p % 3) - 1) * 0.07;
       place(props, cylinder(0.13, 0.19, 1.16, 6), barkMat, sx * (W + 0.78), 0.58, pz, p * 0.5, 1, 1, 1, tilt, 0);
     }
   }
+
+  gateSills(props, timberMat, W, H, GATE - 0.1, 0.26);
 
   // 4 Corner Landmarks: Glowing Spore-Lantern Corner Posts with Velvet Toadstool Hoods
   for (const sz of [-1, 1]) {

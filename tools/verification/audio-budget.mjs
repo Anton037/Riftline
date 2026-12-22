@@ -43,7 +43,7 @@ for (const biome of ["blossomMeadow", "snowRidge", "mossBog", "starHall", "ember
 
 const warnings = await withAudioPage(url, () => {
   const E = window.__riftTest.game.sound.constructor;
-  return ["lock", "servo", "windHeavy", "windWhine", "windSlash", "windDrill", "windLeap", "beam"].map((id) => {
+  return ["lock", "servo", "windHeavy", "windSnort", "windSlash", "windDrill", "windLeap", "beam"].map((id) => {
     const ctx = new OfflineAudioContext(1, 44100, 44100),
       engine = new E();
     engine.attach(ctx, { room: false });

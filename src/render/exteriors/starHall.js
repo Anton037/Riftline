@@ -1,6 +1,16 @@
 // Exterior scenery around the arena. BIOME 4: STAR HALL — Floating Home Cliff-Skirt & Astral Islands
 import { FINISH } from "../palette.js";
-import { place, beveledBox, cylinder, torus, cone, octahedron, safeExterior, sculptedCrystal } from "../arena-kit.js";
+import {
+  place,
+  beveledBox,
+  cylinder,
+  torus,
+  cone,
+  octahedron,
+  safeExterior,
+  sculptedCrystal,
+  openRail,
+} from "../arena-kit.js";
 import { box, mergeGeometries } from "../../engine/geometry.js";
 import { Node, MeshNode } from "../../engine/scene.js";
 import { TAU } from "../../core/util.js";
@@ -19,26 +29,30 @@ export function buildStarHallExterior({ view, props, W, H, rng, look, mat, glow 
     for (let s = 0; s < segs; s++) {
       const sx0 = -W + ((s + 0.5) / segs) * (W * 2);
       const segW = ((W * 2) / segs) * 0.78;
-      const yLift = 0.42 + (s % 2) * 0.14;
+      // the middle stone of each side lies low: the doorstep of the gate
+      const gate = s === (segs - 1) / 2;
+      const yLift = gate ? -0.16 : 0.42 + (s % 2) * 0.14;
       const zPos = sz * (H + 0.78);
       place(props, beveledBox(segW, 0.56, 0.88, 0.09), obsMat, sx0, yLift, zPos);
       place(props, box(segW * 1.03, 0.07, 0.92), kintsugiMat, sx0, yLift + 0.28, zPos);
-      place(props, box(segW * 0.72, 0.06, 0.14), violetGlow, sx0, yLift + 0.02, sz * (H + 0.34));
+      if (!gate) place(props, box(segW * 0.72, 0.06, 0.14), violetGlow, sx0, yLift + 0.02, sz * (H + 0.34));
     }
-    place(props, beveledBox(W * 2 + 2.8, 0.42, 0.72, 0.08), cliffDark, 0, 0.21, sz * (H + 1.55));
+    openRail(props, (l) => beveledBox(l, 0.42, 0.72, 0.08), cliffDark, W * 2 + 2.8, 3.4, true, sz * (H + 1.55), 0.21);
   }
   for (const sx of [-1, 1]) {
     const segs = Math.max(7, Math.round(H * 0.62));
     for (let s = 0; s < segs; s++) {
       const sz0 = -H + ((s + 0.5) / segs) * (H * 2);
       const segD = ((H * 2) / segs) * 0.78;
-      const yLift = 0.42 + (s % 2) * 0.14;
+      // the middle stone of each side lies low: the doorstep of the gate
+      const gate = s === (segs - 1) / 2;
+      const yLift = gate ? -0.16 : 0.42 + (s % 2) * 0.14;
       const xPos = sx * (W + 0.78);
       place(props, beveledBox(0.88, 0.56, segD, 0.09), obsMat, xPos, yLift, sz0);
       place(props, box(0.92, 0.07, segD * 1.03), kintsugiMat, xPos, yLift + 0.28, sz0);
-      place(props, box(0.14, 0.06, segD * 0.72), violetGlow, sx * (W + 0.34), yLift + 0.02, sz0);
+      if (!gate) place(props, box(0.14, 0.06, segD * 0.72), violetGlow, sx * (W + 0.34), yLift + 0.02, sz0);
     }
-    place(props, beveledBox(0.72, 0.42, H * 2 + 1.6, 0.08), cliffDark, sx * (W + 1.55), 0.21, 0);
+    openRail(props, (l) => beveledBox(0.72, 0.42, l, 0.08), cliffDark, H * 2 + 1.6, 3.4, false, sx * (W + 1.55), 0.21);
   }
 
   // 4 Corner Landmarks: Monumental Rotating Armillary-Sphere Corner Pylons

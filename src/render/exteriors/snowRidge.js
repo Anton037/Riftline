@@ -12,10 +12,15 @@ import {
   sculptedCrystal,
   sculptedRock,
   snowCoat,
+  openRail,
+  gateSills,
 } from "../arena-kit.js";
 import { box } from "../../engine/geometry.js";
 import { Node } from "../../engine/scene.js";
 import { TAU } from "../../core/util.js";
+
+// How wide the rim stands open where the road leaves (the causeway beyond is 3.4)
+const GATE = 3.4;
 
 export function buildSnowRidgeExterior({ view, props, W, H, rng, mat, glow, darkMat, trimGlow }) {
   const iceMat = mat("ice", 0x386e98);
@@ -36,28 +41,33 @@ export function buildSnowRidgeExterior({ view, props, W, H, rng, mat, glow, dark
   // Bespoke Perimeter: Sculpted Sapphire Glacier-Ice Berms, Carved Nordic Rune-Stone Curbing & Pillowy Snowdrifts
   for (const sz of [-1, 1]) {
     const zBerm = sz * (H + 0.78);
-    place(props, beveledBox(W * 2 + 2.4, 0.74, 1.08, 0.14), iceMat, 0, 0.37, zBerm);
-    place(props, beveledBox(W * 2 + 2.2, 0.24, 0.96, 0.09), snowMat, 0, 0.84, zBerm);
-    place(props, box(W * 2 + 1.6, 0.07, 0.14), trimGlow, 0, 0.62, sz * (H + 0.3));
+    openRail(props, (l) => beveledBox(l, 0.74, 1.08, 0.14), iceMat, W * 2 + 2.4, GATE, true, zBerm, 0.37);
+    openRail(props, (l) => beveledBox(l, 0.24, 0.96, 0.09), snowMat, W * 2 + 2.2, GATE, true, zBerm, 0.84);
+    openRail(props, (l) => box(l, 0.07, 0.14), trimGlow, W * 2 + 1.6, GATE, true, sz * (H + 0.3), 0.62);
     const cairns = Math.max(6, Math.round(W * 0.65));
     for (let c = 0; c <= cairns; c++) {
       const cx = -W + (c / cairns) * (W * 2);
+      if (Math.abs(cx) < GATE / 2 + 0.2) continue;
       place(props, cylinder(0.24, 0.32, 1.12, 6).toFlatShaded(), iceMat, cx, 0.56, sz * (H + 0.92));
       place(props, cone(0.26, 0.24, 6).toFlatShaded(), snowMat, cx, 1.2, sz * (H + 0.92));
     }
   }
   for (const sx of [-1, 1]) {
     const xBerm = sx * (W + 0.78);
-    place(props, beveledBox(1.08, 0.74, H * 2 + 0.6, 0.14), iceMat, xBerm, 0.37, 0);
-    place(props, beveledBox(0.96, 0.24, H * 2 + 0.5, 0.09), snowMat, xBerm, 0.84, 0);
-    place(props, box(0.14, 0.07, H * 2 + 0.4), trimGlow, sx * (W + 0.3), 0.62, 0);
+    openRail(props, (l) => beveledBox(1.08, 0.74, l, 0.14), iceMat, H * 2 + 0.6, GATE, false, xBerm, 0.37);
+    openRail(props, (l) => beveledBox(0.96, 0.24, l, 0.09), snowMat, H * 2 + 0.5, GATE, false, xBerm, 0.84);
+    openRail(props, (l) => box(0.14, 0.07, l), trimGlow, H * 2 + 0.4, GATE, false, sx * (W + 0.3), 0.62);
     const cairns = Math.max(6, Math.round(H * 0.65));
     for (let c = 0; c <= cairns; c++) {
       const cz = -H + (c / cairns) * (H * 2);
+      if (Math.abs(cz) < GATE / 2 + 0.2) continue;
       place(props, cylinder(0.24, 0.32, 1.12, 6).toFlatShaded(), iceMat, sx * (W + 0.92), 0.56, cz);
       place(props, cone(0.26, 0.24, 6).toFlatShaded(), snowMat, sx * (W + 0.92), 1.2, cz);
     }
   }
+
+  const packedSnow = mat("stone", 0x9db9cf);
+  gateSills(props, packedSnow, W, H, GATE - 0.3);
 
   // 4 Corner Landmarks: Warm Crackling Timber-and-Stone Expedition Corner Braziers
   let shelfFlameIdx = 0;
@@ -134,7 +144,7 @@ export function buildSnowRidgeExterior({ view, props, W, H, rng, mat, glow, dark
   for (const sz of [-1, 1]) {
     const cz = sz * (H + 4.3);
     place(props, beveledBox(3.4, 0.48, 5.6, 0.1), timberMat, 0, 0.24, cz);
-    place(props, beveledBox(3.1, 0.14, 5.3, 0.05), snowMat, 0, 0.52, cz);
+    place(props, beveledBox(3.1, 0.14, 5.3, 0.05), packedSnow, 0, 0.52, cz);
     for (const side of [-1.65, 1.65]) {
       const bz = sz * (H + 2.15);
       place(props, cylinder(0.18, 0.26, 2.3, 6), darkMat, side, 1.15, bz);
@@ -145,7 +155,7 @@ export function buildSnowRidgeExterior({ view, props, W, H, rng, mat, glow, dark
   for (const sx of [-1, 1]) {
     const cx = sx * (W + 4.3);
     place(props, beveledBox(5.6, 0.48, 3.4, 0.1), timberMat, cx, 0.24, 0);
-    place(props, beveledBox(5.3, 0.14, 3.1, 0.05), snowMat, cx, 0.52, 0);
+    place(props, beveledBox(5.3, 0.14, 3.1, 0.05), packedSnow, cx, 0.52, 0);
     for (const side of [-1.65, 1.65]) {
       const bx = sx * (W + 2.15);
       place(props, cylinder(0.18, 0.26, 2.3, 6), darkMat, bx, 1.15, side);

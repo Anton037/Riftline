@@ -266,6 +266,8 @@ test("a phone can pick its first craft while a movement thumb is still down", { 
       w.markers.length = 0;
       w.bossPending = null;
       w.championPending = null;
+      // three cards that fit: the longest crafts rightly bring up the scroll hint on this screen
+      w.makeOffer = () => ["shieldPulse", "crit", "dashBoost"];
       for (const e of [...w.enemies]) w.killEnemy(e);
     });
     await page.locator("#chooseFirstHint").waitFor({ state: "visible" });

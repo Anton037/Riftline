@@ -25,17 +25,7 @@ import { holdParam, replaceMusicEffects } from "./audio-effects.js";
 import { claim, _cleanupVoice, tone, envelope, noise, route, logMusic, pumpDip } from "./voice-pool.js";
 import { musicImpact, scoreBiomes, musicTrack, musicResolve, musicPhase, playScore } from "./score.js";
 import { _cozyChime, consume } from "./event-router.js";
-import {
-  setState,
-  startBed,
-  stopBed,
-  startMusicBed,
-  stopMusicBed,
-  startTone,
-  stopTone,
-  syncTone,
-  syncAudio,
-} from "./beds.js";
+import { setState, startMusicBed, stopMusicBed, startTone, stopTone, syncTone, syncAudio } from "./beds.js";
 
 const SoundEngine = class {
   constructor() {
@@ -67,7 +57,7 @@ const SoundEngine = class {
     this.intensity = 0;
     this.want = 0;
     this.cycle = 0;
-    // Voice registry (limit), boss music mix, and lantern-craft hum
+    // Voice registry (limit), boss music mix
     this.voices = [];
     this.musicVoiceList = [];
     this.curPri = 1;
@@ -78,7 +68,6 @@ const SoundEngine = class {
     this.offline = false;
     this.bossMix = 0;
     this.bossOver = false;
-    this.beds = Object.create(null);
     // A room tone whose build threw backs off for 10 s before retrying (startTone)
     this.deadTone = Object.create(null);
     // Audio time of the last failed track start (syncTrack backs off 2 s before retrying)
@@ -660,14 +649,6 @@ const SoundEngine = class {
   }
   setState(speed, state) {
     return setState(this, speed, state);
-  }
-
-  startBed(name) {
-    return startBed(this, name);
-  }
-
-  stopBed(name, at = 0, rel) {
-    return stopBed(this, name, at, rel);
   }
 
   startMusicBed(kind, biome, fadeIn = 1.5) {

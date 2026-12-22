@@ -11,15 +11,20 @@ import {
   safeExterior,
   sculptedCrystal,
   sculptedRock,
+  openRail,
+  gateSills,
 } from "../arena-kit.js";
 import { box, mergeGeometries, plane, cone as rawCone } from "../../engine/geometry.js";
 import { Node, MeshNode } from "../../engine/scene.js";
 import { TAU } from "../../core/util.js";
 
+// How wide the curb stands open where the road leaves (the pylons beyond stand 4.3 apart)
+const GATE = 3.4;
+
 export function buildSunDunesExterior({ view, props, W, H, rng, look, mat, glow }) {
-  const sandLight = mat("sandstone", 0xc89858);
-  const sandWarm = mat("sandstone", 0x9c6c3c);
-  const sandDeep = mat("sandstone", 0x78502c);
+  const sandLight = mat("sandstone", 0xc8a274);
+  const sandWarm = mat("sandstone", 0x9e744c);
+  const sandDeep = mat("sandstone", 0x7a5838);
   const glassMat = mat("crystal", 0x28a89c);
   const brassMat = mat("metal", FINISH.brass);
   const palmTrunk = mat("wood", 0x6e4e32);
@@ -33,10 +38,10 @@ export function buildSunDunesExterior({ view, props, W, H, rng, look, mat, glow 
   // Bespoke Perimeter: Wind-Sculpted Layered Terracotta Sandstone Curbs, Carved Merlons & Turquoise Tile Inlays
   for (const sz of [-1, 1]) {
     const zCurb = sz * (H + 0.74);
-    place(props, beveledBox(W * 2 + 2.3, 0.48, 1.04, 0.12), sandWarm, 0, 0.24, zCurb);
-    place(props, beveledBox(W * 2 + 2.0, 0.34, 0.72, 0.1), sandLight, 0, 0.62, zCurb);
-    place(props, box(W * 2 + 1.7, 0.07, 0.16), turquoiseGlow, 0, 0.81, sz * (H + 0.48));
-    place(props, box(W * 2 + 1.9, 0.06, 0.76), brassMat, 0, 0.49, zCurb);
+    openRail(props, (l) => beveledBox(l, 0.48, 1.04, 0.12), sandWarm, W * 2 + 2.3, GATE, true, zCurb, 0.24);
+    openRail(props, (l) => beveledBox(l, 0.34, 0.72, 0.1), sandLight, W * 2 + 2.0, GATE, true, zCurb, 0.62);
+    openRail(props, (l) => box(l, 0.07, 0.16), turquoiseGlow, W * 2 + 1.7, GATE, true, sz * (H + 0.48), 0.81);
+    openRail(props, (l) => box(l, 0.06, 0.76), brassMat, W * 2 + 1.9, GATE, true, zCurb, 0.49);
     const merlons = Math.max(6, Math.round(W * 0.46));
     for (let m = 0; m <= merlons; m++) {
       const mx = -W + 1.6 + (m / merlons) * (W * 2 - 3.2);
@@ -49,10 +54,10 @@ export function buildSunDunesExterior({ view, props, W, H, rng, look, mat, glow 
   }
   for (const sx of [-1, 1]) {
     const xCurb = sx * (W + 0.74);
-    place(props, beveledBox(1.04, 0.48, H * 2 + 0.6, 0.12), sandWarm, xCurb, 0.24, 0);
-    place(props, beveledBox(0.72, 0.34, H * 2 + 0.5, 0.1), sandLight, xCurb, 0.62, 0);
-    place(props, box(0.16, 0.07, H * 2 + 0.4), turquoiseGlow, sx * (W + 0.48), 0.81, 0);
-    place(props, box(0.76, 0.06, H * 2 + 0.5), brassMat, xCurb, 0.49, 0);
+    openRail(props, (l) => beveledBox(1.04, 0.48, l, 0.12), sandWarm, H * 2 + 0.6, GATE, false, xCurb, 0.24);
+    openRail(props, (l) => beveledBox(0.72, 0.34, l, 0.1), sandLight, H * 2 + 0.5, GATE, false, xCurb, 0.62);
+    openRail(props, (l) => box(0.16, 0.07, l), turquoiseGlow, H * 2 + 0.4, GATE, false, sx * (W + 0.48), 0.81);
+    openRail(props, (l) => box(0.76, 0.06, l), brassMat, H * 2 + 0.5, GATE, false, xCurb, 0.49);
     const merlons = Math.max(5, Math.round(H * 0.46));
     for (let m = 0; m <= merlons; m++) {
       const mz = -H + 1.6 + (m / merlons) * (H * 2 - 3.2);
@@ -63,6 +68,8 @@ export function buildSunDunesExterior({ view, props, W, H, rng, look, mat, glow 
       }
     }
   }
+
+  gateSills(props, sandWarm, W, H, GATE - 0.2);
 
   // 4 Corner Landmarks: Woven Desert-Cloth Sun-Awning & Brass Wind-Chime Corner Pavilions
   for (const sz of [-1, 1]) {

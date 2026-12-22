@@ -73,7 +73,8 @@ export function rlSoundCatalog() {
     "eshotCrystal",
     "eshotEmberKing",
     "eshotDragon",
-    "eshotGunner",
+    "eshotSeed",
+    "eshotEmber",
     "bwBramble",
     "bwRift",
     "aGlass",
@@ -126,7 +127,7 @@ export function rlSoundCatalog() {
   for (const id of new Set(Object.values(RL_DEATH_FAMILY))) ids([id], 1.6);
   ids([
     "windHeavy",
-    "windWhine",
+    "windSnort",
     "windSlash",
     "windDrill",
     "windLeap",
@@ -194,7 +195,6 @@ export function rlSoundCatalog() {
   add("land:crust", { id: "land", arg: { ground: "crust" } });
   ids(["sparkBlossomMeadow", "sparkSnowRidge", "sparkMossBog", "sparkStarHall", "sparkEmberHill", "sparkSunDunes"]);
   ids(["bcCage", "bcLock", "bcShatter", "bcHatch", "bcBurst", "bcImplode"]);
-  add("bed:hum", { bed: "hum", stopAt: 1.1, stopRel: 0.1 });
   for (const biome of Object.keys(ROOM_TONE_LEVEL)) add("tone:" + biome, { tone: biome, stopAt: 1.0, fade: 0.25 });
   for (const biome of scoreBiomes)
     for (const music of ["fight", "boss"]) add(`music:${biome}:${music}`, { music, biome });
@@ -279,10 +279,7 @@ async function renderOffline(spec, seconds = 2) {
     });
   ctx.suspend(0.25).then(() => {
     base = ctx.currentTime;
-    if (spec.bed) {
-      engine.startBed(spec.bed);
-      engine.stopBed(spec.bed, spec.stopAt || 1.2, spec.stopRel);
-    } else if (spec.tone) {
+    if (spec.tone) {
       engine.startTone(spec.tone);
       engine.stopTone(spec.tone, spec.stopAt || 1.0, spec.fade || 0.25);
     } else if (spec.music) {

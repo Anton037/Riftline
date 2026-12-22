@@ -36,7 +36,7 @@ export class ScapeSampler {
    local sounds of objects near the Lantern Keeper (local.js) stand out from the air of the whole place. Between waves the bed swells by up to
    LULL_SWELL more (about +6 dB), so the quiet moments sound like a place. Measured with `node tools/verify.js mix`. */
 export const SCAPE_LEVEL = {
-  blossomMeadow: 0.046,
+  blossomMeadow: 0.05,
   snowRidge: 0.055,
   mossBog: 0.05,
   emberHill: 0.078,
@@ -44,16 +44,18 @@ export const SCAPE_LEVEL = {
   starHall: 0.07,
 };
 export const LULL_SWELL = 1;
+/* How much the bed rises at the edge of the arena (+4 dB). It replaces the extra wind loop 6.0 played there. */
+export const EDGE_SWELL = 0.6;
 /* Per biome: detail [first wave, Guardian wave] (the wind picks up toward the Guardian), early (the morning layer
    at the first wave; it fades out over the biome), weather (the boss weather loop at phase 3). */
 export const SCAPE_MIX = {
-  blossomMeadow: { detail: [0.2, 0.85], early: 0.75, weather: 1.5 },
-  snowRidge: { detail: [0.25, 0.95], weather: 1.6 },
+  blossomMeadow: { detail: [0.2, 0.85], early: 0.75, weather: 2.3 },
+  snowRidge: { detail: [0.25, 0.95], weather: 2.1 },
   mossBog: { detail: [0.15, 0.85], early: 0.8, weather: 1.0 },
   emberHill: { detail: [0.3, 0.9], weather: 1.4 },
   sunDunes: { detail: [0.25, 0.9], weather: 1.4 },
   // no weather loop: its falling stars are one-shots, and the dripping echoes of the hall grow instead
-  starHall: { detail: [1.4, 2.2], weatherDetail: 1.6 },
+  starHall: { detail: [1.4, 2.2], weatherDetail: 2.4 },
 };
 
 export function hasScape(engine, biome) {
@@ -112,8 +114,8 @@ const setLevel = (engine, param, slot, value, tc) => {
   param.setTargetAtTime(Math.max(1e-4, value), now, tc);
 };
 
-/* Every frame of a running fight: the bed swells in the lulls, the layers follow the biome's waves and the boss. */
-export function updateScape(engine, world) {
+/* Every frame of a running fight (open: 0 in the middle of the arena, 1 at its edge, where the air opens up): the bed swells in the lulls, the layers follow the biome's waves and the boss. */
+export function updateScape(engine, world, open = 0) {
   const tone = engine.toneBed;
   if (!tone?.layers || !engine.ctx) return;
   const mix = SCAPE_MIX[tone.name] || {};
@@ -124,7 +126,7 @@ export function updateScape(engine, world) {
   const boss = !!world.boss;
   // Blossom Meadow's warm breeze gusts (render/ambient-life-view.js updateBreeze) lift the orchard air with them
   const gust = tone.name === "blossomMeadow" ? soundLevel("breeze") : 0;
-  const bed = tone.level * (1 + LULL_SWELL * lull) * (1 + gust * 0.7);
+  const bed = tone.level * (1 + LULL_SWELL * lull) * (1 + gust * 0.7) * (1 + open * EDGE_SWELL);
   setLevel(engine, tone.gain.gain, (tone.bedSlot ||= {}), bed, lull > 0.5 ? 2.2 : 1.2);
   const L = tone.layers;
   if (L.detail && mix.detail)

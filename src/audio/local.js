@@ -34,39 +34,25 @@ export class LocalSampler {
    or a brazier sounds clearly different from the open middle of the arena (`node tools/verify.js walk`). */
 export const LOCAL_LEVEL = 0.7;
 // how many loop channels play at once (the strongest win); weaker devices keep fewer
-const MAX_CHANNELS = [5, 5, 4, 3, 3];
+export const MAX_CHANNELS = [3, 3, 3, 2, 2];
+/* The nearest object leads and the others step back behind it, so two sources never compete at the same level. */
+export const RANK_LEVEL = [1, 0.6, 0.38];
 
-/* What each cover archetype sounds like: [loop, level, reach in metres]. Indexed by the variant of
-   render/arena-cover.js; null is a quiet prop (a cairn, a crate of stones). */
+/* What each cover archetype sounds like: [loop, level, reach in metres], or null for a prop that is quiet or speaks in
+   accents instead (audio/place.js LIFE.props). Indexed by the variant of render/arena-cover.js. One voice each. */
 export const COVER_LOOPS = {
-  // blossom tree (a few bees in the flowers), beehive stand, stone well, hay and flower cart
-  blossomMeadow: [[["bees", 0.3, 4.5]], [["bees", 1, 7]], [["water", 0.35, 4.5]], null],
-  // rune cairn, ice crystals, supply sled with a storm lantern, glacier arch with a frost lantern
-  snowRidge: [
-    null,
-    null,
-    [["flame", 0.32, 4.5]],
-    [
-      ["flame", 0.3, 4.5],
-      ["whistle", 0.55, 6.5],
-    ],
-  ],
-  // toadstools, log shrine with a spore lantern, frog cairn with a lantern, spore pot
-  mossBog: [null, [["flame", 0.26, 4]], [["flame", 0.22, 4]], [["bubbles", 0.45, 5.5]]],
+  // blossom tree, beehive stand, stone well, hay and flower cart
+  blossomMeadow: [null, ["bees", 0.9, 6], null, null],
+  // rune cairn, ice crystals, supply sled with a storm lantern, glacier arch
+  snowRidge: [null, null, ["flame", 0.32, 4.5], ["whistle", 0.55, 6.5]],
+  // toadstools, log shrine with a spore lantern, frog cairn, spore pot
+  mossBog: [null, ["flame", 0.26, 4], null, ["bubbles", 0.45, 5.5]],
   // crystal obelisk, brass orrery, levitating monolith, star-glass sundial
-  starHall: [[["choir", 0.6, 7]], [["tick", 0.9, 6.5]], [["choir", 0.75, 7.5]], null],
+  starHall: [["choir", 0.6, 7], ["tick", 0.8, 6], ["choir", 0.75, 7.5], null],
   // anvil, magma crag, hearth brazier, foundry crucible
-  emberHill: [
-    null,
-    [["lava", 0.85, 7]],
-    [["flame", 1, 7.5]],
-    [
-      ["flame", 0.65, 6.5],
-      ["lava", 0.4, 5],
-    ],
-  ],
+  emberHill: [null, ["lava", 0.8, 6.5], ["flame", 0.9, 7], ["flame", 0.65, 6.5]],
   // hoodoo, desert-glass spires, sun-compass under its canopy, fulgurite arch
-  sunDunes: [null, [["whistle", 0.75, 7]], null, [["whistle", 0.95, 8]]],
+  sunDunes: [null, ["whistle", 0.6, 6], null, ["whistle", 0.75, 7]],
 };
 
 // Ember Hill's molten moat, heard along the whole rim: [loop, level, reach from the edge]
@@ -84,14 +70,14 @@ export function localEmitters(arena) {
   const table = COVER_LOOPS[biome];
   if (table)
     arena.obs.forEach((ob, i) => {
-      for (const [loop, level, reach] of table[ob.variant ?? coverVariant(biome, ob, i)] || [])
-        out.push({ ob, x: ob.x, y: ob.y, loop, level, reach: reach + (ob.r || Math.max(ob.w || 0, ob.h || 0)) * 0.6 });
+      const spec = table[ob.variant ?? coverVariant(biome, ob, i)];
+      if (!spec) return;
+      const [loop, level, reach] = spec;
+      out.push({ ob, x: ob.x, y: ob.y, loop, level, reach: reach + (ob.r || Math.max(ob.w || 0, ob.h || 0)) * 0.6 });
     });
   for (const pool of arena.acid || [])
-    if (!pool.mine && biome === "mossBog") {
+    if (!pool.mine && biome === "mossBog")
       out.push({ x: pool.x, y: pool.y, loop: "water", level: 0.6, reach: (pool.r || 2.5) + 5 });
-      out.push({ x: pool.x, y: pool.y, loop: "bubbles", level: 0.15, reach: (pool.r || 2.5) + 2.5 });
-    }
   if (biome === "blossomMeadow") {
     const spots = meadowLandmarks(arena.W, arena.H);
     // the hives of the apiary hum and the brook babbles past the west edge
@@ -99,7 +85,7 @@ export function localEmitters(arena) {
     out.push({ x: spots.brook.x, y: spots.brook.z, loop: "brook", level: 0.85, reach: 10 });
   }
   for (const devil of arena.devils || [])
-    out.push({ follow: devil, x: devil.x, y: devil.y, loop: "whistle", level: 0.3, reach: 9 });
+    out.push({ follow: devil, x: devil.x, y: devil.y, loop: "whistle", level: 0.42, reach: 9 });
   return out;
 }
 
@@ -256,8 +242,8 @@ export function localTick(engine, world, dt, at, play) {
   const ranked = [...want.entries()].sort((a, b) => b[1].p - a[1].p).slice(0, max);
   const now = engine.ctx.currentTime;
   const live = new Set();
-  for (const [loop, m] of ranked) {
-    const level = Math.min(1.1, Math.sqrt(m.p)) * LOCAL_LEVEL * dim;
+  for (const [rank, [loop, m]] of ranked.entries()) {
+    const level = Math.min(1, Math.sqrt(m.p)) * LOCAL_LEVEL * RANK_LEVEL[rank] * dim;
     if (level < 0.002) continue;
     live.add(loop);
     let ch = st.channels.get(loop);
@@ -296,7 +282,7 @@ export function localTick(engine, world, dt, at, play) {
   if (st.ground && ground !== st.ground) {
     if (ground === "pool")
       playLocalShot(engine, pick(SPLASHES), Math.min(0.4, 0.2 + speed * 0.035), 0, rand(0.95, 1.08));
-    if (st.ground === "pool" && ground === "floor") st.drips = [0.25, 0.6, 1.1];
+    if (st.ground === "pool" && ground === "floor") st.drips = [0.35, 1.2];
   }
   st.ground = ground;
   if (st.drips) {
