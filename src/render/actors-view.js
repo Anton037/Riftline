@@ -873,7 +873,9 @@ export function drawWorld(renderer, dt, world) {
     const gearScaleY = gearScale * (scaleY / Math.max(1e-4, scale));
     const gearTop = pools.gearY * scaleY;
     const crownY = lift + (gearTop - 1.1 * gearScaleY);
-    if (enemy.variant && renderer.variantPools[enemy.variant]) {
+    // One badge per creature: an elite's gear says more about how to fight it than its land's variant does
+    const affixed = enemy.affix && renderer.affixPools[enemy.affix] && (enemy.affix !== "shielded" || enemy.shield > 0);
+    if (!affixed && enemy.variant && renderer.variantPools[enemy.variant]) {
       const vp = renderer.variantPools[enemy.variant];
       vp.body.push(
         enemy.x,
@@ -908,7 +910,7 @@ export function drawWorld(renderer, dt, world) {
         actionK,
       );
     }
-    if (enemy.affix && renderer.affixPools[enemy.affix] && (enemy.affix !== "shielded" || enemy.shield > 0)) {
+    if (affixed) {
       const ap = renderer.affixPools[enemy.affix];
       const affixY = enemy.affix === "volatile" ? crownY : lift + (gearTop * 0.62 - 0.82 * gearScaleY);
       ap.body.push(
@@ -958,33 +960,41 @@ export function drawWorld(renderer, dt, world) {
     }
 
     if (enemy.champion) {
-      renderer.ringPool.colC(
-        renderer.ringPool.y(enemy.x, 0.06, enemy.y, time * 1.5, 7),
+      renderer.wideRings.colC(
+        renderer.wideRings.y(enemy.x, 0.06, enemy.y, time * 1.5, 7),
         goldColor,
         0.2 + Math.sin(time * 4) * 0.06,
       );
-      renderer.ringPool.colC(
-        renderer.ringPool.y(enemy.x, 1.6 + enemy.r, enemy.y, -time * 3, enemy.r * 0.8),
+      renderer.wideRings.colC(
+        renderer.wideRings.y(enemy.x, 1.6 + enemy.r, enemy.y, -time * 3, enemy.r * 0.8),
         goldColor,
         1,
       );
     }
     if (enemy.wardedT > 0) {
-      renderer.ringPool.colC(renderer.ringPool.y(enemy.x, 0.72, enemy.y, time * 2.8, enemy.r * 1.35), goldColor, 0.55);
+      renderer.wideRings.colC(
+        renderer.wideRings.y(enemy.x, 0.72, enemy.y, time * 2.8, enemy.r * 1.35),
+        goldColor,
+        0.55,
+      );
     }
     if (enemy.chimeVulnT > 0) {
-      renderer.ringPool.colC(
-        renderer.ringPool.y(enemy.x, 0.14, enemy.y, -time * 4.0, enemy.r * 1.48),
+      renderer.wideRings.colC(
+        renderer.wideRings.y(enemy.x, 0.14, enemy.y, -time * 4.0, enemy.r * 1.48),
         CHIME_VULN_COLOR,
         0.62,
       );
     }
     if (enemy.glazeT > 0) {
-      renderer.ringPool.colC(renderer.ringPool.y(enemy.x, 0.1, enemy.y, time * 3.2, enemy.r * 1.38), GLAZE_COLOR, 0.54);
+      renderer.wideRings.colC(
+        renderer.wideRings.y(enemy.x, 0.1, enemy.y, time * 3.2, enemy.r * 1.38),
+        GLAZE_COLOR,
+        0.54,
+      );
     }
     if (enemy.rallyT > 0 && !enemy.champion && Math.random() < dt * 6)
       renderer.emit(enemy.x, 0.3, enemy.y, 0, 1.5, 0, 0.35, 0.3, goldColor, { drag: 1 });
-    if (tint && Math.random() < dt * 8)
+    if (tint && Math.random() < dt * 2)
       renderer.emit(
         enemy.x + (Math.random() - 0.5) * enemy.r * 1.15,
         0.42 + Math.random() * 0.4,
@@ -1027,7 +1037,7 @@ export function drawWorld(renderer, dt, world) {
       renderer.chargeLine(enemy.x, enemy.y, enemy.ta, 7.5, 1.35, 1 - enemy.t2 / HOPPER_WINDUP);
     if (enemy.type === "firePot" && enemy.st === 1) {
       const k = 1 - enemy.t2 / 0.55;
-      renderer.ringPool.colC(renderer.ringPool.y(enemy.x, 0.05, enemy.y, 0, 2.6), warnColor, 0.9);
+      renderer.wideRings.colC(renderer.wideRings.y(enemy.x, 0.05, enemy.y, 0, 2.6), warnColor, 0.9);
       renderer.discs.colC(renderer.discs.y(enemy.x, 0.04, enemy.y, 0, 2.6 * k), warnColor, 0.28);
     }
     if (enemy.type === "snapdragon" && enemy.st === 1) {
@@ -1177,13 +1187,13 @@ export function drawWorld(renderer, dt, world) {
     if (enemy.type === "blinkBlade" && enemy.st === 1) {
       const k = 1 - enemy.t2 / 0.7;
       // Shrinking departure vortex around Blink Blade + brightening arrival portal + live warp tether line
-      renderer.ringPool.colC(
-        renderer.ringPool.y(enemy.x, 0.08, enemy.y, -time * 5, 1.15 - k * 0.65),
+      renderer.wideRings.colC(
+        renderer.wideRings.y(enemy.x, 0.08, enemy.y, -time * 5, 1.15 - k * 0.65),
         pools.color,
         0.55 + k * 0.45,
       );
-      renderer.ringPool.colC(
-        renderer.ringPool.y(enemy.tx, 0.05, enemy.ty, time * 5, 1.45 - k * 0.65),
+      renderer.wideRings.colC(
+        renderer.wideRings.y(enemy.tx, 0.05, enemy.ty, time * 5, 1.45 - k * 0.65),
         pools.color,
         0.72 + k * 0.55,
       );
@@ -1210,24 +1220,24 @@ export function drawWorld(renderer, dt, world) {
       renderer.chargeLine(enemy.x, enemy.y, enemy.ta, 4.4, 1, 1 - enemy.t2 / GHOST_WINDUP);
     if (enemy.type === "starGhost" && enemy.ghost) {
       // Crisp glowing spectral floor ring so veiled Star Ghost glide is unmistakable and never looks like a despawn
-      renderer.ringPool.colC(
-        renderer.ringPool.y(enemy.x, 0.06, enemy.y, time * 6, enemy.r * 1.45),
+      renderer.wideRings.colC(
+        renderer.wideRings.y(enemy.x, 0.06, enemy.y, time * 6, enemy.r * 1.45),
         hexColor(0xc581ff),
         0.75 + Math.sin(time * 12) * 0.2,
       );
     }
     if (enemy.type === "burrowMole" && enemy.burrowY < -0.15) {
       // Moving underground soil-tremor ring so players track Burrow Mole tunneling toward them
-      renderer.ringPool.colC(
-        renderer.ringPool.y(enemy.x, 0.05, enemy.y, time * 5, enemy.r * 1.65 + Math.sin(time * 16) * 0.14),
+      renderer.wideRings.colC(
+        renderer.wideRings.y(enemy.x, 0.05, enemy.y, time * 5, enemy.r * 1.65 + Math.sin(time * 16) * 0.14),
         hexColor(0xd2a878),
         0.65,
       );
     }
     if (enemy.type === "bogHopper" && (enemy.st === 1 || enemy.st === 2)) {
       const k = enemy.st === 1 ? 1 - enemy.t2 / HOPPER_WINDUP : 1;
-      renderer.ringPool.colC(
-        renderer.ringPool.y(enemy.x, 0.04, enemy.y, time * 3, enemy.r * (1.25 + (1 - k) * 0.35)),
+      renderer.wideRings.colC(
+        renderer.wideRings.y(enemy.x, 0.04, enemy.y, time * 3, enemy.r * (1.25 + (1 - k) * 0.35)),
         hexColor(0x88c87a),
         enemy.st === 2 ? 0.58 : 0.42 + k * 0.3,
       );
@@ -1235,21 +1245,21 @@ export function drawWorld(renderer, dt, world) {
     if (enemy.affix) {
       const color = hexColor(eliteAffixes[enemy.affix].color);
       if (enemy.affix === "shielded" && enemy.shield > 0) {
-        renderer.ringPool.colC(
-          renderer.ringPool.y(enemy.x, 0.9, enemy.y, time, enemy.r * 1.7 * scale),
+        // The plates that circle it are the sign; a faint glow shows how much of the shield is left
+        renderer.sprites.colC(
+          renderer.sprites.bb(enemy.x, 0.8, enemy.y, enemy.r * 3.2 * scale, basis),
           color,
-          0.4 + 0.4 * (enemy.shield / enemy.shieldMax),
+          0.06 + 0.1 * (enemy.shield / enemy.shieldMax),
         );
-        renderer.sprites.colC(renderer.sprites.bb(enemy.x, 0.8, enemy.y, enemy.r * 4.2 * scale, basis), color, 0.22);
-      } else if (enemy.affix === "hasted" && Math.random() < dt * 25) {
+      } else if (enemy.affix === "hasted" && Math.random() < dt * 8) {
         renderer.emit(enemy.x, 0.5, enemy.y, -enemy.vx * 0.2, 0.2, -enemy.vy * 0.2, 0.3, enemy.r * 1.4, color, {
           drag: 2,
         });
       } else if (enemy.affix === "volatile") {
-        renderer.ringPool.colC(
-          renderer.ringPool.y(enemy.x, 0.06, enemy.y, 0, enemy.r * 1.9),
+        renderer.wideRings.colC(
+          renderer.wideRings.y(enemy.x, 0.06, enemy.y, 0, enemy.r * 1.6),
           color,
-          0.38 + Math.sin(time * 9 + enemy.phase) * 0.25,
+          0.4 + Math.sin(time * 6 + enemy.phase) * 0.15,
         );
       }
     }
@@ -1436,23 +1446,17 @@ export function drawWorld(renderer, dt, world) {
         : hexColor(enemyDefs[marker.type] ? enemyDefs[marker.type].color : 0xffffff);
     const size = marker.fake ? 2.2 : 1.2 - k * 0.5;
     const biomePortal = BIOME_PORTAL_ACCENT[world.arena?.biome?.id] || color;
-    renderer.ringPool.colC(renderer.ringPool.y(marker.x, 0.05, marker.y, time * 2, size), color, 0.55 + k * 0.6);
-    if (!marker.fake && !marker.boss) {
-      renderer.ringPool.colC(
-        renderer.ringPool.y(marker.x, 0.046, marker.y, -time * 1.5, size * 1.18),
-        biomePortal,
-        0.26 + k * 0.28,
-      );
-    }
+    // One thin ring closes in on the spot, in the land's colour for a plain arrival
+    renderer.wideRings.colC(
+      renderer.wideRings.y(marker.x, 0.05, marker.y, 0, size),
+      marker.fake || marker.boss || marker.elite ? color : biomePortal,
+      0.45 + k * 0.45,
+    );
     const call = marker.boss && BOSS_PORTAL[marker.boss];
     const rim = call?.[0] ?? color;
     const inlay = call?.[1] ?? whiteColor;
     if (call) {
-      renderer.ringPool.colC(
-        renderer.ringPool.y(marker.x, 0.058, marker.y, -time * 1.4, size * 1.37),
-        rim,
-        0.6 + k * 0.25,
-      );
+      renderer.wideRings.colC(renderer.wideRings.y(marker.x, 0.058, marker.y, 0, size * 1.37), rim, 0.6 + k * 0.25);
       for (let j = 0; j < 4; j++) {
         const a = (j * TAU) / 4 + time * 1.2;
         const span = size * (0.95 + k * 0.25);

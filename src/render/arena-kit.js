@@ -12,6 +12,7 @@ import {
   sculptedCrystal as rawSculptedCrystal,
   sculptedCap as rawSculptedCap,
   snowCoat as rawSnowCoat,
+  wornSlab as rawWornSlab,
 } from "../engine/geometry.js";
 import { TAU } from "../core/util.js";
 import { GLAZES } from "./palette.js";
@@ -30,22 +31,33 @@ function cachedGeo(key, build) {
   }
   return g;
 }
+// Enough sides for a round thing of this radius to look round from the gameplay camera. Shapes asked for with fewer
+// than eight sides (grass blades, pyramids, thin sticks) are meant to be simple and stay so.
+const sides = (r, asked) => (asked < 8 || r < 0.12 ? asked : Math.max(asked, Math.round(10 + 14 * Math.min(1, r))));
 const qk = (n) => Math.round(n * 10000);
 const beveledBox = (w = 1, h = 1, d = 1, b = 0.08) =>
   cachedGeo(`bb:${qk(w)}:${qk(h)}:${qk(d)}:${qk(b)}`, () => rawBeveledBox(w, h, d, b));
 const box = (w = 1, h = 1, d = 1) => cachedGeo(`box:${qk(w)}:${qk(h)}:${qk(d)}`, () => rawBox(w, h, d));
-const sphere = (r = 0.5, w = 10, h = 7) => cachedGeo(`sph:${qk(r)}:${w}:${h}`, () => rawSphere(r, w, h));
+const sphere = (r = 0.5, w = 10, h = 7) =>
+  cachedGeo(`sph:${qk(r)}:${w}:${h}`, () => rawSphere(r, sides(r, w), r > 0.3 ? Math.max(h, 9) : h));
 const cylinder = (rt = 0.5, rb = 0.5, h = 1, segs = 12, open = false) =>
-  cachedGeo(`cyl:${qk(rt)}:${qk(rb)}:${qk(h)}:${segs}:${open ? 1 : 0}`, () => rawCylinder(rt, rb, h, segs, open));
-const cone = (r = 0.5, h = 1, segs = 10) => cachedGeo(`cone:${qk(r)}:${qk(h)}:${segs}`, () => rawCone(r, h, segs));
+  cachedGeo(`cyl:${qk(rt)}:${qk(rb)}:${qk(h)}:${segs}:${open ? 1 : 0}`, () =>
+    rawCylinder(rt, rb, h, sides(Math.max(rt, rb), segs), open),
+  );
+const cone = (r = 0.5, h = 1, segs = 10) =>
+  cachedGeo(`cone:${qk(r)}:${qk(h)}:${segs}`, () => rawCone(r, h, sides(r, segs)));
 const octahedron = (r = 1) => cachedGeo(`oct:${qk(r)}`, () => rawOctahedron(r));
 const torus = (r = 0.5, tube = 0.12, radSegs = 6, tubSegs = 16, arc = TAU) =>
   cachedGeo(`tor:${qk(r)}:${qk(tube)}:${radSegs}:${tubSegs}:${qk(arc)}`, () =>
-    rawTorus(r, tube, radSegs, tubSegs, arc),
+    rawTorus(r, tube, Math.max(5, radSegs), Math.max(tubSegs, r > 0.3 ? 22 : 12), arc),
   );
 const sculptedRock = (w = 1, h = 1, d = 1, seed = 1, round = false) => {
   const s = (Math.abs(Math.round(seed)) & 15) + 1;
   return cachedGeo(`rk:${qk(w)}:${qk(h)}:${qk(d)}:${s}:${round ? 1 : 0}`, () => rawSculptedRock(w, h, d, s, round));
+};
+const wornSlab = (w, h, d, seed = 1, round = false) => {
+  const s = Math.abs(Math.round(seed)) & 7;
+  return cachedGeo(`slab:${qk(w)}:${qk(h)}:${qk(d)}:${s}:${round ? 1 : 0}`, () => rawWornSlab(w, h, d, s, round));
 };
 const sculptedCrystal = (w = 1, h = 1, d = 1, seed = 1) => {
   const s = (Math.abs(Math.round(seed)) & 15) + 1;
@@ -75,7 +87,7 @@ const knoll = () =>
 const leafClump = (seed = 1) => {
   const s = (Math.abs(Math.round(seed)) % 6) + 1;
   return cachedGeo(`clump:${s}`, () => {
-    const g = rawSphere(0.5, 8, 5);
+    const g = rawSphere(0.5, 12, 8);
     const pos = g.positions;
     for (let i = 0; i < pos.length; i += 3) {
       const [x, y, z] = [pos[i], pos[i + 1], pos[i + 2]];
@@ -157,6 +169,7 @@ export {
   octahedron,
   torus,
   sculptedRock,
+  wornSlab,
   sculptedCrystal,
   sculptedCap,
   snowCoat,

@@ -2,7 +2,17 @@ import { buildCoverProp } from "./arena-cover-props.js";
 import { GLAZES, FINISH } from "./palette.js";
 import { worldMaterial, emissiveMaterial } from "./materials.js";
 import { hashString, TAU } from "../core/util.js";
-import { cylinder, beveledBox, place, octahedron, sculptedRock, leafCrown, cone, torus } from "./arena-kit.js";
+import {
+  cylinder,
+  beveledBox,
+  place,
+  octahedron,
+  sculptedRock,
+  wornSlab,
+  leafCrown,
+  cone,
+  torus,
+} from "./arena-kit.js";
 import { discXZ, lathe } from "../engine/geometry.js";
 
 function buildCover(view, biomeId, obstacles, rng) {
@@ -48,7 +58,7 @@ function buildCover(view, biomeId, obstacles, rng) {
       // 4 Archetypes: 0 = Blossom Tree (a blossoming hedge on long cover), 1 = Beehive Stand,
       //               2 = Stone Well (a dry-stone wall with a flower box on long cover), 3 = Hay Bales and Flower Pots
       // a low swell of turf in the colour of the meadow, with longer grass growing up round the foot of the prop
-      const mound = sculptedRock(w * 0.98, 0.26, d * 0.98, seed, isCircle);
+      const mound = wornSlab(w * 0.98, 0.22, d * 0.98, seed, isCircle);
       place(props, mound, baseMat("organic", 0x5c7340), obs.x, 0, obs.y);
       const blades = Math.round(5 + Math.max(w, d) * 1.4);
       for (let k = 0; k < blades; k++) {
@@ -165,7 +175,7 @@ function buildCover(view, biomeId, obstacles, rng) {
             [0.16, 0.8],
             [0.02, 0.84],
           ],
-          12,
+          20,
         );
         const hives = isCircle ? 1 : Math.max(1, Math.min(3, Math.round((w >= d ? w : d) / 1.4)));
         const along = w >= d;
@@ -244,7 +254,7 @@ function buildCover(view, biomeId, obstacles, rng) {
             1,
             Math.PI / 2,
           );
-          place(props, discXZ(wr * 0.86, 12), baseMat("stone", 0x1c2a33), obs.x, 0.9, obs.y);
+          place(props, discXZ(wr * 0.9, 20), baseMat("stone", 0x1c3a4a), obs.x, 0.99, obs.y);
           for (const sx of [-1, 1])
             place(props, cylinder(0.06, 0.07, 1.4, 6), baseMat("wood", 0x6e4c30), obs.x + sx * wr * 0.92, 1.6, obs.y);
           place(
@@ -261,20 +271,23 @@ function buildCover(view, biomeId, obstacles, rng) {
             0,
             Math.PI / 2,
           );
+          // three overlapping rows of shingles on each side, closed by a ridge beam
           for (const sz of [-1, 1])
-            place(
-              props,
-              beveledBox(wr * 1.7, 0.08, wr * 0.7, 0.02),
-              baseMat("wood", 0xa0583a),
-              obs.x,
-              2.42,
-              obs.y + sz * wr * 0.3,
-              0,
-              1,
-              1,
-              1,
-              sz * 0.62,
-            );
+            for (let row = 0; row < 3; row++)
+              place(
+                props,
+                beveledBox(wr * (1.72 + (row % 2) * 0.1), 0.07, wr * 0.34, 0.02),
+                baseMat("wood", row % 2 ? 0xb8683f : 0x9a5034),
+                obs.x,
+                2.56 - row * wr * 0.17,
+                obs.y + sz * wr * (0.14 + row * 0.24),
+                0,
+                1,
+                1,
+                1,
+                sz * 0.5,
+              );
+          place(props, beveledBox(wr * 1.92, 0.12, 0.14, 0.03), baseMat("wood", 0x6e4c30), obs.x, 2.66, obs.y);
           place(props, cylinder(0.16, 0.13, 0.22, 8), baseMat("wood", 0x8a623e), obs.x + wr * 0.4, 1.72, obs.y);
         } else {
           // Dry-stone garden wall with a flower box along its top

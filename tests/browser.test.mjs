@@ -406,7 +406,9 @@ for (const tablet of [true, false])
       await press("#cards [data-pick]");
       // the Lantern Road map: walk on to a fight
       await page.locator("#road").waitFor({ state: "visible" });
-      await press("#roadChoices .road-card.kind-fight, #roadChoices .road-card.kind-rift");
+      await press(
+        "#roadChoices .road-card:is(.kind-fight, .kind-ambush, .kind-hunt, .kind-nests, .kind-gather, .kind-lamps, .kind-hold, .kind-rift)",
+      );
       await page.waitForFunction(() => {
         const { game, renderer } = window.__riftTest;
         return game.world.wave === 2 && renderer.arena.layKey === game.world.arena.key;
@@ -951,6 +953,28 @@ test(
     assert.deepEqual(errors, []);
   },
 );
+
+test("on a phone the first tap fills the screen, and Settings can turn that off", { timeout: 60000 }, async (t) => {
+  const { page, errors } = await openGame(t, "land", { fullscreen: true, isolatedBrowser: true });
+  const full = () => page.evaluate(() => !!document.fullscreenElement);
+  assert.equal(await full(), false);
+  // a page with file pickers never takes the tap for itself
+  await page.evaluate(() => window.__riftTest.ui.show("settings"));
+  await page.locator("#settings h2").tap();
+  assert.equal(await full(), false);
+  await page.evaluate(() => window.__riftTest.ui.show("home"));
+  await page.locator('#campSpots [data-spot="rack"]').tap();
+  await page.waitForFunction(() => !!document.fullscreenElement);
+  await page.evaluate(() => window.__riftTest.ui.show("settings"));
+  await page.locator("#setFullscreenBtn").tap();
+  await page.waitForFunction(() => !document.fullscreenElement);
+  assert.equal(await page.evaluate(() => window.__riftTest.store.data.settings.fillScreen), false);
+  await page.evaluate(() => window.__riftTest.ui.show("home"));
+  await page.locator('#campSpots [data-spot="rack"]').tap();
+  await page.locator("#armory").waitFor();
+  assert.equal(await full(), false);
+  assert.deepEqual(errors, []);
+});
 
 test(
   "corrosion and vulnerability remain visible on healthy enemies and clear independently",

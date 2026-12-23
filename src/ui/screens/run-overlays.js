@@ -1,18 +1,19 @@
-import { enemyDefs, bossDefs, bossByBiome } from "../../data/enemies.js";
+import { enemyDefs, bossDefs } from "../../data/enemies.js";
 import { biomeList, biomesById, stepLabel } from "../../data/biomes.js";
 import { stopInfo } from "./road.js";
 import { STOP_REWARDS } from "../../data/road.js";
-import { RL_BIOME_CARD, iconSvg, closePauseSettings } from "../presentation.js";
+import { iconSvg, closePauseSettings } from "../presentation.js";
 import { getById, escapeHtml } from "../dom.js";
 import { clamp, formatCount, formatTime } from "../../core/util.js";
 import { MUTATORS } from "../../core/mutators.js";
 import { touchInput } from "../input.js";
-import { upgradesById, rarityNames, upgradeList } from "../../data/upgrades.js";
+import { upgradesById, rarityNames, upgradeList, craftLine } from "../../data/upgrades.js";
 import { computeStats, buildStatRows } from "../../core/stats.js";
 import { applyKeepsakes, KEEPSAKES } from "../../data/keepsakes.js";
 import { threatLevels } from "../../data/progression.js";
 import { weaponDefs } from "../../data/weapons.js";
 import { MEDAL_NAMES } from "../../core/medals.js";
+import { affordable } from "./home.js";
 
 const formatTenths = (value) => (Math.round(value * 10 + 1e-6) / 10).toString();
 
@@ -112,15 +113,22 @@ const damageSources = {
 
 const rlHex = (color) => "#" + ((Number(color) >>> 0) & 0xffffff).toString(16).padStart(6, "0");
 
+// The one thing to know on arrival: the card stands over a live fight, so it stays a glance long
+const LAND_HINTS = {
+  blossomMeadow: "Step clear of the pollen puffs.",
+  snowRidge: "On ice, everyone slides.",
+  mossBog: "Mud slows you and acid burns.",
+  starHall: "Portals carry you and your shots.",
+  emberHill: "Shoot dropped bombs to set them off.",
+  sunDunes: "Dust devils pull you and bend shots.",
+};
+
 function rlBiomeCardInfo(biome) {
   biome = biome || biomeList[0];
-  const bossId = bossByBiome[biome.id],
-    boss = bossId && bossDefs[bossId];
   return {
     id: biome.id,
     name: biome.name,
-    hazard: RL_BIOME_CARD[biome.id] || biome.tag || "",
-    boss: boss ? boss.name : "",
+    hint: LAND_HINTS[biome.id] || "",
     color: rlHex(biome.grid != null ? biome.grid : 0x49f2ff),
   };
 }
@@ -151,7 +159,7 @@ export function showChoose(ui, world) {
   getById("chooseNotices").replaceChildren();
   let bossReward = world.offerBoss;
   getById("chooseEyebrow").textContent = bossReward
-    ? `${bossDefs[world.bossFor(world.wave)]?.name || "Boss"} Defeated`
+    ? `${bossDefs[world.bossFor(world.wave)]?.name || "Guardian"} Defeated`
     : world.goal?.done
       ? `${stopInfo(world.goal.kind, world.goal.land).name} \u00b7 Done`
       : world.offerKind === "treasure"
@@ -162,6 +170,8 @@ export function showChoose(ui, world) {
     : `Choose a ${STOP_REWARDS[world.offerFamily()]?.name || "craft"}`;
   getById("chooseFirstHint").hidden = bossReward || world.wave !== 1;
   let hpFrac = clamp(world.player.hp / world.stats.maxHp, 0, 1);
+  // Health only matters to this choice when some of it is missing
+  getById("chooseHpRow").hidden = hpFrac >= 1;
   getById("chooseHp").style.transform = `scaleX(${hpFrac})`;
   getById("chooseHpNum").textContent = `${Math.ceil(world.player.hp)}/${world.stats.maxHp}`;
   ui.renderNextWave(world);
@@ -174,9 +184,10 @@ export function renderNextWave(ui, world) {
   const box = getById("nextWave");
   if (!box) return;
   const next = world.previewWave(world.wave + 1),
-    chips = [[next.boss ? "Next: Guardian" : next.newBiome ? "Next: new land" : "Next: the map", ""]];
-  if (next.newBiome) chips.push([`Entering ${biomesById[next.biome].name}`, "biome"]);
-  if (next.boss) chips.push([`Guardian \u00b7 ${bossDefs[next.boss] ? bossDefs[next.boss].name : next.boss}`, "boss"]);
+    chips = [];
+  if (next.newBiome) chips.push([`Next land \u00b7 ${biomesById[next.biome].name}`, "biome"]);
+  if (next.boss)
+    chips.push([`Next: Guardian \u00b7 ${bossDefs[next.boss] ? bossDefs[next.boss].name : next.boss}`, "boss"]);
   if (next.mutator && MUTATORS[next.mutator]) chips.push([`Modifier \u00b7 ${MUTATORS[next.mutator].name}`, "mut"]);
   box.innerHTML = chips.map(([text, cls]) => `<span class="nw ${cls}">${escapeHtml(text)}</span>`).join("");
 }
@@ -251,15 +262,11 @@ export function renderCards(ui, world, { resetScroll = false } = {}) {
                 : `${crest} NEW \xB7 ${tierName}`,
         evo = ui.evoHint(up, world),
         delta = id === "extraShots" ? "" : ui.statDelta(id, world);
-      let effect = up.desc(level);
+      let effect = craftLine(up, level);
       if (id === "extraShots") {
         const pellets = world.weapon === "brassShotgun";
         const count = weaponDefs[world.weapon].count + (world.stats.extra + 1) * (pellets ? 2 : 1);
         effect = `Fire ${count} ${pellets ? "pellets" : "shots"} per volley.`;
-      } else if (id === "bellWave") {
-        effect = level
-          ? "Longer combos. Bigger, more frequent blasts."
-          : "Long combos and repeated Guardian hits release a blast.";
       }
       const seal = up.boss ? `<span class="seal" aria-hidden="true">${iconSvg("star")}</span>` : "";
       const protectedReward = ui.banishMode && world.offerBoss && id === world.offerExclusive;
@@ -294,21 +301,20 @@ export function statDelta(ui, id, world) {
     let healed = Math.min(stats.maxHp, player.hp + stats.maxHp * 0.45);
     return `<small class="delta">HP ${Math.ceil(player.hp)} \u2192 ${Math.ceil(healed)}</small>`;
   }
-  let next = applyKeepsakes(
-      computeStats(world.weapon, { ...world.up, [id]: (world.up[id] || 0) + 1 }, world.ws),
-      world.keep,
-    ),
-    lines = [];
+  const next = applyKeepsakes(
+    computeStats(world.weapon, { ...world.up, [id]: (world.up[id] || 0) + 1 }, world.ws),
+    world.keep,
+  );
+  // The first number that changes is enough beside the sentence; the pause menu has them all
   for (let [label, get, format] of statRows) {
     let before = get(stats),
       after = get(next);
     if (Math.abs(before - after) < 1e-6) continue;
     // A value, its unit and the arrow never break apart (a lone "s" or "0/1" on a line of its own)
     const keep = (value) => String(format(value)).replace(/ /g, "\u00a0");
-    lines.push(`${label} ${keep(before)}\u00a0\u2192\u00a0${keep(after)}`);
-    if (lines.length >= 4) break;
+    return `<small class="delta">${escapeHtml(`${label} ${keep(before)}\u00a0\u2192\u00a0${keep(after)}`)}</small>`;
   }
-  return lines.length ? `<small class="delta">${escapeHtml(lines.join(" \xB7 "))}</small>` : "";
+  return "";
 }
 
 export function evoHint(ui, up, world) {
@@ -351,7 +357,7 @@ export function buildHtml(ui, world, interactive = false) {
 
 export function showPause(ui, world) {
   getById("pauseTitle").textContent = stepLabel(world.wave, world.endless);
-  getById("abandonBtn").textContent = "Abandon run";
+  getById("abandonBtn").textContent = "End journey";
   getById("pauseStats").innerHTML =
     `<span>${formatTime(world.time)}</span><span>${formatCount(world.kills)} ${world.kills === 1 ? "KILL" : "KILLS"}</span><span>${formatCount(world.shards)} ${world.shards === 1 ? "SHARD" : "SHARDS"}</span>`;
   ui.renderStatRows(world);
@@ -366,11 +372,11 @@ export function showPause(ui, world) {
   const keepsakes = (world.keep || [])
     .map(
       (id) =>
-        `<span class="bi keepsake" title="${escapeHtml(KEEPSAKES[id].desc)}">${iconSvg("keepsake")}${escapeHtml(KEEPSAKES[id].name)}</span>`,
+        `<button type="button" class="bi keepsake" data-keep="${id}" aria-pressed="false">${iconSvg("keepsake")}${escapeHtml(KEEPSAKES[id].name)}</button>`,
     )
     .join("");
   getById("pauseBuild").innerHTML = (own.length ? ui.buildHtml(world, true) : "") + keepsakes;
-  info.innerHTML = '<p class="note">Select a craft to see what it does.</p>';
+  info.innerHTML = '<p class="note">Tap a craft or keepsake to see what it does.</p>';
 }
 
 /* The numbers behind the build: the value now and, next to it, how far it is from what the weapon has without the
@@ -422,7 +428,7 @@ export function showOver(ui, result) {
     ? `${rules} · All six lands`
     : `${result.endless ? "Endless · " : ""}${weaponDefs[result.weapon].name} · ${rules}`;
   let title = getById("overTitle");
-  title.textContent = result.win ? "Victory" : result.abandoned ? "Expedition Ended" : "Fallen";
+  title.textContent = result.win ? "Victory" : result.abandoned ? "Journey ended" : "Fallen";
   title.className = "over-title " + (result.win ? "win" : "lose");
   getById("overBest").hidden = !(result.best || result.fastest);
   getById("overBest").textContent = result.fastest && !result.best ? "NEW FASTEST" : "NEW BEST";
@@ -463,6 +469,8 @@ export function showOver(ui, result) {
   ui.renderDamage(result);
   getById("endlessBtn").hidden = !result.canEndless;
   getById("retryBtn").hidden = false;
+  const buy = affordable(ui.save);
+  getById("spendBtn").hidden = !buy.upgrade;
   getById("retryBtn").classList.toggle("primary", !result.canEndless);
   // R picks Endless when it is offered, so only one button may claim the key in its tooltip
   getById("retryBtn").title = result.canEndless ? "Play again" : "Play again (R)";
@@ -571,7 +579,7 @@ export function hideCrash(ui) {
   getById("crash").hidden = true;
 }
 
-// ---- 2.5.0 D: title cards (see the note above RL_BIOME_CARD)
+// ---- 2.5.0 D: title cards
 export function clearTitleCard(ui) {
   ui.titleCardN = (ui.titleCardN || 0) + 1;
   ui.cardHold = null;
@@ -588,7 +596,7 @@ export function biomeCard(ui, biome, wave, ms = 9000) {
   holdTitleCard(
     ui,
     "biome",
-    `<div class="tcard biome hold" data-biome="${escapeHtml(info.id)}" style="--bc:${info.color}"><div class="tc-band"><div class="tc-eye">${wave ? `Land ${escapeHtml(Math.floor((wave - 1) / 7) + 1)} \xB7 ` : ""}Entering</div><div class="tc-name">${escapeHtml(info.name)}</div>${info.hazard ? `<div class="tc-haz">${escapeHtml(info.hazard)}</div>` : ""}${info.Guardian ? `<div class="tc-boss"><span>Boss</span>${escapeHtml(info.boss)}</div>` : ""}</div></div>`,
+    `<div class="tcard biome hold" data-biome="${escapeHtml(info.id)}" style="--bc:${info.color}"><div class="tc-band"><div class="tc-eye">${wave ? `Land ${escapeHtml(Math.floor((wave - 1) / 7) + 1)} \xB7 ` : ""}Entering</div><div class="tc-name">${escapeHtml(info.name)}</div>${info.hint ? `<div class="tc-haz">${escapeHtml(info.hint)}</div>` : ""}</div></div>`,
     2500,
     ms,
   );

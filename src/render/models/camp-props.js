@@ -1,7 +1,7 @@
 // The things standing in Lantern Camp (render/camp-view.js). Every prop is built around its own foot, facing +z, so
 // the camp can turn it, lift it and light it up on its own. The things a Keeper can use are single meshes; the tent,
 // the hearth and the lantern posts are scenery.
-import { mergeGeometries, torus, closedLathe } from "../../engine/geometry.js";
+import { mergeGeometries, cylinder, torus, closedLathe } from "../../engine/geometry.js";
 import {
   part,
   G_BEV,
@@ -200,7 +200,7 @@ export const shelfGeometry = merge((add) => {
   add(G_BEV, WOOD_DARK, { y: 1.74, sx: 2.16, sy: 0.12, sz: 0.6 });
   add(G_BEV, WOOD_DARK, { y: 0.9, z: -0.22, sx: 1.9, sy: 1.5, sz: 0.06 });
   for (const [x, y] of JARS) add(G_CYL8, BRASS, { x, y: y + 0.24, z: 0.04, sx: 0.32, sy: 0.08, sz: 0.32 });
-  add(torus(0.17, 0.035, 5, 14), BRASS, { x: 0.62, y: 1.99, rx: -0.3 });
+  add(torus(0.17, 0.035, 6, 20), BRASS, { x: 0.62, y: 1.99, rx: -0.3 });
   add(G_CYL6, LEATHER, { x: 0.76, y: 1.83, z: 0.06, rz: 0.8, sx: 0.06, sy: 0.24, sz: 0.06 });
 });
 export const JARS = [
@@ -233,7 +233,7 @@ const horn = closedLathe(
     [0.4, 0.86],
     [0.62, 0.96],
   ],
-  12,
+  24,
 );
 export const gramophoneGeometry = merge((add) => {
   add(G_BEV, WOOD_PALE, { y: 0.32, sx: 1.0, sy: 0.64, sz: 0.8 });
@@ -253,8 +253,8 @@ export const gramophoneGeometry = merge((add) => {
     [0.975, 0.78, 0x6e3a1c],
     [0.985, 0.42, 0x2a1812],
   ])
-    add(G_CYL8, col, { ...along(d), sx: r, sy: 0.02, sz: r });
-  add(torus(0.61, 0.035, 5, 16), BRASS, { ...along(0.97), rx: tilt + Math.PI / 2 });
+    add(cylinder(r / 2, r / 2, 0.02, 24), col, along(d));
+  add(torus(0.61, 0.035, 6, 28), BRASS, { ...along(0.97), rx: tilt + Math.PI / 2 });
 });
 
 // Scenery: the tent, the hearth with its logs, and a post for a lantern

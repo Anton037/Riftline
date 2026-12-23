@@ -182,10 +182,18 @@ float matNoise(vec3 p) {
 }
 // Material detail so props read as wood, stone, snow, metal and sandstone instead of flat paint.
 // Returns an albedo multiplier; sparkle receives snow glitter.
-vec3 materialDetail(float kind, vec3 lp, vec3 ln, vec3 wp, vec3 base, out float sparkle) {
+vec3 materialDetail(float kind, vec3 lp, vec3 ln, vec3 wp, vec3 base, vec3 paint, out float sparkle) {
   sparkle = 0.0;
   if (kind < 0.5) return vec3(1.0);
   if (kind < 1.5) {
+    // A prop painted part by part (base is white) is wood only where its paint is a wood brown, not on wax or brass
+    float woody = 1.0;
+    if (min(base.r, min(base.g, base.b)) > 0.98) {
+      float pl = dot(paint, vec3(0.299, 0.587, 0.114));
+      woody = (1.0 - smoothstep(0.28, 0.36, pl)) * smoothstep(1.25, 1.7, paint.r / max(paint.b, 0.01));
+      woody *= smoothstep(1.5, 1.7, paint.r / max(paint.g, 0.01));
+    }
+    if (woody < 0.02) return vec3(1.0);
     // planks: seams across the board, long grain along it
     float across = abs(ln.y) > 0.6 ? lp.z : lp.y;
     float along = abs(ln.x) > 0.6 ? lp.z : lp.x;
@@ -195,9 +203,11 @@ vec3 materialDetail(float kind, vec3 lp, vec3 ln, vec3 wp, vec3 base, out float 
     float grain = matNoise(vec3(along * 1.6, across * 34.0, id * 3.1));
     float rings = sin(across * 90.0 + grain * 7.0 + along * 0.8);
     float m = (0.86 + matHash(vec3(id, 1.7, 3.3)) * 0.2) * (0.9 + grain * 0.14 + rings * 0.035);
-    return vec3(m * mix(1.0, 0.6, 1.0 - seam));
+    // boards have joints, a round log or post has none
+    float board = smoothstep(0.93, 0.99, max(abs(ln.x), max(abs(ln.y), abs(ln.z))));
+    return vec3(mix(1.0, m * mix(1.0, 0.6, (1.0 - seam) * board), woody));
   }
-  float lum = dot(base, vec3(0.299, 0.587, 0.114));
+  float lum = dot(base * paint, vec3(0.299, 0.587, 0.114));
   if (kind < 2.5) {
     float mottle = matNoise(lp * 2.4) * 0.6 + matNoise(lp * 7.3 + 4.1) * 0.4;
     if (lum > 0.55) {
@@ -255,6 +265,13 @@ void main() {
     if (w.z > 0.04) { acc += sampleSurface(tp.xy, dpx.xy, dpy.xy) * w.z; wSum += w.z; }
     surf = acc / max(wSum, 0.001);
   }
+  // A second, tighter look at the same brushwork across the side that faces us most: paper grain up close
+  if (uSurfaceReady > 0.5) {
+    vec3 fine = (w.y > w.x && w.y > w.z)
+      ? sampleSurface(tp.xz * 3.7, dpx.xz * 3.7, dpy.xz * 3.7)
+      : (w.x > w.z ? sampleSurface(tp.zy * 3.7, dpx.zy * 3.7, dpy.zy * 3.7) : sampleSurface(tp.xy * 3.7, dpx.xy * 3.7, dpy.xy * 3.7));
+    surf.r = clamp(surf.r + (fine.r - 0.5) * 0.7, 0.0, 1.2);
+  }
   float brush = surf.r;
   float rough = surf.g;
   float glint = surf.b;
@@ -263,7 +280,7 @@ void main() {
   vec3 albedo = uBaseColor * vColor;
   albedo *= 0.85 + brush * 0.30;
   float snowSparkle;
-  albedo *= materialDetail(uSurfaceKind, vLocalPos, ln, vWorldPos, uBaseColor, snowSparkle);
+  albedo *= materialDetail(uSurfaceKind, vLocalPos, ln, vWorldPos, uBaseColor, vColor, snowSparkle);
   // Subtle painted highlight stroke lift on bevels & ridges
   albedo += albedo * smoothstep(0.68, 0.94, glint) * 0.11;
 

@@ -219,7 +219,7 @@ export function drawBoss(renderer, dt, world, boss) {
     0.12 * (1 - burrow * 0.7),
   );
   if (boss.shielded)
-    renderer.ringPool.colC(renderer.ringPool.y(boss.x, 0.1, boss.y, time, boss.r * 1.6), whiteColor, 0.85);
+    renderer.wideRings.colC(renderer.wideRings.y(boss.x, 0.1, boss.y, time, boss.r * 1.6), whiteColor, 0.85);
 
   if (boss.type === "iceCrystal" && !boss.ghost && Math.random() < dt * 18)
     renderer.emit(

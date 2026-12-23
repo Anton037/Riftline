@@ -28,6 +28,10 @@ const GOAL_END = {
   hunt: "The rest of the pack flees",
 };
 
+const BELL_TIP = touchInput
+  ? "Tap BELL to throw a Gravity Bell. It pulls enemies together and bursts. It refills by itself."
+  : "Press G to throw a Gravity Bell. It pulls enemies together and bursts. It refills by itself.";
+const BELL_CRAFTS = ["extraBells", "wideBell", "fireBell", "bellBoost"];
 const LOCKED_ACTIONS = ["gravityBell", "fireBurst"];
 
 export function createRunFeedback({ store, game, input, overlay, renderer, sound, haptics, ui, awardBossMedal }) {
@@ -163,12 +167,7 @@ export function createRunFeedback({ store, game, input, overlay, renderer, sound
             );
           }
           if (ev.n === 4) {
-            showTipOnce(
-              "gravityBell",
-              touchInput
-                ? "Tip: tap BELL to toss a Gravity Bell at enemies. Hold the right side to aim where it lands."
-                : "Tip: press G to toss a Gravity Bell. It pulls enemies together and bursts. Charges refill.",
-            );
+            showTipOnce("gravityBell", BELL_TIP);
           }
           if (ev.n === 3) {
             showTipOnce(
@@ -221,7 +220,7 @@ export function createRunFeedback({ store, game, input, overlay, renderer, sound
         case "boss":
           // The boss track starts on the spot, at the camera pan
           sound.setMusic("boss", world.biomeFor(world.wave).id);
-          showTipOnce("boss", "Guardians telegraph every attack. Move away from marked zones and beams.");
+          showTipOnce("boss", "Guardians show every attack before it lands. Leave the marked ground and beams.");
           if (world.player.alive && world.boss && renderer) {
             game.intro = { t: 0 };
             renderer.focusOn(world.boss.x, world.boss.y);
@@ -404,7 +403,7 @@ export function createRunFeedback({ store, game, input, overlay, renderer, sound
   const dashTip = touchInput
     ? "Tap DASH to dodge the ring before it fills."
     : "Press SPACE or right-click to dash before the ring fills.";
-  const shardsTip = "Pick up shards to spend in the Workshop after the run.";
+  const shardsTip = "Pick up shards to spend in the Workshop at camp.";
   const tutorialTips = [moveTip, "", dashTip, shardsTip];
 
   function updateTutorial(dt, world) {
@@ -477,6 +476,9 @@ export function createRunFeedback({ store, game, input, overlay, renderer, sound
   // Cached; it is read every frame and getComputedStyle forces a style recalculation on phones.
   // The insets only change with the window size, so the cache is keyed on it (and refreshed every 2 s).
 
+  // A new player who picks a bell craft before the bell has been introduced gets the bell with it
+  const learnCraft = (id) => BELL_CRAFTS.includes(id) && showTipOnce("gravityBell", BELL_TIP);
+
   function resetRunFeedback() {
     syncActionLocks();
     RL_INTRO.queue.length = 0;
@@ -487,6 +489,7 @@ export function createRunFeedback({ store, game, input, overlay, renderer, sound
   }
   return {
     syncSoundMuffle,
+    learnCraft,
     rlIntroEvents,
     handleWorldEvents,
     updateBossIntro,

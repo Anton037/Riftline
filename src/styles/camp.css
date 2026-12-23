@@ -115,6 +115,24 @@
   color: #fff4da;
 }
 
+.at-rack > .camp-label {
+  margin-bottom: 8px;
+}
+/* the notice board stands half behind the gramophone: its word hangs on the board itself */
+.at-board > .camp-label {
+  margin-bottom: 62%;
+}
+.camp-label.price {
+  gap: 3px;
+  margin-bottom: -4px;
+  padding: 2px 7px 3px;
+  font-size: 11px;
+  color: #cdb994;
+}
+.camp-label.price.ready {
+  border-color: #ffd98a;
+  color: #ffe9b8;
+}
 /* The signpost's label hangs on its post, clear of the workbench beside it */
 .at-sign .camp-label {
   margin-bottom: 4px;

@@ -211,12 +211,12 @@ export class WaysideView {
       // a slow golden ring on the ground and a soft halo, brighter while the Keeper is near
       const near = Math.hypot(world.player.x - w.x, world.player.y - w.y);
       const pull = Math.max(0, 1 - near / 7);
-      r.ringPool.colHex(
-        r.ringPool.y(w.x, 0.05, w.y, t * 0.5, 1.6 + Math.sin(t * 2) * 0.08),
+      r.wideRings.colHex(
+        r.wideRings.y(w.x, 0.05, w.y, t * 0.5, 1.6 + Math.sin(t * 2) * 0.08),
         0xffcf7a,
         0.5 + 0.4 * pull,
       );
-      r.ringPool.colHex(r.ringPool.y(w.x, 0.05, w.y, -t * 0.3, 2.3), 0xffcf7a, 0.18 + 0.2 * pull);
+      r.wideRings.colHex(r.wideRings.y(w.x, 0.05, w.y, -t * 0.3, 2.3), 0xffcf7a, 0.18 + 0.2 * pull);
       if (Math.random() < dt * 5)
         r.emit(
           w.x + (Math.random() - 0.5) * 2.4,
@@ -283,8 +283,8 @@ export class WaysideView {
         1.7,
       );
       r.discs.colHex(r.discs.y(light.x, 0.04, light.y, 0, 1.9 * k), hex, 0.36);
-      r.ringPool.colHex(
-        r.ringPool.y(light.x, 0.05, light.y, t * 0.6, LIGHT_RADIUS * (1.15 - (0.75 * light.t) / LIGHT_SECS)),
+      r.wideRings.colHex(
+        r.wideRings.y(light.x, 0.05, light.y, t * 0.6, LIGHT_RADIUS * (1.15 - (0.75 * light.t) / LIGHT_SECS)),
         hex,
         0.8 * k,
       );
@@ -304,9 +304,9 @@ export class WaysideView {
     for (const nest of goal.nests) {
       if (nest.broken) continue;
       const pulse = 0.5 + 0.5 * Math.sin(t * 3 + nest.x);
-      r.ringPool.colHex(r.ringPool.y(nest.x, 0.05, nest.y, t * 0.4, 1.95), hex, 0.7);
-      r.ringPool.colHex(
-        r.ringPool.y(nest.x, 0.05, nest.y, -t * 0.3, 2.3 + 0.25 * pulse),
+      r.wideRings.colHex(r.wideRings.y(nest.x, 0.05, nest.y, t * 0.4, 1.95), hex, 0.7);
+      r.wideRings.colHex(
+        r.wideRings.y(nest.x, 0.05, nest.y, -t * 0.3, 2.3 + 0.25 * pulse),
         hex,
         0.35 * (1 - pulse) + 0.1,
       );
@@ -352,9 +352,9 @@ export class WaysideView {
         r.discs.colHex(r.discs.y(lamp.x, 0.04, lamp.y, 0, 2.6), hex, 0.32 + 0.05 * Math.sin(t * 3 + lamp.x));
       // the light ring: dim while dark, gathering in as it fills, bright once lit
       const near = Math.hypot(world.player.x - lamp.x, world.player.y - lamp.y) < 1.9;
-      r.ringPool.colHex(r.ringPool.y(lamp.x, 0.05, lamp.y, t * 0.4, 1.9), hex, lamp.lit ? 0.7 : near ? 0.55 : 0.3);
+      r.wideRings.colHex(r.wideRings.y(lamp.x, 0.05, lamp.y, t * 0.4, 1.9), hex, lamp.lit ? 0.7 : near ? 0.55 : 0.3);
       if (!lamp.lit && lamp.p > 0)
-        r.ringPool.colHex(r.ringPool.y(lamp.x, 0.06, lamp.y, -t, 0.3 + 1.6 * lamp.p), hex, 0.85);
+        r.wideRings.colHex(r.wideRings.y(lamp.x, 0.06, lamp.y, -t, 0.3 + 1.6 * lamp.p), hex, 0.85);
       if ((lamp.lit || (near && lamp.p > 0)) && Math.random() < dt * (lamp.lit ? 5 : 14))
         r.emit(lx, ly + 0.2, lamp.y, (Math.random() - 0.5) * 0.5, 0.7, (Math.random() - 0.5) * 0.5, 1.3, 0.08, hex, {
           spark: true,

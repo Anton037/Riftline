@@ -49,7 +49,7 @@ export const EMBERHILL_ENEMIES = {
       part(G_BEV, STEEL, { x: 0.34, y: 1.78, rz: -0.2, sx: 0.4, sy: 0.12, sz: 0.64 }),
       // Chimney on the shoulder
       part(G_CYL8, STEEL_DARK, { x: -0.36, y: 1.66, z: -0.26, rz: 0.15, sx: 0.24, sy: 0.62, sz: 0.24 }),
-      part(G_TOR_SM, BAND, { x: -0.41, y: 1.96, z: -0.26, rx: Math.PI / 2, sx: 0.28, sy: 0.28, sz: 0.28 }),
+      part(G_CYL8, BAND, { x: -0.41, y: 1.95, z: -0.26, rz: 0.15, sx: 0.32, sy: 0.08, sz: 0.32 }),
       // Grate bars over the belly fire
       ...[-0.18, 0, 0.18].map((z) => part(G_BOX, IRON, { x: 0.58, y: 1.02, z, sx: 0.08, sy: 0.4, sz: 0.06 })),
     );

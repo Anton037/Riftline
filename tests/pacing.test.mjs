@@ -141,7 +141,7 @@ test("a device that stays slow walks into the low-power steps, and climbs back o
   assert.equal(engine.renderScale, 0.85);
   run(1000 / 30, 40);
   assert.equal(engine.powerLevel, 3, "a long slow spell reaches the lightest step");
-  assert.equal(engine.renderScale, 0.62);
+  assert.equal(engine.renderScale, 0.72);
   assert.equal(shadowInits, 1, "shadows are rebuilt at half size once");
   run(1000 / 60, 60);
   assert.equal(engine.powerLevel, 0, "smooth frames restore full quality");

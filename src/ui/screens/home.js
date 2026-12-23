@@ -17,6 +17,14 @@ function runStage(run) {
   return `Land ${land} \u00b7 step ${((run.wave - 1) % WAVES_PER_BIOME) + 1}`;
 }
 
+// Whether the shards in hand buy a weapon from the rack or anything at the workbench
+export function affordable(save) {
+  return {
+    weapon: weaponOrder.some((id) => !save.weapons[id] && weaponDefs[id].cost <= save.shards),
+    upgrade: workshopModules.some((mod) => mod.costs[save.workshop[mod.id] || 0] <= save.shards),
+  };
+}
+
 export function renderHome(ui) {
   const { save } = ui,
     { run } = save;
@@ -40,6 +48,9 @@ export function renderHome(ui) {
   play.classList.toggle("at-gate", !run);
   play.classList.toggle("at-sign", !!run);
   ui.updatePlayState();
+  const { weapon, upgrade } = affordable(save);
+  getById("rackBadge").hidden = !weapon;
+  getById("benchBadge").hidden = !upgrade;
   getById("recBadge").hidden = !ui.g.claimable().length;
   // A brand-new player has nothing to catch up on: the notes of the version they start with count as read
   // (kept by the next save), so the dot only appears after an update.
@@ -111,8 +122,10 @@ export function renderThreat(ui) {
   getById("tHint").textContent = locked
     ? `Clear all ${RUN_WAVES} steps on ${threatLevels[ui.viewThreat - 1].name} to light this candle.`
     : ui.viewThreat
-      ? "Tap the last burning candle to snuff it."
-      : "Every candle you light makes the road harder.";
+      ? "Tap the last burning candle to put it out."
+      : save.threatMax
+        ? "Tap a candle to light it. Every one makes the road harder and pays more shards."
+        : "Finish the whole road once to light the first candle.";
   labelCampSpots(ui);
   ui.updatePlayState();
 }
@@ -198,7 +211,7 @@ export function renderWorkshop(ui) {
     ["ward", "Health & Shield", "cat-ward"],
     ["arms", "Weapons", "cat-fire"],
     ["stride", "Movement", "cat-stride"],
-    ["craft", "Run Help", "cat-fate"],
+    ["craft", "Crafts & Shards", "cat-fate"],
   ];
   list.innerHTML = groups
     .map(([gKey, gTitle, catCls]) => {

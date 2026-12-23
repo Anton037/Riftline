@@ -455,7 +455,6 @@ export function consume(renderer, events, world, opts) {
             lastPulse: 0,
           };
         } else {
-          renderer.ring(ev.x, ev.y, 0.15, 0.95 + ev.r * 1.2, color, 0.22, 0.08);
           renderer.emit(ev.x, 0.65, ev.y, 0, 0, 0, 0.1, 0.8 + scale * 0.52, whiteColor, { drag: 0 });
           if (ev.elite) {
             renderer.ring(ev.x, ev.y, 0.25, 2.35, goldColor, 0.32, 0.12);
@@ -471,7 +470,6 @@ export function consume(renderer, events, world, opts) {
             });
           } else if (material === "energy") {
             renderer.burst(ev.x, ev.y, 0.8, 6, 4.5, hexColor(0xd2b4ff), 0.52, 0.24, { up: 3.4, drag: 2.2 });
-            renderer.ring(ev.x, ev.y, 0.22, 1.35 + ev.r, hexColor(0xc090ff), 0.28, 0.06);
           } else if (material === "organic") {
             renderer.burst(ev.x, ev.y, 0.55, 6, 3.8, hexColor(0x7ae8a2), 0.55, 0.24, { up: 2.2, drag: 2.4 });
             renderer.smokeView.emit(ev.x, 0.55, ev.y, 0.65 * scale, 0x4c7c5a, 0.56);

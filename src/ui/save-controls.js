@@ -196,13 +196,13 @@ export function bindSaveControls({ store, ui, game, applySettings }) {
     ui.click(replayTutBtn, async function () {
       const ok = await ui.confirm(
         "Replay tutorial?",
-        "The four-step introduction will play on your next new run. Your progress stays untouched.",
+        "The four-step introduction will play on your next new journey. Your progress stays untouched.",
         "Enable",
       );
       if (!ok) return;
       store.data.seen.tutorial = false;
       store.save("tutorial-replay");
-      ui.toast("The four-step introduction will play on your next new run.", "good", 2800);
+      ui.toast("The four-step introduction will play on your next new journey.", "good", 2800);
     });
   }
 }

@@ -150,6 +150,13 @@ try {
   await run(() => window.__riftTest.game.world.advance());
   await page.locator("#road").waitFor();
   await shot("10-road", 700);
+  // the map and its cards fit the page whole
+  const cut = await run(() => {
+    const map = document.getElementById("roadMap"),
+      page = document.querySelector("#road .book-page");
+    return map.scrollHeight - map.clientHeight > 2 || page.scrollHeight - page.clientHeight > 2;
+  });
+  if (cut) findings.push("10-road: the map or its cards are cut off");
   // Every kind of stop is a fight of its own
   for (const kind of ["nests", "gather", "ambush", "hunt"]) {
     await stage(4, { stop: kind });

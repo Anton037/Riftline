@@ -564,6 +564,79 @@ const upgradeList = [
   },
 ];
 
+// What a craft does in one plain sentence, for the cards: read in a second, with nothing to look up. The exact figures
+// (desc) stand below it in the pause menu and the Guide. A craft without a line here has a desc that is plain enough.
+const CRAFT_LINES = {
+  dmg: "Your shots deal 18% more damage.",
+  rate: "You shoot 15% faster.",
+  hp: "You can take 25 more damage, and heal 25 HP now.",
+  speed: "You walk 10% faster, and your dash and Mirror Shield return sooner.",
+  crit: "+10% crit chance. Critical hits hurt more and shots fly farther.",
+  heal: "Heal 45% of your health now.",
+  regen: (level) => `You heal ${((level + 1) * 0.8).toFixed(1)} HP every second.`,
+  orbit: "A blade circles you, cuts enemies and stops their shots. +1 blade.",
+  shield: (level) => `Blocks one hit for you every ${[12, 8, 5][Math.min(level, 2)]} seconds.`,
+  iceShot: (level) => `Shots have a ${25 * (level + 1)}% chance to slow enemies down.`,
+  shockDash: (level) => `Dash through enemies to deal ${level ? 90 : 60} damage.`,
+  extraBells: "Carry one more Gravity Bell, and it recharges sooner.",
+  wideBell: "The Gravity Bell pulls from farther away and hits 40% harder.",
+  seeker: "Your shots curve towards enemies.",
+  shieldPulse: "When you are hit or block, a pulse hurts enemies around you and clears their shots.",
+  closeShot: (level) => `+${16 * (level + 1)}% damage to enemies close to you, and their touch hurts less.`,
+  fireWave: "As you deal damage, waves of fire burst out ahead of you.",
+  blastShot: (level) => `Hits explode and deal ${30 + 10 * level}% of the damage to enemies around.`,
+  burningShot: "Shots set enemies on fire. More hits burn hotter.",
+  healingDrops: (level) => `Defeated enemies have a ${16 + 6 * level}% chance to heal you for ${5 + level} HP.`,
+  backShot: (level) => (level ? "You also shoot backwards and to both sides." : "You also shoot backwards."),
+  extraCharge: "Fire Burst charges 30% faster and reaches farther.",
+  fireBell: "The Gravity Bell leaves fire behind, and enemies it pulls take 25% more damage.",
+  hunter: (level) => `+${20 + 15 * level}% damage to Guardians, champions, elites and badly hurt enemies.`,
+  echo: (level) => `Every ${level ? "3rd" : "4th"} attack fires twice.`,
+  acidCoat: (level) => `${level ? 60 : 35}% of hits coat an enemy in acid: it takes ${level ? 35 : 20}% more damage.`,
+  dashBoost: (level) => `Just after a dash your shots deal ${level ? 50 : 30}% more damage.`,
+  bellWave: (level) =>
+    level ? "The combo blasts come more often and hit harder." : "Every 15 kills in a row set off a blast around you.",
+  superCrit: (level) => `+10% crit chance, and ${level ? 80 : 40}% of critical hits deal triple damage.`,
+  momentum: "Shots grow stronger with each enemy they pass through or bounce off.",
+  hotShot: (level) => `+${level ? 32 : 18}% damage to burning enemies.`,
+  bellBoost: (level) => `Enemies caught by the Gravity Bell take ${level ? 45 : 25}% more damage.`,
+  timeDash: "A dash slows enemies and their shots for a moment.",
+  pierce: "Shots fly on through 2 more enemies.",
+  bounceShot: "Shots bounce on to one more enemy.",
+  sparkChain: (level) => `${40 + 20 * level}% of hits send lightning on to ${2 + level} more enemies.`,
+  helperWisps: (level) =>
+    level ? "One more wisp, and all of them shoot faster." : "Two wisps fly beside you and shoot at enemies.",
+  killStreak: "Every kill makes you shoot faster for a few seconds.",
+  largeShots: "Bigger shots with 45% more damage, fired a little slower.",
+  halo: "Your Spinning Blades grow, deal double damage, and Mirror Shield returns sooner.",
+  fireflyShots: "Every Blast Shot explosion throws out 2 embers that seek enemies.",
+  storm: "Spark Chain strikes more often and leaps to 4 enemies.",
+  wildfire: "Burning enemies take 20% more damage and explode when defeated, which spreads the fire.",
+  ghostDash: "One more dash, ready much sooner, and it leaves a trail that hurts and slows enemies.",
+  wispSwarm: "One more wisp, and every wisp fires 3 shots at once.",
+  fireWell: "The Gravity Bell pulls wider and fires 8 shots as it bursts. Fire Burst drops a free bell.",
+  frostShatter: "Slowed enemies take harder critical hits and shatter into frost when defeated.",
+  starEcho: "Echo shots land more critical hits, and triple hits charge your Fire Burst and bell.",
+  venomNova: "Acid-coated enemies burst and coat others, and Healing Drops heal twice as much.",
+  sunGun: "Every 4th shot is a sunbolt: more than double damage, and it explodes.",
+  stormShotgun: "2 more pellets per shot, and every pellet bounces once.",
+  stormWand: "Lightning leaps to 4 enemies. With fewer around, it strikes the first one again.",
+  starLance: "Spears pass through cover and every enemy, and grow stronger with each one.",
+  wideBlast: "Explosions are 35% wider and set everything in them on fire.",
+  twinRings: "Rings are 40% bigger, hit 35% harder and curve towards enemies.",
+  dragon: "The flames reach 30% farther and burn twice as hot.",
+  brambleSnare: "Every 7 seconds brambles grab the biggest group of enemies, hold it and hurt it.",
+  iceShards: "Defeated enemies burst into ice splinters that hurt and slow others.",
+  mossHelpers: "Every 6 kills a spore flies out, seeks an enemy and bursts.",
+  collapse: "Fire Burst first pulls in enemies from everywhere, then bursts 50% stronger.",
+  forgeGift: "Every 14 kills a hot ingot drops: it explodes, heals you, pays shards and speeds you up.",
+  dragonFang: "Every 10 kills you throw 6 glass fangs at enemies.",
+};
+const craftLine = (upgrade, level = 0) => {
+  const line = CRAFT_LINES[upgrade.id];
+  return typeof line === "function" ? line(level) : line || upgrade.desc(level);
+};
+
 const upgradesById = Object.fromEntries(upgradeList.map((upgrade) => [upgrade.id, upgrade]));
 
 // Which family a craft belongs to, for the crafts a stop on the map promises (data/road.js STOP_REWARDS)
@@ -584,4 +657,4 @@ const WARD_CRAFTS = ["hp", "heal", "shield", "regen", "shieldPulse", "healingDro
   ];
 const craftFamily = (id) => (WARD_CRAFTS.includes(id) ? "ward" : ARTS_CRAFTS.includes(id) ? "arts" : "arms");
 
-export { craftFamily, rarityWeights, bossRarityWeights, upgradeList, rarityNames, upgradesById };
+export { craftFamily, craftLine, rarityWeights, bossRarityWeights, upgradeList, rarityNames, upgradesById };

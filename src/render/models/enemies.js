@@ -133,11 +133,11 @@ export function variantAttachmentGeometry(id) {
     );
     glow.push(part(G_OCT, 0xd8f8ff, { x: 0.06, y: 1.48, sx: 0.2, sy: 0.38, sz: 0.2 }));
   } else if (id === "phase") {
-    // Core Phase: orbiting violet rift-glyph astrolabe halo
-    body.push(part(G_TOR_SM, BRASS, { y: 1.38, rx: 0.38, sx: 0.82, sy: 0.82, sz: 0.82, anim: [3, 1.38, 0, 2.8] }));
+    // Ghost Step: two violet star-glyphs circling the head
+    body.push(part(G_OCT, 0x7a4ab8, { y: 1.3, sx: 0.12, sy: 0.12, sz: 0.12 }));
     glow.push(
-      part(G_OCT, 0xdc9cff, { y: 1.38, z: -0.42, sx: 0.18, sy: 0.28, sz: 0.18, anim: [3, 1.38, 0, 2.8] }),
-      part(G_OCT, 0xdc9cff, { y: 1.38, z: 0.42, sx: 0.18, sy: 0.28, sz: 0.18, anim: [3, 1.38, 0, 2.8] }),
+      part(G_OCT, 0xdc9cff, { y: 1.3, z: -0.42, sx: 0.18, sy: 0.3, sz: 0.18, anim: [3, 1.3, 0, 2.8] }),
+      part(G_OCT, 0xdc9cff, { y: 1.3, z: 0.42, sx: 0.18, sy: 0.3, sz: 0.18, anim: [3, 1.3, 0, 2.8] }),
     );
   } else if (id === "bloomed") {
     // Marsh Bloomed: miniature glowing marsh toadstools sprouting on shoulders/back!
@@ -152,22 +152,20 @@ export function variantAttachmentGeometry(id) {
       part(G_OCT, 0xffe494, { x: -0.16, y: 1.25, z: 0.27, sx: 0.12, sy: 0.07, sz: 0.12 }),
     );
   } else if (id === "sunstruck") {
-    // Sun Dunes Sunstruck: radiant burnished-brass sun-crest halo behind shoulders
-    body.push(part(G_TOR_SM, BRASS, { x: -0.14, y: 1.36, ry: Math.PI / 2, sx: 0.76, sy: 0.76, sz: 0.76 }));
-    for (let i = 0; i < 5; i++) {
-      const a = -1.1 + (i / 4) * 2.2;
+    // Sunlit: a little crest of three sun rays
+    body.push(part(G_OCT, BRASS, { x: -0.04, y: 1.12, sx: 0.2, sy: 0.12, sz: 0.34 }));
+    for (const a of [-0.6, 0, 0.6])
       glow.push(
         part(G_CONE6, 0xffe28a, {
-          x: -0.14,
-          y: 1.36 + Math.cos(a) * 0.44,
-          z: Math.sin(a) * 0.44,
+          x: -0.04,
+          y: 1.16 + Math.cos(a) * 0.18,
+          z: Math.sin(a) * 0.26,
           rx: a,
-          sx: 0.1,
-          sy: 0.24,
-          sz: 0.1,
+          sx: 0.13,
+          sy: 0.32,
+          sz: 0.13,
         }),
       );
-    }
   } else {
     // Ember Hill Flareheart: molten magma core vents & bronze furnace pipes on shoulders
     body.push(

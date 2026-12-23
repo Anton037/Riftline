@@ -276,7 +276,7 @@ void main() {
     float slab = sl.y;
     albedo *= 0.86 + slab * 0.2 * detailAmt;
     albedo *= mix(0.62, 1.0, bevel);
-    detailRelief += bevel * 0.26;
+    detailRelief += bevel * 0.05; // relief comes from 2x2 pixel derivatives: a steep narrow bevel shades as a stitched seam
     float joint = (1.0 - smoothstep(0.0, 0.03, sl.x)) * inside;
     albedo = mix(albedo, vec3(0.30, 0.20, 0.10), joint * 0.35);
     float rChart = length(p);
@@ -375,7 +375,7 @@ void main() {
     albedo = mix(albedo, mix(vec3(0.200, 0.112, 0.052), vec3(0.280, 0.168, 0.080), n2), bronzeLine * 0.8);
     detailRelief += bronzeLine * 0.08;
     albedo *= mix(0.5, 1.0, bevel);
-    detailRelief += bevel * 0.3;
+    detailRelief += bevel * 0.05;
     // Pale ash drifted into the corners and loose cinders
     float ash = smoothstep(0.55, 0.82, fbm(p * 0.33 + 2.1)) * (1.0 - bevel * 0.4);
     albedo = mix(albedo, vec3(0.170, 0.172, 0.186), ash * 0.24 * inside);
@@ -550,8 +550,8 @@ vec3 chartStones(vec2 p, float ringW, float arc) {
   float r = length(p);
   float ring = floor(r / ringW);
   float n = max(6.0, floor(6.2832 * (ring + 0.5) * ringW / arc));
-  float a = atan(p.y, p.x) / 6.2832 + 0.5 + hash21(vec2(ring, 4.4));
-  float seg = floor(a * n);
+  float a = fract(atan(p.y, p.x) / 6.2832 + 0.5 + hash21(vec2(ring, 4.4)));
+  float seg = ring < 1.0 ? 0.0 : floor(a * n); // the heart is one round stone
   float er = min(fract(r / ringW), 1.0 - fract(r / ringW)) * ringW;
   float ea = min(fract(a * n), 1.0 - fract(a * n)) * 6.2832 * max(r, 0.3) / n;
   float e = ring < 1.0 ? (1.0 - fract(r / ringW)) * ringW : min(er, ea);
@@ -609,6 +609,8 @@ ${
     : ""
 }
 
+// mean brightness of each tile of the terrain atlas (public/textures/terrain-atlas.webp), linear
+const float TILE_LUM[6] = float[6](0.119, 0.193, 0.032, 0.012, 0.012, 0.146);
 vec3 sampleTerrainTile(vec2 uv, int tileIdx) {
   float col = float(tileIdx % 3);
   float row = float(tileIdx / 3);
@@ -667,6 +669,16 @@ void main() {
   float road = 0.0;
 
   ${styleBody}
+  // The ground's own texture at arm's length: the wide tiles above are stretched over ten metres and look soft on a
+  // sharp screen, so a tight layer of the same painting brings the grain back wherever the ground is solid.
+  if (uTerrainReady > 0.5) {
+    vec3 grain = sampleTerrainTile(vec2(p.x * 0.8 + p.y * 0.6, p.y * 0.8 - p.x * 0.6) * 0.36, tile);
+    float grainK = dot(grain, vec3(0.299, 0.587, 0.114)) / TILE_LUM[tile];
+    // laid stone (tiles 2, 3 and 4) already has its own joints, so it takes less
+    float grainAmt = mix(0.55, 0.4, centerCalm) * (1.0 - liquid) * (tile >= 2 && tile <= 4 ? 0.55 : 1.0);
+    albedo *= mix(1.0, clamp(grainK, 0.55, 1.6), grainAmt);
+    detailRelief += (grainK - 1.0) * 0.03 * grainAmt;
+  }
   // Shared moving cloud / canopy / starlight shading, the same pattern that falls on props and characters
   skyShadow *= cloudLight(vWorldPos);
 

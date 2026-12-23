@@ -574,10 +574,52 @@ export function closedLathe(points, segs = 10) {
   return g;
 }
 
+/** A low worn slab or drift, w x h x d, standing on y = 0: soft corners, a rounded shoulder and a slightly uneven edge. */
+export function wornSlab(w, h, d, seed = 1, round = false) {
+  const segs = round ? 24 : 32,
+    power = round ? 1 : 0.42, // superellipse exponent: 1 is an ellipse, towards 0 a box
+    profile = [
+      [1, 0],
+      [0.985, 0.55],
+      [0.94, 0.9],
+      [0.86, 1],
+    ];
+  const pos = [],
+    uv = [],
+    idx = [];
+  const bend = (v) => Math.sign(v) * Math.abs(v) ** power;
+  for (const [k, y] of profile)
+    for (let i = 0; i < segs; i++) {
+      const a = ((i + 0.5) / segs) * TAU,
+        worn = 0.982 + 0.018 * Math.sin(a * 5 + seed) * Math.cos(a * 3 - seed * 1.7),
+        inset = (1 - k) * Math.min(w, d) * 0.5;
+      pos.push(bend(Math.cos(a)) * (w * 0.5 * worn - inset), h * y, bend(Math.sin(a)) * (d * 0.5 * worn - inset));
+      uv.push(i / segs, y);
+    }
+  const top = pos.length / 3;
+  pos.push(0, h, 0);
+  uv.push(0.5, 1);
+  for (let r = 0; r < profile.length - 1; r++)
+    for (let i = 0; i < segs; i++) {
+      const a = r * segs + i,
+        b = r * segs + ((i + 1) % segs);
+      idx.push(a, a + segs, b, b, a + segs, b + segs);
+    }
+  const rim = (profile.length - 1) * segs;
+  for (let i = 0; i < segs; i++) {
+    idx.push(top, rim + ((i + 1) % segs), rim + i);
+    // the underside closes the solid, so its shadow has no gap
+    if (i > 1) idx.push(0, i - 1, i);
+  }
+  const g = new Geometry(pos, new Float32Array(pos.length), uv, idx);
+  g.computeNormals();
+  return g;
+}
+
 /** Closed sculpted faceted rock/monolith guaranteed strictly inside [-w/2, w/2] x [0, h] x [-d/2, d/2]. */
 export function sculptedRock(w, h, d, seed = 1, round = false) {
   const rng = makeRng(seed);
-  const segs = round ? 10 : 8;
+  const segs = round ? 16 : 14;
   const rows = 4;
   const hw = w * 0.5,
     hd = d * 0.5;
@@ -682,7 +724,7 @@ export function sculptedCrystal(w, h, d, seed = 1) {
 /** Closed sculpted bioluminescent mushroom cap inside cylinder radius `radius` and height `[0, height]`. */
 export function sculptedCap(radius, height, seed = 1) {
   const rng = makeRng(seed);
-  const segs = 14,
+  const segs = radius < 0.3 ? 14 : 20,
     rings = 4;
   const phase = rng.range(0, TAU);
   const pos = [],

@@ -26,7 +26,7 @@ after(async () => {
 export async function openGame(
   t,
   mode,
-  { fresh = false, audio = false, dpr = 1, viewport, isolatedBrowser = false } = {},
+  { fresh = false, audio = false, dpr = 1, viewport, isolatedBrowser = false, fullscreen = false } = {},
 ) {
   const profile = mode === true ? "tablet" : mode === false ? "phone" : mode || "phone";
   const isDesktop = profile === "desktop";
@@ -56,6 +56,12 @@ export async function openGame(
     hasTouch: !isDesktop,
     isMobile: !isDesktop,
   });
+  // The browser refuses to resize a fullscreen window, and most of these tests turn or resize the phone. Only the tests
+  // of the fullscreen itself really enter it.
+  if (!fullscreen)
+    await context.addInitScript(() => {
+      Element.prototype.requestFullscreen = () => Promise.resolve();
+    });
   t.signal.addEventListener(
     "abort",
     () => {

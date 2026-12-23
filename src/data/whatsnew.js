@@ -4,6 +4,28 @@
 export const NEWS_KEEP = 5;
 export const WHATS_NEW = [
   {
+    version: "8.0.0",
+    title: "Sharp and tidy",
+    items: [
+      "Phones now draw smooth edges instead of jagged ones, and the ground, paper and wood in every land look sharper.",
+      "Hats, wheels, wells, candles and creatures are rounder and have more detail, and the campfire burns with folded paper flames.",
+      "Fights are easier to read: fewer and thinner rings, one badge per creature, softer burn marks and less smoke behind elites.",
+      "Sand Scarabs are now blue and Sun Lancers white and teal, so both stand out from the sand.",
+      "Craft cards are bigger on phones and show one number each. The land card is one short line, and the running clock is gone.",
+    ],
+  },
+  {
+    version: "7.1.0",
+    title: "Clear at a glance",
+    items: [
+      "On Android the game now fills the whole screen from your first tap and turns sideways by itself. You can switch this off at the top of Settings.",
+      "Every craft card says what it does in one plain sentence. The exact numbers are in the pause menu.",
+      "Tap any stop on the map, or the rift sign above it, to read what it means. Only the cards below the map set off.",
+      "Weapons on the rack carry price tags, and a dot marks the rack or the workbench when you can afford something there.",
+      "After a journey you can go straight to spending your shards, and keepsakes explain themselves in the pause menu.",
+    ],
+  },
+  {
     version: "7.0.0",
     title: "The camp and the road",
     items: [
@@ -11,7 +33,7 @@ export const WHATS_NEW = [
       "The Lantern Road has four new kinds of fight: ambushes, nests to break, champions to hunt and lost lights to catch, each told in the words of its land.",
       "Every stop on the map shows its danger and what it pays, such as a weapon craft, a health craft or a keepsake, so you can plan a route. Tap a later stop to read about it.",
       "Marks at the edge of the screen point to lanterns, nests and lights that are out of view.",
-      "Fullscreen on phones is in Settings now, and comes back by itself on your next journey. The Guide's creature list has moved to the Bestiary shelf.",
+      "The Guide's creature list has moved to the Bestiary shelf.",
     ],
   },
   {
@@ -34,28 +56,6 @@ export const WHATS_NEW = [
       "Look for the frost star, the giant stump, the forge seal, the sun disc and the brass star in the other lands.",
       "The background sound is rebuilt in clean layers: one air, a few near objects, and one creature at a time.",
       "Fights are easier to hear: hits, deaths, enemy shots and reward chimes no longer pile up on each other.",
-    ],
-  },
-  {
-    version: "6.1.0",
-    title: "Creatures with character",
-    items: [
-      "Twenty creatures have new bodies that match their names: a real boar, a mole in a miner's helmet, a penguin on skates, a snow bear, a sheet ghost and many more, each easy to pick out from the ground it walks on.",
-      "The Ember King is now a crowned furnace giant, the Sand Dragon a teal-scaled dragon, and the Blossom Stag, Ice Crystal and Star Heart have faces.",
-      "Attack warnings you can trust: Star Ghosts pause before they rush, throwers gather a glint before they shoot, and warning lanes now fill in step with the attack.",
-      "The Ring Blade is larger in flight and turns gold on its stronger way back, and the Spark Wand's chain shines brighter.",
-      "Tidier screens: clearer numbers, a Guardian name card that fits on phones, no labels over the title, and lantern goals spread wider across the land.",
-    ],
-  },
-  {
-    version: "6.0.0",
-    title: "The Lantern Road",
-    items: [
-      "Each land is now a branching storybook map: pick your next stop among fights, lantern goals, hold-the-line stands, visitors and rift-touched battles.",
-      "Light three lanterns or hold out against the tide in land-specific goal fights, with bigger rewards for the harder road.",
-      "After each Guardian falls, choose: rekindle its flame or take its power. The rift grows or calms with your choices and the lands remember them.",
-      "Three endings, hidden shrines, treasure caches and mystery stops unlock over many journeys; the storybook keeps every ending you find.",
-      "Rift-touched lands glow violet with drifting motes, and the road ahead adapts to the Guardians you calmed.",
     ],
   },
 ];

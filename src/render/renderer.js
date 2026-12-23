@@ -261,16 +261,19 @@ const Renderer = class {
     const h = this.canvas.clientHeight || window.innerHeight || 600;
     const mobile = this.engine.isMobile;
     const highRefreshMobile = mobile && this._highRefresh;
-    const maxDpr = Math.min(this.dprCap, highRefreshMobile ? 2.0 : mobile ? 2.5 : 2.75);
-    const pixelBudget = highRefreshMobile ? 1_650_000 : mobile ? 2_900_000 : 5_200_000;
+    const maxDpr = Math.min(this.dprCap, highRefreshMobile ? 2.25 : 2.75);
+    const pixelBudget = highRefreshMobile ? 2_000_000 : mobile ? 3_200_000 : 5_200_000;
     const budgetDpr = Math.max(1, Math.sqrt(pixelBudget / (w * h)));
     // A small supersample on standard-density monitors keeps fine model edges and ground inlays readable.
     const nativeDpr = Math.max(mobile ? 1 : 1.15, window.devicePixelRatio || 1);
     const dpr = Math.floor(Math.min(maxDpr, budgetDpr, nativeDpr) * 100 + 1e-6) / 100;
-    if (w === this.w && h === this.h && dpr === this.dpr) return;
+    // The phone's scene keeps to about two pixels per CSS pixel, with four samples each (post-pipeline.js)
+    const sceneScale = mobile ? Math.min(1, (highRefreshMobile ? 1.7 : 2.1) / dpr) : 1;
+    if (w === this.w && h === this.h && dpr === this.dpr && sceneScale === this.engine.sceneScale) return;
     this.w = w;
     this.h = h;
     this.dpr = dpr;
+    this.engine.sceneScale = sceneScale;
     this.engine.setPixelRatio(dpr);
     this.engine.setSize(w, h, false);
     this.camera.aspect = w / h;

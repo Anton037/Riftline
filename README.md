@@ -25,7 +25,7 @@ mill, humming bees, the brook and wooden wind chimes over a breeze full of songb
 | Lantern Camp             | Tap a prop           | Click a prop; `Tab` and `Enter` also work, arrow keys walk along the rack and the candles, `Esc` goes back                                             |
 | Menus, crafts & visitors | Tap a card or button | Click a card or button, `1`–`5` to pick (`1`–`2` with a wayside visitor, `Enter` to turn a story page or walk on), `B` to seal, `R` to reroll or retry |
 
-Mobile runs play in landscape. Move or resize the touch controls in Settings. The FPS limit defaults to 60, with
+Phones play in landscape. On Android the first tap fills the screen and turns it sideways; Settings can switch that off. Move or resize the touch controls in Settings. The FPS limit defaults to 60, with
 30 and 120 also available. Press `M` to mute on desktop.
 
 ## Development

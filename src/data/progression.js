@@ -20,8 +20,8 @@ const threatLevels = THREAT_NAMES.map((name, lvl) => {
     name,
     desc:
       lvl === 0
-        ? "Start with the standard difficulty."
-        : `${lvl} omen${lvl > 1 ? "s" : ""} awaken${lvl > 1 ? "" : "s"} as new lands begin \xB7 enemies +${pct(m.hp)}% HP \xB7 +${pct(m.dmg)}% damage \xB7 +${pct(m.budget)}% more enemies \xB7 +${Math.round(m.elite * 100)}% elite chance \xB7 Guardians +${pct(m.boss)}% HP \xB7 shards +${pct(m.shards)}%`,
+        ? "The road as it is meant to be walked first."
+        : `Enemies: +${pct(m.hp)}% HP, +${pct(m.dmg)}% damage, ${pct(m.budget)}% more of them. Guardians: +${pct(m.boss)}% HP. ${lvl === 1 ? "One modifier joins" : `${lvl} modifiers join`} on the way. Shards: +${pct(m.shards)}%.`,
   };
 });
 const workshopModules = [
@@ -78,7 +78,7 @@ const workshopModules = [
     group: "craft",
     name: "Extra Rerolls",
     icon: "reroll",
-    desc: "+1 craft reroll per run",
+    desc: "+1 craft reroll per journey",
     costs: [150, 300, 500],
   },
   {
@@ -102,7 +102,7 @@ const workshopModules = [
     group: "ward",
     name: "Second Chance",
     icon: "heart",
-    desc: "Revive once per run with 50% HP",
+    desc: "Revive once per journey with 50% HP",
     costs: [900],
   },
   {
@@ -110,7 +110,7 @@ const workshopModules = [
     group: "craft",
     name: "Seal Cards",
     icon: "lock",
-    desc: "Seal 2 craft cards per level for the rest of the run",
+    desc: "Seal 2 craft cards per level for the rest of the journey",
     costs: [500, 1100],
   },
   {
@@ -126,7 +126,7 @@ const workshopModules = [
     group: "arms",
     name: "Spark Helper",
     icon: "dartSprite",
-    desc: "Lv 1: Start every run with a helper wisp (55% damage). Lv 2: +25% wisp fire rate and +1 max wisp",
+    desc: "Lv 1: Start every journey with a helper wisp (55% damage). Lv 2: +25% wisp fire rate and +1 max wisp",
     costs: [950, 1800],
   },
   {
@@ -150,7 +150,7 @@ const workshopModules = [
     group: "craft",
     name: "Starter Pack",
     icon: "wrench",
-    desc: "Start every run with 1 random Common craft per level",
+    desc: "Start every journey with 1 random Common craft per level",
     costs: [700, 1600, 3200],
   },
   {
@@ -214,7 +214,7 @@ const milestones = [
   },
   {
     id: "clear",
-    name: "Run Complete",
+    name: "Journey Complete",
     desc: `Clear all ${RUN_WAVES} steps`,
     reward: 400,
     test: (save) => save.stats.clears > 0,
@@ -250,14 +250,14 @@ const milestones = [
   {
     id: "maxed",
     name: "Full Upgrade",
-    desc: "Max out one Home craft",
+    desc: "Max out one Workshop upgrade",
     reward: 100,
     test: (save) => workshopModules.some((mod) => (save.workshop[mod.id] || 0) >= mod.costs.length),
   },
   {
     id: "threat2",
     name: "Hard 2 Complete",
-    desc: "Complete an expedition on Hard 2",
+    desc: "Complete a journey on Hard 2",
     reward: 400,
     test: (save) => save.stats.bestClearThreat >= 2,
   },
@@ -271,14 +271,14 @@ const milestones = [
   {
     id: "allweapons",
     name: "Win With Every Weapon",
-    desc: "Complete an expedition with all seven weapons",
+    desc: "Complete a journey with all seven weapons",
     reward: 800,
     test: (save) => weaponOrder.every((id) => (save.stats.clearsBy[id] || 0) > 0),
   },
   {
     id: "threat5",
     name: "Hard 5 Complete",
-    desc: "Complete an expedition on Hard 5",
+    desc: "Complete a journey on Hard 5",
     reward: 1500,
     test: (save) => save.stats.bestClearThreat >= 5,
   },
@@ -333,15 +333,15 @@ const milestones = [
   },
   {
     id: "clears5",
-    name: "5 Runs Won",
-    desc: "Complete 5 expeditions",
+    name: "5 Journeys Won",
+    desc: "Complete 5 journeys",
     reward: 450,
     test: (save) => save.stats.clears >= 5,
   },
   {
     id: "evolve3",
     name: "3 Master Crafts",
-    desc: "Forge 3 Master Crafts",
+    desc: "Make 3 Master Crafts",
     reward: 450,
     test: (save) => save.stats.evolved >= 3,
   },
@@ -390,14 +390,14 @@ const milestones = [
   {
     id: "allbiomes",
     name: "All Six Lands",
-    desc: `Reach step ${WAVES_PER_BIOME * (biomeList.length - 1) + 1} \u2014 visit all six lands in one run`,
+    desc: `Reach step ${WAVES_PER_BIOME * (biomeList.length - 1) + 1} \u2014 visit all six lands in one journey`,
     reward: 1100,
     test: (save) => save.stats.bestWave >= WAVES_PER_BIOME * (biomeList.length - 1) + 1,
   },
   {
     id: "weaponClear10",
     name: "Win With Four Weapons",
-    desc: "Complete expeditions with at least 4 different weapons",
+    desc: "Complete journeys with at least 4 different weapons",
     reward: 600,
     test: (save) => Object.values(save.stats.clearsBy).filter((count) => count > 0).length >= 4,
   },
@@ -411,7 +411,7 @@ const milestones = [
   {
     id: "evolve10",
     name: "10 Master Crafts",
-    desc: "Forge 10 Master Crafts",
+    desc: "Make 10 Master Crafts",
     reward: 1200,
     test: (save) => save.stats.evolved >= 10,
   },
@@ -430,14 +430,14 @@ const MASTERY_TIERS = [
   {
     tier: 2,
     title: "Trusted",
-    desc: (name) => `Complete an expedition with the ${name}`,
+    desc: (name) => `Complete a journey with the ${name}`,
     reward: 300,
     test: (save, w) => (save.stats.clearsBy[w] || 0) > 0,
   },
   {
     tier: 3,
     title: "Master",
-    desc: (name) => `Complete an expedition on Hard 2 with the ${name}`,
+    desc: (name) => `Complete a journey on Hard 2 with the ${name}`,
     reward: 600,
     test: (save, w) => (save.stats.hardBy?.[w] ?? -1) >= 2,
   },
