@@ -123,7 +123,7 @@ const weaponDefs = {
     life: 1.2,
     count: 1,
     spread: 0.02,
-    fan: 0.34,
+    fan: 0.2,
     r: 0.34,
     knock: 1.2,
     pierce: 999,

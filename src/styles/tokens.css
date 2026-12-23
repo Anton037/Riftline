@@ -33,21 +33,18 @@
 :root,
 #app {
   --ink: #130f0c;
-  --ink2: #1b1510;
   --surf-hi: #282019;
   --surf-lo: #17120e;
   --panel: rgba(23, 18, 14, 0.96);
-  --panel2: #1e1712;
   --panel3: #2c221a;
   --page-a: rgba(18, 14, 11, 0.97);
   --page-b: rgba(26, 20, 16, 0.98);
-  --overlay-bg: rgba(11, 9, 7, 0.9);
-  --hud-fade: rgba(15, 11, 8, 0.36);
   --hud-pill: rgba(18, 14, 11, 0.78);
   --hud-btn: rgba(22, 17, 13, 0.82);
   --hud-border: rgba(224, 182, 118, 0.44);
   --line: rgba(224, 182, 118, 0.24);
   --line2: rgba(224, 182, 118, 0.44);
+  --track: rgba(255, 244, 224, 0.18);
   --hi: rgba(242, 228, 202, 0.14);
   --shadow: rgba(6, 4, 2, 0.46);
   --r-xs: 3px;
@@ -83,11 +80,7 @@
   --display: "Instrument Sans", system-ui, sans-serif;
   --body: "Instrument Sans", system-ui, sans-serif;
   --serif: "Baskervville", Georgia, serif;
-  --ui-gutter: clamp(12px, 3vw, 28px);
-  --ui-gap: clamp(8px, 1.5vw, 14px);
   --ui-ease: cubic-bezier(0.2, 0.75, 0.2, 1);
-  --desktop-max: 1280px;
-  --desktop-gutter: clamp(24px, 5vw, 72px);
   color-scheme: dark;
 }
 
@@ -96,10 +89,7 @@
   --surf-hi: #1c2a1c;
   --surf-lo: #101810;
   --panel: rgba(18, 28, 19, 0.95);
-  --panel2: #172317;
   --panel3: #233623;
-  --overlay-bg: rgba(10, 16, 11, 0.88);
-  --hud-fade: rgba(12, 20, 13, 0.36);
   --hud-pill: rgba(16, 25, 17, 0.78);
   --hud-btn: rgba(20, 31, 21, 0.84);
   --hud-border: rgba(248, 184, 208, 0.46);
@@ -120,10 +110,7 @@
   --surf-hi: #182a40;
   --surf-lo: #0d1826;
   --panel: rgba(13, 24, 38, 0.95);
-  --panel2: #122135;
   --panel3: #1c324d;
-  --overlay-bg: rgba(7, 15, 26, 0.88);
-  --hud-fade: rgba(9, 20, 36, 0.36);
   --hud-pill: rgba(11, 22, 36, 0.78);
   --hud-btn: rgba(14, 28, 45, 0.82);
   --hud-border: rgba(154, 212, 232, 0.46);
@@ -146,10 +133,7 @@
   --surf-hi: #162b22;
   --surf-lo: #0c1913;
   --panel: rgba(13, 25, 19, 0.95);
-  --panel2: #11221a;
   --panel3: #1b3529;
-  --overlay-bg: rgba(6, 14, 10, 0.88);
-  --hud-fade: rgba(7, 18, 13, 0.36);
   --hud-pill: rgba(11, 23, 17, 0.78);
   --hud-btn: rgba(15, 30, 22, 0.82);
   --hud-border: rgba(126, 214, 158, 0.44);
@@ -170,10 +154,7 @@
   --surf-hi: #23193b;
   --surf-lo: #130c24;
   --panel: rgba(19, 13, 35, 0.95);
-  --panel2: #1b1231;
   --panel3: #281c48;
-  --overlay-bg: rgba(10, 6, 20, 0.88);
-  --hud-fade: rgba(12, 8, 25, 0.36);
   --hud-pill: rgba(17, 11, 33, 0.78);
   --hud-btn: rgba(22, 15, 42, 0.82);
   --hud-border: rgba(198, 160, 228, 0.44);
@@ -194,10 +175,7 @@
   --surf-hi: #2b1916;
   --surf-lo: #170c0a;
   --panel: rgba(23, 13, 11, 0.95);
-  --panel2: #201210;
   --panel3: #331c18;
-  --overlay-bg: rgba(12, 6, 5, 0.88);
-  --hud-fade: rgba(16, 8, 7, 0.36);
   --hud-pill: rgba(21, 11, 10, 0.78);
   --hud-btn: rgba(27, 15, 13, 0.82);
   --hud-border: rgba(228, 160, 96, 0.44);
@@ -218,10 +196,7 @@
   --surf-hi: #2b2017;
   --surf-lo: #17100b;
   --panel: rgba(23, 16, 12, 0.95);
-  --panel2: #201711;
   --panel3: #33251a;
-  --overlay-bg: rgba(13, 9, 6, 0.88);
-  --hud-fade: rgba(18, 13, 8, 0.36);
   --hud-pill: rgba(21, 15, 11, 0.78);
   --hud-btn: rgba(27, 19, 14, 0.82);
   --hud-border: rgba(228, 198, 132, 0.46);

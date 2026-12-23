@@ -611,7 +611,6 @@ const safeStorage = {
   },
   SaveStore = class {
     constructor() {
-      this.listeners = new Set();
       let data = null,
         text = safeStorage.get(SAVE_KEY);
       this.raw = text;
@@ -665,9 +664,6 @@ const safeStorage = {
     text(indent) {
       return JSON.stringify(withKept(this.data, this.kept), null, indent);
     }
-    onChange(listener) {
-      this.listeners.add(listener);
-    }
     rememberLocalFields() {
       this.savedRun = this.data.run;
       this.savedSettings = { ...this.data.settings };
@@ -716,12 +712,6 @@ const safeStorage = {
       }
       if (written && replacing) this.held = false;
       if (replacing && !written) return false;
-      for (let listener of this.listeners)
-        try {
-          listener(text, reason);
-        } catch (err) {
-          logError("save-listener", err);
-        }
       return !!written;
     }
     parse(text) {

@@ -172,7 +172,7 @@ body.device-desktop .act {
 }
 .codex-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
   gap: 10px;
 }
 .codex-card {
@@ -362,20 +362,12 @@ body.device-desktop .act {
     text-align: left;
   }
 }
-/* Distinct Victory vs Defeat end-screen atmosphere */
+/* Distinct Victory vs Defeat end-screen atmosphere, around the same paper sheet */
 #over.is-win {
-  background: radial-gradient(ellipse at 50% 24%, rgba(68, 52, 22, 0.88), rgba(14, 11, 8, 0.94));
+  background: radial-gradient(ellipse at 50% 24%, rgba(96, 70, 24, 0.86), rgba(14, 11, 8, 0.94));
 }
 #over.is-lose {
-  background: radial-gradient(ellipse at 50% 24%, rgba(56, 22, 22, 0.86), rgba(13, 9, 9, 0.95));
-}
-.over-title.win {
-  color: var(--amber);
-  text-shadow: 0 2px 26px rgba(223, 186, 106, 0.5);
-}
-.over-title.lose {
-  color: #e48d7b;
-  text-shadow: 0 2px 24px rgba(226, 120, 100, 0.44);
+  background: radial-gradient(ellipse at 50% 24%, rgba(62, 24, 22, 0.86), rgba(13, 9, 9, 0.95));
 }
 .over-actions {
   display: flex;

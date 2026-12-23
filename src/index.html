@@ -141,7 +141,7 @@
             <div class="boss-name">
               <i class="boss-mark" aria-hidden="true"></i
               ><span class="boss-label"
-                ><span id="bossName">Boss</span><span id="bossTitle" class="boss-title"></span></span
+                ><span id="bossName">Guardian</span><span id="bossTitle" class="boss-title"></span></span
               ><span id="bossPhase"></span>
             </div>
             <div class="bar boss">
@@ -207,7 +207,7 @@
           <span id="heLeft">MOVE</span><span id="heRight">AIM + FIRE</span>
         </div>
         <div id="heRings" aria-hidden="true"></div>
-        <div id="heStick" class="he-stick" aria-hidden="true"><i></i><b id="heStickLabel">MOVE STICK</b></div>
+        <div id="heStick" class="he-stick" aria-hidden="true"><i></i><b>MOVE STICK</b></div>
         <div id="hePanel" class="he-panel panel">
           <div id="heGrab" class="he-head">
             <span>Button layout</span><button id="heFold" class="he-fold" aria-label="Fold the panel">&ndash;</button>
@@ -349,7 +349,7 @@
             </div>
             <button id="continueBtn" class="btn primary alt" hidden></button>
             <p id="continueNote" class="note checkpoint-note" hidden>
-              Continue restarts the saved wave from its beginning.
+              Continue restarts the saved step from its beginning.
             </p>
             <button id="playBtn" class="btn primary">
               <span id="playLabel">PLAY</span><small id="playLoadout" hidden></small>
@@ -367,7 +367,7 @@
       </section>
 
       <!-- ====================================================== HOME (WORKSHOP) -->
-      <section id="workshop" class="screen page" hidden>
+      <section id="workshop" class="screen page paper" hidden>
         <header class="topbar">
           <button class="icon-btn" data-back aria-label="Back" data-icon="back"></button>
           <h2>Workshop</h2>
@@ -379,7 +379,7 @@
       </section>
 
       <!-- ====================================================== JOURNAL (RECORDS + CODEX) -->
-      <section id="records" class="screen page" hidden>
+      <section id="records" class="screen page paper" hidden>
         <header class="topbar">
           <button class="icon-btn" data-back aria-label="Back" data-icon="back"></button>
           <h2>Journal</h2>
@@ -447,8 +447,8 @@
           </div>
           <div id="recCodexPane" role="tabpanel" aria-labelledby="recCodexTab" tabindex="0" hidden>
             <div class="codex-subtabs" id="codexSubtabs" role="group" aria-label="Guide categories">
-              <button class="tab-btn on" data-codex-tab="areas" aria-pressed="true">Areas &amp; Hazards</button>
-              <button class="tab-btn" data-codex-tab="enemies" aria-pressed="false">Enemies &amp; Bosses</button>
+              <button class="tab-btn on" data-codex-tab="areas" aria-pressed="true">Lands &amp; Hazards</button>
+              <button class="tab-btn" data-codex-tab="enemies" aria-pressed="false">Enemies &amp; Guardians</button>
               <button class="tab-btn" data-codex-tab="masterworks" aria-pressed="false">Master Crafts</button>
             </div>
             <div id="codexList" class="codex-grid"></div>
@@ -493,7 +493,7 @@
         </div>
       </section>
 
-      <section id="news" class="screen page" hidden>
+      <section id="news" class="screen page paper" hidden>
         <header class="topbar">
           <button class="icon-btn" data-back aria-label="Back" data-icon="back"></button>
           <h2>What's New</h2>
@@ -502,7 +502,7 @@
       </section>
 
       <!-- ====================================================== SETTINGS -->
-      <section id="settings" class="screen page" hidden>
+      <section id="settings" class="screen page paper" hidden>
         <header class="topbar">
           <button class="icon-btn" data-back aria-label="Back" data-icon="back"></button>
           <h2>Settings</h2>
@@ -639,9 +639,9 @@
           <button id="choosePauseBtn" class="icon-btn" aria-label="Pause" data-icon="pause"></button>
         </div>
         <div class="choose-head">
-          <div id="chooseEyebrow" class="eyebrow">WAVE 1 CLEARED</div>
+          <div id="chooseEyebrow" class="eyebrow">STEP 1 CLEARED</div>
           <h2 id="chooseTitle">Choose a craft</h2>
-          <p id="chooseFirstHint" class="choose-first-hint" hidden>Pick one to start the next wave.</p>
+          <p id="chooseFirstHint" class="choose-first-hint" hidden>Pick one to walk on.</p>
           <div id="nextWave" class="next-wave" aria-live="polite"></div>
           <div class="choose-hp">
             <span class="choose-hp-k">HP</span>
@@ -672,11 +672,11 @@
           <button id="interludePauseBtn" class="icon-btn" aria-label="Pause" data-icon="pause"></button>
         </div>
         <div class="book">
-          <article class="book-page">
+          <article class="book-page paper">
             <div id="interludeArt" class="book-art"></div>
             <p id="interludeText" class="story-text"></p>
           </article>
-          <article class="book-page">
+          <article class="book-page paper">
             <div id="interludeChoice" class="guardian-choice" hidden></div>
             <div id="interludeAhead" class="interlude-ahead">
               <div id="interludeEyebrow" class="eyebrow">THE ROAD AHEAD</div>
@@ -696,7 +696,7 @@
           <button id="roadPauseBtn" class="icon-btn" aria-label="Pause" data-icon="pause"></button>
         </div>
         <div class="book single road-book">
-          <article class="book-page">
+          <article class="book-page paper">
             <div class="road-head">
               <div>
                 <div id="roadEyebrow" class="eyebrow"></div>
@@ -713,7 +713,7 @@
 
       <section id="wayside" class="screen overlay storybook" hidden>
         <div class="book single">
-          <article class="book-page">
+          <article class="book-page paper">
             <div id="waysideEyebrow" class="eyebrow"></div>
             <div id="waysideArt" class="book-art small"></div>
             <p id="waysideLine" class="story-text small"></p>
@@ -729,7 +729,7 @@
 
       <section id="story" class="screen overlay storybook" hidden aria-live="polite">
         <div class="book single">
-          <article class="book-page">
+          <article class="book-page paper">
             <div id="storyEyebrow" class="eyebrow"></div>
             <div id="storyArt" class="book-art"></div>
             <p id="storyText" class="story-text"></p>
@@ -747,7 +747,7 @@
 
       <!-- ====================================================== PAUSE -->
       <section id="pause" class="screen overlay" hidden>
-        <div class="center-col">
+        <div class="center-col sheet paper">
           <div class="eyebrow">PAUSED</div>
           <h2 id="pauseTitle">Step 1</h2>
           <div id="pauseStats" class="mini-stats"></div>
@@ -773,11 +773,12 @@
 
       <!-- ====================================================== GAME OVER / VICTORY -->
       <section id="over" class="screen overlay" hidden>
-        <div class="center-col">
+        <div class="center-col sheet paper">
           <div id="overEyebrow" class="eyebrow"></div>
           <h2 id="overTitle" class="over-title">Fallen</h2>
           <div id="overCause" class="over-cause" hidden></div>
           <div id="overCounter" class="over-cause" hidden></div>
+          <div id="overNotices" class="inline-notices" aria-live="polite"></div>
           <div id="overBest" class="chip best" hidden>NEW BEST</div>
           <div id="overStats" class="stat-grid compact"></div>
           <div class="payout panel">
@@ -800,11 +801,11 @@
 
       <!-- ====================================================== CRASH -->
       <section id="crash" class="screen overlay" hidden>
-        <div class="center-col">
+        <div class="center-col sheet paper">
           <div class="eyebrow">SOMETHING BROKE</div>
           <h2>The game hit an error</h2>
           <p class="note">
-            Your progress up to the start of this wave is saved. Copy the log below if you want to report it.
+            Your progress up to the start of this step is saved. Copy the log below if you want to report it.
           </p>
           <textarea aria-label="Diagnostic report" id="crashLog" class="log" readonly spellcheck="false"></textarea>
           <button id="crashCopy" class="btn">Copy log</button>
@@ -813,7 +814,7 @@
       </section>
 
       <div id="dialog" class="dialog-wrap" hidden>
-        <div class="dialog panel" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+        <div class="dialog panel paper" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
           <h3 id="dlgTitle"></h3>
           <div id="dlgBody"></div>
           <div id="dlgBtns" class="btn-row"></div>

@@ -1,5 +1,6 @@
 // Cached sculpted parts and placement shared by the diorama builders.
 import {
+  box as rawBox,
   beveledBox as rawBeveledBox,
   cylinder as rawCylinder,
   cone as rawCone,
@@ -32,6 +33,8 @@ function cachedGeo(key, build) {
 const qk = (n) => Math.round(n * 10000);
 const beveledBox = (w = 1, h = 1, d = 1, b = 0.08) =>
   cachedGeo(`bb:${qk(w)}:${qk(h)}:${qk(d)}:${qk(b)}`, () => rawBeveledBox(w, h, d, b));
+const box = (w = 1, h = 1, d = 1) => cachedGeo(`box:${qk(w)}:${qk(h)}:${qk(d)}`, () => rawBox(w, h, d));
+const sphere = (r = 0.5, w = 10, h = 7) => cachedGeo(`sph:${qk(r)}:${w}:${h}`, () => rawSphere(r, w, h));
 const cylinder = (rt = 0.5, rb = 0.5, h = 1, segs = 12, open = false) =>
   cachedGeo(`cyl:${qk(rt)}:${qk(rb)}:${qk(h)}:${segs}:${open ? 1 : 0}`, () => rawCylinder(rt, rb, h, segs, open));
 const cone = (r = 0.5, h = 1, segs = 10) => cachedGeo(`cone:${qk(r)}:${qk(h)}:${segs}`, () => rawCone(r, h, segs));
@@ -146,6 +149,8 @@ function safeExterior(x, z, r, W, H, pad = 0.35) {
 
 export {
   GEO_CACHE,
+  box,
+  sphere,
   beveledBox,
   cylinder,
   cone,

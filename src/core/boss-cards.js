@@ -224,9 +224,9 @@ function shatter(world, enemy, allowHitTarget = false) {
   world.emit("shatter", { x: enemy.x, y: enemy.y, r: enemy.r });
 }
 
-function updateSplinters(world, dt) {
-  if (!world.splinters.length) return;
-  for (const s of world.splinters) {
+/* Splinters and glass lances fly straight, stop at cover, strike each enemy once and are spent after two */
+function flyBolts(world, bolts, dt, onHit) {
+  for (const s of bolts) {
     s.life -= dt;
     s.x += s.vx * dt;
     s.y += s.vy * dt;
@@ -241,21 +241,26 @@ function updateSplinters(world, dt) {
       s.struck = s.struck || new Set(s.from != null && s.from >= 0 ? [s.from] : []);
       s.struck.add(enemy.id);
       s.hits = (s.hits || 0) + 1;
-      world.hurtEnemy(enemy, s.dmg, s.vx, s.vy, 0.6, false, "shard");
-      if (!enemy.dead && !enemy.shielded) {
-        // the 1.8 s chill counts as frost (Glacier Break, thermal shatter), like every other chill the player deals
-        enemy.slowT = Math.max(enemy.slowT || 0, 1.8);
-        enemy.frostT = Math.max(enemy.frostT || 0, 1.8);
-      }
-      world.emit("splinterHit", { x: s.x, y: s.y });
-      // Splinters pierce 2 foes before expiring
+      onHit(enemy, s);
       if (s.hits >= 2) s.life = 0;
     });
   }
   let w = 0;
-  for (let i = 0; i < world.splinters.length; i++)
-    if (world.splinters[i].life > 0) world.splinters[w++] = world.splinters[i];
-  world.splinters.length = w;
+  for (let i = 0; i < bolts.length; i++) if (bolts[i].life > 0) bolts[w++] = bolts[i];
+  bolts.length = w;
+}
+
+function updateSplinters(world, dt) {
+  if (!world.splinters.length) return;
+  flyBolts(world, world.splinters, dt, (enemy, s) => {
+    world.hurtEnemy(enemy, s.dmg, s.vx, s.vy, 0.6, false, "shard");
+    if (!enemy.dead && !enemy.shielded) {
+      // the 1.8 s chill counts as frost (Glacier Break, thermal shatter), like every other chill the player deals
+      enemy.slowT = Math.max(enemy.slowT || 0, 1.8);
+      enemy.frostT = Math.max(enemy.frostT || 0, 1.8);
+    }
+    world.emit("splinterHit", { x: s.x, y: s.y });
+  });
 }
 
 function fangBurst(world, enemy, allowHitTarget = false) {
@@ -294,30 +299,10 @@ function fangBurst(world, enemy, allowHitTarget = false) {
 
 function updateLances(world, dt) {
   if (!world.lances || !world.lances.length) return;
-  for (const s of world.lances) {
-    s.life -= dt;
-    s.x += s.vx * dt;
-    s.y += s.vy * dt;
-    if (world.arena.blocked && world.arena.blocked(s.x, s.y, 0.1)) {
-      s.life = 0;
-      continue;
-    }
-    world.hash.query(s.x, s.y, 1, (enemy) => {
-      if (s.life <= 0 || enemy.dead || enemy.ghost || enemy.id === s.from) return;
-      if (Math.hypot(enemy.x - s.x, enemy.y - s.y) > enemy.r + 0.15) return;
-      if (s.struck && s.struck.has(enemy.id)) return;
-      s.struck = s.struck || new Set(s.from != null && s.from >= 0 ? [s.from] : []);
-      s.struck.add(enemy.id);
-      s.hits = (s.hits || 0) + 1;
-      world.hurtEnemy(enemy, s.dmg, s.vx, s.vy, 0.6, false, "fang");
-      world.emit("splinterHit", { x: s.x, y: s.y, glass: true });
-      // Each lance pierces 2 foes whether or not a struck foe dies
-      if (s.hits >= 2) s.life = 0;
-    });
-  }
-  let w = 0;
-  for (let i = 0; i < world.lances.length; i++) if (world.lances[i].life > 0) world.lances[w++] = world.lances[i];
-  world.lances.length = w;
+  flyBolts(world, world.lances, dt, (enemy, s) => {
+    world.hurtEnemy(enemy, s.dmg, s.vx, s.vy, 0.6, false, "fang");
+    world.emit("splinterHit", { x: s.x, y: s.y, glass: true });
+  });
 }
 
 function hatch(world, enemy) {

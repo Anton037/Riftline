@@ -20,7 +20,7 @@ export function bindRunControls({ ui, game, hudEditor }) {
       const upgrade = upgradesById[id];
       if (!upgrade) return "";
       const tag = upgrade.boss
-        ? "BOSS REWARD"
+        ? "GUARDIAN REWARD"
         : upgrade.evo
           ? "MASTER CRAFT"
           : upgrade.repeat

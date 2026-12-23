@@ -4,6 +4,17 @@
 export const NEWS_KEEP = 5;
 export const WHATS_NEW = [
   {
+    version: "6.3.0",
+    title: "One storybook",
+    items: [
+      "Every page you stop to read is now the same storybook paper, with darker ink where words were faint, and messages no longer cover it.",
+      "Nineteen new things to hide behind in the later lands, among them snowy pines, a supply sled, frog statues, an orrery, a brick forge, a market stall and a gate ruin.",
+      "The Star Heart is now a beating golden heart, and the Moss Queen, Blink Blades, Star Spiders and Astral Orbs stand out from their lands. The camp has a real campfire and a cloth tent.",
+      "Fight music changes as it goes: a second instrument answers the tune, and drums lead into each new part.",
+      "The Ring Blade no longer gets weaker against a single enemy with more Extra Shots, and Hot Shot is only offered once you can set enemies alight.",
+    ],
+  },
+  {
     version: "6.2.0",
     title: "One road, six lands",
     items: [
@@ -45,17 +56,6 @@ export const WHATS_NEW = [
       "Twelve keepsakes, two from each land, give lasting bonuses for the run; shrine wishes always come at a price.",
       "The home screen is now Lantern Camp: a campfire, tent, weapon rack and bench, with glowing labels that open the Workshop, Journal, News and the new 3D Bestiary.",
       "Glowing lanterns, braziers and crystals in the arenas now truly light the Keeper and enemies passing by, and ease off on devices that need the speed.",
-    ],
-  },
-  {
-    version: "5.18.0",
-    title: "Welcome to Blossom Meadow",
-    items: [
-      "Storm Court is gone: the journey now begins in Blossom Meadow, a sunny spring orchard of blossom trees, beehives, hay bales and a stone well.",
-      "Meet the meadow folk: Bumblebees, Hedgehogs, walking Snapdragons, Acorn Lobbers and Hive Balloons, plus golden Pollen-dusted elites.",
-      "The Guardian is now the Blossom Stag, Keeper of the Spring Orchard, with flowering antlers, petal rings and lashing bramble rows.",
-      "A windmill, an apiary, a babbling brook and a swing in the grove dress the edges; breezes carry petals and bees potter round the trees.",
-      "New music for the meadow and its Guardian, with songbirds, bees and a spring shower in the soundscape; your old Storm Court records carry over.",
     ],
   },
 ];

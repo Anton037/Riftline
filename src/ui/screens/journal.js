@@ -16,7 +16,7 @@ function rlRenderHistory(history) {
   const el = document.getElementById("runHist");
   if (!el) return;
   if (!history.length) {
-    el.innerHTML = '<p class="note">No runs yet — your last 12 runs appear here.</p>';
+    el.innerHTML = '<p class="note">No runs yet. Your last 12 runs appear here.</p>';
     return;
   }
   const killerName = (id) =>
@@ -128,11 +128,12 @@ function renderChronicle(save, stats) {
       ["Best step", stats.bestWave || "\u2014"],
       ["Clears", stats.clears],
       ["Kills", formatCount(stats.kills)],
-      ["Bosses felled", bossKills],
+      ["Guardians felled", bossKills],
       ["Highest trial", stats.bestClearThreat >= 0 ? threatLevels[stats.bestClearThreat].name : "\u2014"],
       ["Time played", formatTime(stats.playTime)],
       ["Fastest clear", stats.bestTime > 0 ? formatTime(stats.bestTime) : "\u2014"],
       ["Shards earned", formatCount(stats.shardsEarned)],
+      ["Longest combo", stats.bestCombo ? "\xD7" + formatCount(stats.bestCombo) : "\u2014"],
     ];
   getById("statGrid").innerHTML = cells
     .map(
@@ -283,7 +284,7 @@ export function renderCodex(ui) {
             : kills
               ? `${kills} felled`
               : "Unbeaten";
-        return `<div class="codex-card"><div class="codex-head"><b>${escapeHtml(biome.name)}</b><span class="codex-tag">${escapeHtml(biome.tag || "Area")}</span></div><p>${escapeHtml(RL_BIOME_CARD[biome.id] || "")}</p><div class="codex-meta">Boss: ${escapeHtml(boss ? boss.name : "\u2014")} \xB7 ${escapeHtml(medalText)}</div></div>`;
+        return `<div class="codex-card"><div class="codex-head"><b>${escapeHtml(biome.name)}</b><span class="codex-tag">${escapeHtml(biome.tag || "Land")}</span></div><p>${escapeHtml(RL_BIOME_CARD[biome.id] || "")}</p><div class="codex-meta">Guardian: ${escapeHtml(boss ? boss.name : "\u2014")} \xB7 ${escapeHtml(medalText)}</div></div>`;
       })
       .join("");
   } else if (sub === "enemies") {
@@ -296,13 +297,13 @@ export function renderCodex(ui) {
             : kills
               ? `${kills} felled`
               : "Awaiting challenge";
-        return `<div class="codex-card"><div class="codex-head"><b>${escapeHtml(b.name)}</b><span class="codex-tag">Boss</span></div><p>${escapeHtml(b.title)}</p><div class="codex-meta">${escapeHtml(meta)}</div></div>`;
+        return `<div class="codex-card"><div class="codex-head"><b>${escapeHtml(b.name)}</b><span class="codex-tag">Guardian</span></div><p>${escapeHtml(b.title)}</p><div class="codex-meta">${escapeHtml(meta)}</div></div>`;
       })
       .join("");
     const foeCards = Object.entries(enemyDefs)
       .map(([id, e]) => {
         const seen = !!save.seen["tip_enemy_" + id];
-        const tip = RL_ENEMY_TIPS[id] || "Hostile construct roaming the areas.";
+        const tip = RL_ENEMY_TIPS[id] || "A creature the rift has troubled.";
         const area = e.biome && biomeList.find((b) => b.id === e.biome)?.name;
         return `<div class="codex-card${seen ? "" : " undiscovered"}"><div class="codex-head"><b>${escapeHtml(e.name)}</b><span class="codex-tag">${escapeHtml(area || "Enemy")}</span></div><p>${escapeHtml(tip)}</p><button class="btn small ghost codex-3d" data-bestiary="${id}">${seen ? "See it in camp" : "See its shape"}</button></div>`;
       })

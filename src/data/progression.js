@@ -21,7 +21,7 @@ const threatLevels = THREAT_NAMES.map((name, lvl) => {
     desc:
       lvl === 0
         ? "Start with the standard difficulty."
-        : `${lvl} omen${lvl > 1 ? "s" : ""} awaken${lvl > 1 ? "" : "s"} as new areas begin \xB7 enemies +${pct(m.hp)}% HP \xB7 +${pct(m.dmg)}% damage \xB7 +${pct(m.budget)}% more enemies \xB7 +${Math.round(m.elite * 100)}% elite chance \xB7 bosses +${pct(m.boss)}% HP \xB7 shards +${pct(m.shards)}%`,
+        : `${lvl} omen${lvl > 1 ? "s" : ""} awaken${lvl > 1 ? "" : "s"} as new lands begin \xB7 enemies +${pct(m.hp)}% HP \xB7 +${pct(m.dmg)}% damage \xB7 +${pct(m.budget)}% more enemies \xB7 +${Math.round(m.elite * 100)}% elite chance \xB7 Guardians +${pct(m.boss)}% HP \xB7 shards +${pct(m.shards)}%`,
   };
 });
 const workshopModules = [
@@ -118,7 +118,7 @@ const workshopModules = [
     group: "ward",
     name: "Light Armor",
     icon: "shield",
-    desc: "-4% damage from enemies and -8% area hazard damage per level",
+    desc: "-4% damage from enemies and -8% land hazard damage per level",
     costs: [220, 420, 760, 1180],
   },
   {
@@ -215,7 +215,7 @@ const milestones = [
   {
     id: "clear",
     name: "Run Complete",
-    desc: `Clear all ${RUN_WAVES} waves`,
+    desc: `Clear all ${RUN_WAVES} steps`,
     reward: 400,
     test: (save) => save.stats.clears > 0,
   },
@@ -319,8 +319,8 @@ const milestones = [
   },
   {
     id: "bosses10",
-    name: "10 Bosses",
-    desc: "Defeat 10 bosses total",
+    name: "10 Guardians",
+    desc: "Defeat 10 Guardians total",
     reward: 500,
     test: (save) => Object.values(save.stats.bosses).reduce((sum, count) => sum + count, 0) >= 10,
   },
@@ -368,8 +368,8 @@ const milestones = [
   },
   {
     id: "bosses25",
-    name: "25 Bosses",
-    desc: "Defeat 25 bosses total",
+    name: "25 Guardians",
+    desc: "Defeat 25 Guardians total",
     reward: 1200,
     test: (save) => Object.values(save.stats.bosses).reduce((sum, count) => sum + count, 0) >= 25,
   },
@@ -382,15 +382,15 @@ const milestones = [
   },
   {
     id: "bosses50",
-    name: "50 Bosses",
-    desc: "Defeat 50 bosses total",
+    name: "50 Guardians",
+    desc: "Defeat 50 Guardians total",
     reward: 1800,
     test: (save) => Object.values(save.stats.bosses).reduce((sum, count) => sum + count, 0) >= 50,
   },
   {
     id: "allbiomes",
-    name: "All Six Areas",
-    desc: `Reach step ${WAVES_PER_BIOME * (biomeList.length - 1) + 1} \u2014 visit all six areas in one run`,
+    name: "All Six Lands",
+    desc: `Reach step ${WAVES_PER_BIOME * (biomeList.length - 1) + 1} \u2014 visit all six lands in one run`,
     reward: 1100,
     test: (save) => save.stats.bestWave >= WAVES_PER_BIOME * (biomeList.length - 1) + 1,
   },

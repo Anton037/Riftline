@@ -43,16 +43,16 @@ export const RANK_LEVEL = [1, 0.6, 0.38];
 export const COVER_LOOPS = {
   // blossom tree, beehive stand, stone well, hay and flower cart
   blossomMeadow: [null, ["bees", 0.9, 6], null, null],
-  // rune cairn, ice crystals, supply sled with a storm lantern, glacier arch
+  // snowy pines, ice crystals, supply sled with a storm lantern, glacier arch
   snowRidge: [null, null, ["flame", 0.32, 4.5], ["whistle", 0.55, 6.5]],
-  // toadstools, log shrine with a spore lantern, frog cairn, spore pot
+  // toadstools, hollow log with a lamp, stone frog, bubbling cauldron
   mossBog: [null, ["flame", 0.26, 4], null, ["bubbles", 0.45, 5.5]],
-  // crystal obelisk, brass orrery, levitating monolith, star-glass sundial
-  starHall: [["choir", 0.6, 7], ["tick", 0.8, 6], ["choir", 0.75, 7.5], null],
-  // anvil, magma crag, hearth brazier, foundry crucible
-  emberHill: [null, ["lava", 0.8, 6.5], ["flame", 0.9, 7], ["flame", 0.65, 6.5]],
-  // hoodoo, desert-glass spires, sun-compass under its canopy, fulgurite arch
-  sunDunes: [null, ["whistle", 0.6, 6], null, ["whistle", 0.75, 7]],
+  // amethyst geode, brass orrery, bookcase, great hourglass
+  starHall: [["choir", 0.6, 7], ["tick", 0.8, 6], null, null],
+  // anvil, coal bin, brick forge, hanging crucible of molten metal
+  emberHill: [null, null, ["flame", 0.9, 7], ["lava", 0.65, 6.5]],
+  // cactus, sun mirror, market stall, ruined gate (the wind blows through it)
+  sunDunes: [null, null, null, ["whistle", 0.75, 7]],
 };
 
 // Ember Hill's molten moat, heard along the whole rim: [loop, level, reach from the edge]

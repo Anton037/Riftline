@@ -1,7 +1,7 @@
 // Multi-sampled CC0 acoustic instrument & chamber percussion loader (public/audio/instruments.mp3).
 import { INSTRUMENT_CLIPS, PERCUSSION_CLIPS } from "./instrument-bank.js";
 
-import { createSampleBank } from "./sample-bank.js";
+import { BankSampler, createSampleBank } from "./sample-bank.js";
 
 const sampleBank = createSampleBank("audio/instruments.mp3");
 export const preloadInstrumentAudio = sampleBank.preload;
@@ -39,18 +39,8 @@ export function getPercussionClip(name) {
   return (name && PERCUSSION_CLIPS[name]) || null;
 }
 
-export class InstrumentSampler {
-  constructor(ctx, { decode = true } = {}) {
-    this.ctx = ctx;
-    this.buffer = null;
-    this.ready = decode ? this.load() : Promise.resolve(false);
-  }
-  load() {
-    if (this.buffer) return this.ready;
-    this.ready = sampleBank.decode(this.ctx).then((buffer) => {
-      this.buffer = buffer;
-      return !!buffer;
-    });
-    return this.ready;
+export class InstrumentSampler extends BankSampler {
+  constructor(ctx, options) {
+    super(sampleBank, ctx, options);
   }
 }

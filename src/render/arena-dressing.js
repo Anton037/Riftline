@@ -204,12 +204,14 @@ function buildGrassTufts(props, biomeId, W, H, obstacles, rng, layout) {
 function buildMenuPlinth(view, biome) {
   const props = view.sceneryGroup;
   const look = GLAZES[biome.id] || GLAZES.blossomMeadow;
+  const deckMat = worldMaterial({ color: 0xa87a50, surface: "wood" });
   const stoneMat = worldMaterial({ color: look.base, surface: "stone" });
   const trimMat = worldMaterial({ color: FINISH.brass, surface: "metal" });
   const copperMat = worldMaterial({ color: FINISH.copper, surface: "metal" });
   const glowMat = emissiveMaterial({ color: look.light || look.accent, emissiveIntensity: 1.26 });
 
-  place(props, cylinder(1.92, 2.12, 0.085, 16), stoneMat, 0, 0.042, 0);
+  // a round wooden deck, whatever land the camp stands in
+  place(props, cylinder(1.92, 2.06, 0.085, 24), deckMat, 0, 0.042, 0);
   place(props, torus(1.94, 0.036, 5, 28), trimMat, 0, 0.082, 0, 0, 1, 1, 1, Math.PI / 2);
   place(props, torus(1.32, 0.024, 5, 24), copperMat, 0, 0.086, 0, 0, 1, 1, 1, Math.PI / 2);
   for (let i = 0; i < 4; i++) {

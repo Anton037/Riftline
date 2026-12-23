@@ -119,7 +119,7 @@ export const SHRINE_NAME = {
 
 // The burdens a shrine can ask for. Each lasts until the end of the area's next two waves or is paid at once.
 export const SHRINE_BURDENS = {
-  tougher: { desc: "Enemies have 25% more HP for the next two waves." },
+  tougher: { desc: "Enemies have 25% more HP for the next two steps." },
   wound: { desc: "Lose 30% of your current HP now." },
-  hasty: { desc: "Enemies move 12% faster for the next two waves." },
+  hasty: { desc: "Enemies move 12% faster for the next two steps." },
 };

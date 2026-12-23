@@ -261,7 +261,7 @@ export function buildBossModel(type, accentHex = 0xff6644) {
       [0.04, 1.33, 2.6, 0.32],
     ];
     const hull = mergeGeometries([
-      part(G_DOME, 0x2d5e48, { x: 0.96, y: 0.94, sx: 1.56, sy: 1.08, sz: 1.66 }),
+      part(G_DOME, 0x6fb878, { x: 0.96, y: 0.94, sx: 1.56, sy: 1.08, sz: 1.66 }),
       part(G_CONE6, BRASS, { x: 1.56, y: 1.96, z: -0.44, rz: -0.62, sx: 0.14, sy: 0.72, sz: 0.14 }),
       part(G_CONE6, BRASS, { x: 1.56, y: 1.96, z: 0.44, rz: -0.62, sx: 0.14, sy: 0.72, sz: 0.14 }),
       part(sculptedCap(2.02, 0.42, 319), 0xd59870, { x: -0.31, y: 1.7, sx: 1.09, sz: 0.89 }),
@@ -280,7 +280,7 @@ export function buildBossModel(type, accentHex = 0xff6644) {
     abdomen.add(
       new MeshNode(
         mergeGeometries([
-          part(G_BUG, 0x3a2c24, { x: -1.18, y: 0, rz: -Math.PI / 2, sx: 1.72, sy: 2.62, sz: 2.26 }),
+          part(G_BUG, 0x8a6048, { x: -1.18, y: 0, rz: -Math.PI / 2, sx: 1.72, sy: 2.62, sz: 2.26 }),
           part(G_TOR_SM, BRASS, { x: 0.25, y: 0.08, ry: Math.PI / 2, sx: 1.65, sy: 1.65, sz: 1.65 }),
         ]),
         bodyMat,
@@ -307,8 +307,8 @@ export function buildBossModel(type, accentHex = 0xff6644) {
         leg.add(
           new MeshNode(
             mergeGeometries([
-              part(G_OCT, 0x5a4636, { y: -0.12, z: s * 0.52, rx: s * 1.17, sx: 0.43, sy: 1.45, sz: 0.42 }),
-              part(G_CONE6, 0x3a2e26, {
+              part(G_OCT, 0xa88058, { y: -0.12, z: s * 0.52, rx: s * 1.17, sx: 0.43, sy: 1.45, sz: 0.42 }),
+              part(G_CONE6, 0x7a583e, {
                 x: 0.1,
                 y: -0.5,
                 z: s * 0.86,
@@ -526,7 +526,7 @@ export function buildBossModel(type, accentHex = 0xff6644) {
     const coreBody = new Node();
     coreBody.position.set(0, 2.4, 0);
     const plinth = mergeGeometries([
-      part(G_CONE6, 0x20163e, { y: -1.16, rx: Math.PI, sx: 1.18, sy: 0.95, sz: 1.18 }),
+      part(G_CONE6, 0x6a5ab8, { y: -1.16, rx: Math.PI, sx: 1.18, sy: 0.95, sz: 1.18 }),
       part(G_TOR_SM, BRASS, { y: -0.76, rx: Math.PI / 2, sx: 1.24, sy: 1.24, sz: 1.24 }),
       ...Array.from({ length: 4 }, (_, i) => {
         const a = (i / 4) * TAU + Math.PI / 4;
@@ -563,7 +563,7 @@ export function buildBossModel(type, accentHex = 0xff6644) {
         mergeGeometries(
           Array.from({ length: 4 }, (_, i) => {
             const a = (i / 4) * TAU;
-            return part(sculptedCrystal(0.78, 2.35, 0.78, 510 + i), 0x423474, {
+            return part(sculptedCrystal(0.78, 2.35, 0.78, 510 + i), 0xb8b0ec, {
               x: Math.cos(a) * 1.72,
               y: 0.92,
               z: Math.sin(a) * 1.72,
@@ -577,30 +577,28 @@ export function buildBossModel(type, accentHex = 0xff6644) {
     group.add(pylonRing);
     pose.pylons = pylonRing;
 
+    // The fallen star's heart: a real heart in warm gold, so it burns against the violet hall. It beats in updatePose.
     const heartMat = worldMaterial({
-      color: 0xa664f0,
+      color: 0xffcc70,
       surface: "crystal",
-      emissive: 0x581e98,
-      emissiveIntensity: 0.76,
+      emissive: 0x8a5210,
+      emissiveIntensity: 0.6,
       transparent: false,
       opacity: 1,
     });
     mats.push(heartMat);
     fadeMats.push(heartMat);
-    const heart = new Node();
-    heart.position.y = 2.4;
-    heart.add(
-      new MeshNode(
-        mergeGeometries([
-          part(sculptedCrystal(1.47, 1.98, 1.4, 518), 0xffffff, { x: -0.2, y: 0.25, rz: -0.22 }),
-          part(sculptedCrystal(1.26, 1.48, 1.24, 519), 0xffffff, { x: 0.18, y: -0.26, rz: Math.PI - 0.22 }),
-        ]),
-        heartMat,
-      ),
+    const heart = new MeshNode(
+      mergeGeometries([
+        ...[-1, 1].map((side) =>
+          part(G_SPH, 0xffffff, { y: 0.52, z: side * 0.56, rx: side * 0.5, sx: 1.3, sy: 1.75, sz: 1.42 }),
+        ),
+        part(G_CONE6, 0xffffff, { y: -0.7, rx: Math.PI, sx: 1.24, sy: 1.9, sz: 2.22 }),
+      ]),
+      heartMat,
     );
-    heart.add(new MeshNode(part(G_OCT, 0xffffff, { y: 0.01, sx: 1.28, sy: 0.4, sz: 1.28 }), glowMat));
-    group.add(heart);
-    spin.push({ m: heart, ax: "y", v: 1.25 });
+    coreBody.add(heart);
+    pose.heart = heart;
 
     const r1 = addMesh(group, torus(1.46, 0.066, 5, 24), glowMat, { y: 2.4, rx: 0.55 });
     const r2Mat = worldMaterial({ vertexColors: true, surface: "metal" });
@@ -612,11 +610,11 @@ export function buildBossModel(type, accentHex = 0xff6644) {
     r2.add(
       new MeshNode(
         mergeGeometries([
-          part(torus(2.4, 0.115, 5, 24), 0xb996c8, {}),
+          part(torus(2.4, 0.115, 5, 24), 0xe8dcff, {}),
           ...Array.from({ length: 12 }, (_, i) => {
             const a = (i / 12) * TAU;
             const major = i % 3 === 0;
-            return part(G_OCT, major ? 0xf3bce9 : 0x685a95, {
+            return part(G_OCT, major ? 0xffe0a0 : 0xa89ce0, {
               x: Math.cos(a) * 2.4,
               y: Math.sin(a) * 2.4,
               rz: a,
@@ -997,6 +995,10 @@ export function buildBossModel(type, accentHex = 0xff6644) {
         const bobY = Math.sin(time * 1.5) * 0.15;
         pose.coreBody.position.y = 2.4 + bobY;
         phase2.position.y = bobY;
+        // two quick beats and a rest, faster once it is enraged
+        const beat = (time * (inPhase2 ? 1.6 : 1.05)) % 1;
+        const thump = Math.exp(-((beat - 0.12) ** 2) / 0.004) + 0.6 * Math.exp(-((beat - 0.36) ** 2) / 0.006);
+        pose.heart.scale.setScalar(1 + thump * 0.09);
       }
 
       if (pose.casting) {

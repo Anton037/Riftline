@@ -20,6 +20,10 @@ export function showHud(ui, on) {
   ui.comboPopEl?.remove();
   window.__riftUpdateDeviceProfile?.();
   ui.hudCache = {};
+  if (on) {
+    ui.later = [];
+    getById("toasts").replaceChildren();
+  }
   // 2.5.0 D: the end of a run hides the title cards like the banner
   ui.clearTitleCard();
 }
@@ -53,6 +57,7 @@ export function hud(ui, world) {
     },
     biomeId = world.arena?.biome?.id || "",
     hp = Math.max(0, Math.ceil(player.hp));
+  if (ui.later.length && world.state === "fight" && !getById("hudNotices").firstChild) ui.showLater();
   update("biome", biomeId, (id) => {
     setBiomeTheme(id);
   });

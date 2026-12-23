@@ -83,7 +83,7 @@ export const LIFE = {
       ["icicles", 2],
     ],
     big: ["groan", "avalanche"],
-    // cairn, ice crystals, sled (loop), glacier arch (loop)
+    // pines (their boughs creak), ice crystals, sled (loop), glacier arch (loop)
     props: ["iceCreak", "iceTink", null, null],
   },
   mossBog: {
@@ -93,7 +93,7 @@ export const LIFE = {
       ["splash", 1],
     ],
     big: ["breath"],
-    // toadstools, log shrine (loop), frog cairn, spore pot (loop)
+    // toadstools, hollow log (loop), stone frog, cauldron (loop)
     props: [null, null, "frogs", null],
   },
   emberHill: {
@@ -103,8 +103,8 @@ export const LIFE = {
       ["rockFall", 1],
     ],
     big: ["farBoom"],
-    // anvil, magma crag (loop), brazier (loop), crucible (loop)
-    props: [null, null, null, null],
+    // anvil, coal bin, brick forge (loop), crucible (loop)
+    props: [null, "emberPop", null, null],
   },
   sunDunes: {
     far: [
@@ -113,8 +113,8 @@ export const LIFE = {
       ["chirp", 1],
     ],
     big: ["dustRush"],
-    // hoodoo, glass spires (loop), sun-compass, fulgurite arch (loop)
-    props: ["gust", null, null, null],
+    // cactus, sun mirror, market stall, ruined gate (loop)
+    props: ["gust", "glassPing", null, null],
   },
   starHall: {
     far: [
@@ -123,12 +123,12 @@ export const LIFE = {
       ["stoneEcho", 1],
     ],
     big: ["swell", "reversed"],
-    // crystal obelisk (loop), orrery (loop), monolith (loop), star-glass sundial
+    // amethyst geode (loop), orrery (loop), bookcase, hourglass
     props: [null, null, null, "shimmer"],
   },
 };
 /* Seconds between two accents: [calm, busy fight]. A busy fight leaves the air to the fight. */
-export const LIFE_GAP = { lull: [2.6, 4.6], busy: [6, 10] };
+const LIFE_GAP = { lull: [2.6, 4.6], busy: [6, 10] };
 const LIFE_AFTER = 1.1;
 const BIG_EVERY = [38, 64];
 const PROP_HEAR = 7;

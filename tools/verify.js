@@ -6,6 +6,8 @@ const [kind, ...extra] = process.argv.slice(2);
 const suites = {
   lighting: ["tools/verification/lighting.mjs", 60000],
   visual: ["tools/verification/visual.mjs", 240000],
+  screens: ["tools/verification/screens.mjs", 120000],
+  cover: ["tools/verification/cover.mjs", 120000],
   equipment: ["tools/verification/equipment.mjs", 240000],
   combat: ["tools/verification/combat.mjs", 300000],
   abilities: ["tools/verification/abilities.mjs", 300000],

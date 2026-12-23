@@ -61,7 +61,7 @@ const COL0 = 34,
 const at = (row, lane) => [COL0 + row * COL, ROW0 + lane * LANE];
 
 // The land map: past stops inked solid along the walked path, the next choices glowing, the rest faint
-export function roadSvg(map, path, kinds, choices, land, rift) {
+export function roadSvg(map, path, kinds, choices, land) {
   const tint = LAND_TINT[land] || WASH;
   const here = path.length - 1;
   let lines = "",
@@ -90,14 +90,7 @@ export function roadSvg(map, path, kinds, choices, land, rift) {
       stops += `<g class="road-stop ${cls}"${choice ? ` data-stop="${i}" role="button" tabindex="-1"` : ""}><title>${escapeHtml(label)}</title><circle class="road-disc" cx="${x}" cy="${y}" r="15"/>${stopGlyph(kind, x, y, tint)}</g>`;
     });
   });
-  // the rift: torn ink scratches across the top of the map, one more for every level
-  let tears = "";
-  for (let k = 0; k < Math.min(RIFT_MAX, rift); k++) {
-    const x = 60 + k * 58 + (k % 2) * 14,
-      y = 4 + (k % 3) * 2;
-    tears += `<path d="M${x} ${y} l6 5 l-4 3 l7 6" stroke="${RIFT}" stroke-width="1.8" opacity="0.75"/>`;
-  }
-  return `<svg class="road-map" viewBox="0 0 420 160" role="img" aria-label="The road through this land"><g fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${tears}${lines}${stops}</g></svg>`;
+  return `<svg class="road-map" viewBox="0 0 420 160" role="img" aria-label="The road through this land"><g fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${lines}${stops}</g></svg>`;
 }
 
 export function showRoad(ui, world) {
@@ -114,7 +107,7 @@ export function showRoad(ui, world) {
   meter.innerHTML = `<span>Rift</span>${Array.from({ length: RIFT_MAX }, (_, i) => `<i class="${i < rift ? "on" : ""}"></i>`).join("")}<b>${RIFT_WORDS[rift] || ""}</b>`;
   meter.title =
     "The rift grows when you take a Guardian's flame or make a wish, and fades when you rekindle a lantern. Each level makes enemies tougher and brings more rift-touched fights.";
-  getById("roadMap").innerHTML = roadSvg(map, world.road.path, world.road.kinds, choices, land, world.road.rift);
+  getById("roadMap").innerHTML = roadSvg(map, world.road.path, world.road.kinds, choices, land);
   const note = row === 1 && world.road.rift >= 3 ? RIFT_ARRIVAL[world.road.rift] : "";
   getById("roadNote").textContent = note;
   getById("roadNote").hidden = !note;

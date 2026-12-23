@@ -95,7 +95,7 @@ export function renderBestiary(ui) {
     def = enemyDefs[id];
   if (!def) return;
   const met = !!ui.save.seen["tip_enemy_" + id],
-    area = biomeList.find((b) => b.id === def.biome)?.name || "Every area",
+    area = biomeList.find((b) => b.id === def.biome)?.name || "Every land",
     metCount = BESTIARY.filter((t) => ui.save.seen["tip_enemy_" + t]).length;
   getById("bestIndex").textContent = `${BESTIARY.indexOf(id) + 1} OF ${BESTIARY.length} · ${metCount} MET`;
   getById("bestName").textContent = met ? def.name : "Not met yet";
@@ -111,8 +111,6 @@ export function renderBestiary(ui) {
     ? `<div><b>Toughness</b>${bar(def.hp, 140)}</div><div><b>Speed</b>${bar(def.speed, 6)}</div><div><b>Bite</b>${bar(def.dmg || 0, 26)}</div>`
     : "";
 }
-
-export const BESTIARY_IDS = BESTIARY;
 
 // Where the Bestiary's creature should stand on screen: in the middle of the space the card leaves free
 let spotAt = -1,

@@ -27,40 +27,40 @@ export const COVER_MATERIAL = {
     ["coverStone", 0xc2b49c, "chips"],
     ["coverHay", 0xead07a, "puff"],
   ],
-  // snow-draped cairn, sapphire ice crystals, wooden supply sled, carved glacier arch
+  // snow-laden pines, sapphire ice crystals, wooden supply sled, carved glacier arch
   snowRidge: [
     ["coverSnow", 0xf4fbff, "puff"],
     ["coverIce", 0xbfe6ff, "shards"],
     ["coverWood", 0x8a6440, "chips"],
     ["coverIce", 0xd8f2ff, "shards"],
   ],
-  // velvet toadstools, mossy log shrine, reed-wrapped cairn, spore pot
+  // spotted toadstools, hollow log, stone frog, bubbling cauldron
   mossBog: [
     ["coverFungus", 0xf2d27a, "puff"],
-    ["coverWood", 0x6a5a3a, "chips"],
-    ["coverStone", 0x6f8a66, "chips"],
-    ["coverFungus", 0x9cf0a8, "puff"],
+    ["coverWood", 0x9a7a54, "chips"],
+    ["coverStone", 0x9cb498, "chips"],
+    ["coverBrass", 0x9cf0a8, "puff"],
   ],
-  // amethyst obelisk, brass orrery, rune monolith, star-glass sundial
+  // amethyst geode, brass orrery, bookcase, great hourglass
   starHall: [
     ["coverCrystal", 0xd8b8ff, "shards"],
     ["coverBrass", 0xf0c870, "sparks"],
-    ["coverStone", 0x6c5c96, "chips"],
+    ["coverWood", 0xf0e2c2, "chips"],
     ["coverCrystal", 0xc8e0ff, "shards"],
   ],
-  // bronze-banded anvil, magma crag, iron hearth brazier, slag crucible
+  // anvil, coal bin, brick forge, hanging crucible
   emberHill: [
     ["coverAnvil", 0xffd08a, "sparks"],
-    ["coverStone", 0xff8a3c, "embers"],
-    ["coverBrass", 0xffa040, "embers"],
+    ["coverWood", 0xff8a3c, "embers"],
+    ["coverStone", 0xc87a58, "chips"],
     ["coverBrass", 0xff7a30, "embers"],
   ],
-  // ochre hoodoo, desert-glass spires, sun-compass and urns, fulgurite arch
+  // cactus, brass sun mirror, market stall, ruined gate
   sunDunes: [
-    ["coverStone", 0xe0a868, "puff"],
+    ["coverHay", 0x7fc07a, "chips"],
     ["coverCrystal", 0x5ae0d0, "shards"],
     ["coverPot", 0xc47a48, "chips"],
-    ["coverCrystal", 0xf0e0c0, "shards"],
+    ["coverStone", 0xf0d8a8, "chips"],
   ],
 };
 
