@@ -132,6 +132,10 @@ export function labelCampSpots(ui) {
       owned = save.weapons[btn.dataset.weapon];
     btn.setAttribute("aria-label", owned ? def.name : `${def.name}, locked, ${def.cost} shards`);
     btn.setAttribute("aria-pressed", String(save.weapon === btn.dataset.weapon));
+    // a price tag hangs on what is not bought yet, bright once the shards are there
+    btn.innerHTML = owned
+      ? ""
+      : `<span class="camp-label price${save.shards >= def.cost ? " ready" : ""}"><span class="shard-ico"></span>${def.cost}</span>`;
   }
   for (const btn of getById("trialSpots").children) {
     const level = +btn.dataset.spot.split(":")[1];

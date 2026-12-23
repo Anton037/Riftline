@@ -4,6 +4,17 @@
 export const NEWS_KEEP = 5;
 export const WHATS_NEW = [
   {
+    version: "7.1.0",
+    title: "Clear at a glance",
+    items: [
+      "On Android the game now fills the whole screen from your first tap and turns sideways by itself. You can switch this off at the top of Settings.",
+      "Every craft card says what it does in one plain sentence. The exact numbers are in the pause menu.",
+      "Tap any stop on the map, or the rift sign above it, to read what it means. Only the cards below the map set off.",
+      "Weapons on the rack carry price tags, and a dot marks the rack or the workbench when you can afford something there.",
+      "After a journey you can go straight to spending your shards, and keepsakes explain themselves in the pause menu.",
+    ],
+  },
+  {
     version: "7.0.0",
     title: "The camp and the road",
     items: [
@@ -11,7 +22,7 @@ export const WHATS_NEW = [
       "The Lantern Road has four new kinds of fight: ambushes, nests to break, champions to hunt and lost lights to catch, each told in the words of its land.",
       "Every stop on the map shows its danger and what it pays, such as a weapon craft, a health craft or a keepsake, so you can plan a route. Tap a later stop to read about it.",
       "Marks at the edge of the screen point to lanterns, nests and lights that are out of view.",
-      "Fullscreen on phones is in Settings now, and comes back by itself on your next journey. The Guide's creature list has moved to the Bestiary shelf.",
+      "The Guide's creature list has moved to the Bestiary shelf.",
     ],
   },
   {
@@ -45,17 +56,6 @@ export const WHATS_NEW = [
       "Attack warnings you can trust: Star Ghosts pause before they rush, throwers gather a glint before they shoot, and warning lanes now fill in step with the attack.",
       "The Ring Blade is larger in flight and turns gold on its stronger way back, and the Spark Wand's chain shines brighter.",
       "Tidier screens: clearer numbers, a Guardian name card that fits on phones, no labels over the title, and lantern goals spread wider across the land.",
-    ],
-  },
-  {
-    version: "6.0.0",
-    title: "The Lantern Road",
-    items: [
-      "Each land is now a branching storybook map: pick your next stop among fights, lantern goals, hold-the-line stands, visitors and rift-touched battles.",
-      "Light three lanterns or hold out against the tide in land-specific goal fights, with bigger rewards for the harder road.",
-      "After each Guardian falls, choose: rekindle its flame or take its power. The rift grows or calms with your choices and the lands remember them.",
-      "Three endings, hidden shrines, treasure caches and mystery stops unlock over many journeys; the storybook keeps every ending you find.",
-      "Rift-touched lands glow violet with drifting motes, and the road ahead adapts to the Guardians you calmed.",
     ],
   },
 ];

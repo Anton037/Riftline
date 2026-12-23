@@ -7,12 +7,13 @@ import { getById, escapeHtml } from "../dom.js";
 import { clamp, formatCount, formatTime } from "../../core/util.js";
 import { MUTATORS } from "../../core/mutators.js";
 import { touchInput } from "../input.js";
-import { upgradesById, rarityNames, upgradeList } from "../../data/upgrades.js";
+import { upgradesById, rarityNames, upgradeList, craftLine } from "../../data/upgrades.js";
 import { computeStats, buildStatRows } from "../../core/stats.js";
 import { applyKeepsakes, KEEPSAKES } from "../../data/keepsakes.js";
 import { threatLevels } from "../../data/progression.js";
 import { weaponDefs } from "../../data/weapons.js";
 import { MEDAL_NAMES } from "../../core/medals.js";
+import { affordable } from "./home.js";
 
 const formatTenths = (value) => (Math.round(value * 10 + 1e-6) / 10).toString();
 
@@ -151,7 +152,7 @@ export function showChoose(ui, world) {
   getById("chooseNotices").replaceChildren();
   let bossReward = world.offerBoss;
   getById("chooseEyebrow").textContent = bossReward
-    ? `${bossDefs[world.bossFor(world.wave)]?.name || "Boss"} Defeated`
+    ? `${bossDefs[world.bossFor(world.wave)]?.name || "Guardian"} Defeated`
     : world.goal?.done
       ? `${stopInfo(world.goal.kind, world.goal.land).name} \u00b7 Done`
       : world.offerKind === "treasure"
@@ -251,15 +252,11 @@ export function renderCards(ui, world, { resetScroll = false } = {}) {
                 : `${crest} NEW \xB7 ${tierName}`,
         evo = ui.evoHint(up, world),
         delta = id === "extraShots" ? "" : ui.statDelta(id, world);
-      let effect = up.desc(level);
+      let effect = craftLine(up, level);
       if (id === "extraShots") {
         const pellets = world.weapon === "brassShotgun";
         const count = weaponDefs[world.weapon].count + (world.stats.extra + 1) * (pellets ? 2 : 1);
         effect = `Fire ${count} ${pellets ? "pellets" : "shots"} per volley.`;
-      } else if (id === "bellWave") {
-        effect = level
-          ? "Longer combos. Bigger, more frequent blasts."
-          : "Long combos and repeated Guardian hits release a blast.";
       }
       const seal = up.boss ? `<span class="seal" aria-hidden="true">${iconSvg("star")}</span>` : "";
       const protectedReward = ui.banishMode && world.offerBoss && id === world.offerExclusive;
@@ -351,7 +348,7 @@ export function buildHtml(ui, world, interactive = false) {
 
 export function showPause(ui, world) {
   getById("pauseTitle").textContent = stepLabel(world.wave, world.endless);
-  getById("abandonBtn").textContent = "Abandon run";
+  getById("abandonBtn").textContent = "End journey";
   getById("pauseStats").innerHTML =
     `<span>${formatTime(world.time)}</span><span>${formatCount(world.kills)} ${world.kills === 1 ? "KILL" : "KILLS"}</span><span>${formatCount(world.shards)} ${world.shards === 1 ? "SHARD" : "SHARDS"}</span>`;
   ui.renderStatRows(world);
@@ -366,11 +363,11 @@ export function showPause(ui, world) {
   const keepsakes = (world.keep || [])
     .map(
       (id) =>
-        `<span class="bi keepsake" title="${escapeHtml(KEEPSAKES[id].desc)}">${iconSvg("keepsake")}${escapeHtml(KEEPSAKES[id].name)}</span>`,
+        `<button type="button" class="bi keepsake" data-keep="${id}" aria-pressed="false">${iconSvg("keepsake")}${escapeHtml(KEEPSAKES[id].name)}</button>`,
     )
     .join("");
   getById("pauseBuild").innerHTML = (own.length ? ui.buildHtml(world, true) : "") + keepsakes;
-  info.innerHTML = '<p class="note">Select a craft to see what it does.</p>';
+  info.innerHTML = '<p class="note">Tap a craft or keepsake to see what it does.</p>';
 }
 
 /* The numbers behind the build: the value now and, next to it, how far it is from what the weapon has without the
@@ -422,7 +419,7 @@ export function showOver(ui, result) {
     ? `${rules} · All six lands`
     : `${result.endless ? "Endless · " : ""}${weaponDefs[result.weapon].name} · ${rules}`;
   let title = getById("overTitle");
-  title.textContent = result.win ? "Victory" : result.abandoned ? "Expedition Ended" : "Fallen";
+  title.textContent = result.win ? "Victory" : result.abandoned ? "Journey ended" : "Fallen";
   title.className = "over-title " + (result.win ? "win" : "lose");
   getById("overBest").hidden = !(result.best || result.fastest);
   getById("overBest").textContent = result.fastest && !result.best ? "NEW FASTEST" : "NEW BEST";
@@ -463,6 +460,8 @@ export function showOver(ui, result) {
   ui.renderDamage(result);
   getById("endlessBtn").hidden = !result.canEndless;
   getById("retryBtn").hidden = false;
+  const buy = affordable(ui.save);
+  getById("spendBtn").hidden = !buy.upgrade;
   getById("retryBtn").classList.toggle("primary", !result.canEndless);
   // R picks Endless when it is offered, so only one button may claim the key in its tooltip
   getById("retryBtn").title = result.canEndless ? "Play again" : "Play again (R)";

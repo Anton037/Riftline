@@ -67,7 +67,10 @@ sound and read as if the same person made it.
 
 - One word for one thing: **land** (not area or biome), **step** (not wave), **Guardian** (not boss), **craft**,
   **shard**, **keepsake**. Texts describe what is really in the game today.
-- Short, warm, concrete sentences.
+- Short, warm, concrete sentences. **Journey** is the word for one play-through (not run or expedition).
+- Nothing is explained only on hover: a phone has none. Whatever carries meaning can be tapped and then says it.
+- A craft card holds one plain sentence (`CRAFT_LINES`); exact figures belong in the pause menu.
+- What the player can afford or claim is marked where it is, and every page after a journey offers the next step.
 
 ### Sound
 

@@ -567,17 +567,17 @@ const biomeVariants = {
     name: "Fire Core",
     types: ["firePot", "cinderSlinger", "ironGolem"],
     color: 0xffb520,
-    desc: "Goes out in a hearth-flare: a molten fumarole jets where it falls and leaves a searing slag pool.",
+    desc: "Bursts into fire when defeated and leaves a burning pool.",
   },
 };
 
 const eliteAffixes = {
-  shielded: { name: "Shielded", color: 7325951, desc: "A glass ward soaks initial strikes. Elites from step 10." },
-  hasted: { name: "Fast", color: 16773754, desc: "Strides a third faster. Elites from step 10." },
+  shielded: { name: "Shielded", color: 7325951, desc: "A glass shield takes the first hits." },
+  hasted: { name: "Fast", color: 16773754, desc: "Moves a third faster." },
   volatile: {
     name: "Bursting",
     color: 16734778,
-    desc: "Erupts in a cinder ring on defeat: keep clear. Elites from step 10.",
+    desc: "Explodes when defeated: keep clear.",
   },
 };
 

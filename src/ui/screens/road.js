@@ -144,11 +144,8 @@ export function roadSvg(map, path, kinds, choices, land) {
       const cls = walked ? (r === here ? "here" : "walked") : choice ? "choice" : ahead ? "ahead" : "past";
       const pays = ahead && stop.reward ? STOP_REWARDS[stop.reward] : null;
       const label = stopInfo(kind, land).name + (pays ? `, pays ${pays.name}` : "");
-      const tap = choice
-        ? ` data-stop="${i}" role="button" tabindex="-1"`
-        : ahead
-          ? ` data-peek="${r}:${i}" role="button" tabindex="0"`
-          : "";
+      // every stop ahead can be read; only the cards below set off, so a tap on the map never commits to anything
+      const tap = ahead ? ` data-peek="${r}:${i}" role="button" tabindex="${choice ? -1 : 0}"` : "";
       const badge = pays
         ? `<circle class="road-badge" cx="${x + 18}" cy="${y + 15}" r="10"/>${rewardGlyph(stop.reward, x + 18, y + 15)}`
         : "";
@@ -184,19 +181,19 @@ export function showRoad(ui, world) {
     tint = LAND_TINT[land] || WASH,
     choices = world.roadChoices(),
     row = world.road.path.length;
-  getById("roadEyebrow").textContent = `THE LANTERN ROAD \u00b7 STEP ${row + 1} OF 7`;
+  getById("roadEyebrow").innerHTML = `<span>THE LANTERN ROAD \u00b7 </span>STEP ${row + 1} OF 7`;
   getById("roadLand").textContent = world.biomeFor(world.wave + 1).name;
   const rift = world.rift;
   const meter = getById("roadRift");
   meter.innerHTML = `<span>Rift</span>${Array.from({ length: RIFT_MAX }, (_, i) => `<i class="${i < rift ? "on" : ""}"></i>`).join("")}<b>${RIFT_WORDS[rift] || ""}</b>`;
-  meter.title =
+  const riftLine =
     "The rift grows when you take a Guardian's flame or make a wish, and fades when you rekindle a lantern. Each level makes enemies tougher and opens more rift tears.";
   const mapBox = getById("roadMap"),
     note = getById("roadNote");
   mapBox.innerHTML = roadSvg(map, world.road.path, world.road.kinds, choices, land);
   note.textContent =
     (row === 1 && world.road.rift >= 3 && RIFT_ARRIVAL[world.road.rift]) ||
-    "The small sign on a stop is what it pays. Tap one further on to read about it.";
+    "Flames show the danger, the small sign the pay. Tap any stop to read about it.";
   const cards = choices.map((i, n) => {
     const stop = map.rows[row][i],
       info = stopInfo(stop.kind, land),
@@ -205,13 +202,22 @@ export function showRoad(ui, world) {
   });
   const box = getById("roadChoices");
   box.innerHTML = cards.join("");
-  for (const el of [...box.querySelectorAll("[data-stop]"), ...mapBox.querySelectorAll("[data-stop]")])
-    ui.click(el, () => ui.g.chooseStop(Number(el.dataset.stop)));
+  const clearPeek = () => {
+    mapBox.querySelector(".peek")?.classList.remove("peek");
+    box.querySelector(".lit")?.classList.remove("lit");
+  };
+  meter.onclick = () => {
+    clearPeek();
+    note.textContent = riftLine;
+  };
+  for (const el of box.querySelectorAll("[data-stop]")) ui.click(el, () => ui.g.chooseStop(Number(el.dataset.stop)));
   for (const el of mapBox.querySelectorAll("[data-peek]")) {
     const show = () => {
       const [r, i] = el.dataset.peek.split(":").map(Number);
-      mapBox.querySelector(".peek")?.classList.remove("peek");
+      clearPeek();
       el.classList.add("peek");
+      // a stop within reach has a card: show which
+      if (r === row) box.querySelector(`[data-stop="${i}"]`)?.classList.add("lit");
       note.innerHTML = peek(map.rows[r][i], r, land);
     };
     el.addEventListener("click", show);
@@ -219,7 +225,7 @@ export function showRoad(ui, world) {
   }
   // pointing at a card lights its stop on the map, so the road ahead of each choice can be followed
   for (const el of box.querySelectorAll("[data-stop]")) {
-    const stop = mapBox.querySelector(`[data-stop="${el.dataset.stop}"]`);
+    const stop = mapBox.querySelector(`[data-peek="${row}:${el.dataset.stop}"]`);
     for (const [on, off] of [
       ["pointerenter", "pointerleave"],
       ["focus", "blur"],

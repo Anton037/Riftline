@@ -1,7 +1,7 @@
 import { enemyDefs, bossDefs, bossByBiome } from "../../data/enemies.js";
 import { threatLevels, milestones, MASTERY_TIERS } from "../../data/progression.js";
 import { formatTime, formatCount, rlAgo, GAME_VERSION } from "../../core/util.js";
-import { upgradesById, upgradeList } from "../../data/upgrades.js";
+import { upgradesById, upgradeList, craftLine } from "../../data/upgrades.js";
 import { weaponDefs, weaponOrder } from "../../data/weapons.js";
 import { iconSvg, RL_BIOME_CARD } from "../presentation.js";
 import { escapeHtml, getById } from "../dom.js";
@@ -16,7 +16,7 @@ function rlRenderHistory(history) {
   const el = document.getElementById("runHist");
   if (!el) return;
   if (!history.length) {
-    el.innerHTML = '<p class="note">No runs yet. Your last 12 runs appear here.</p>';
+    el.innerHTML = '<p class="note">No journeys yet. Your last 12 appear here.</p>';
     return;
   }
   const killerName = (id) =>
@@ -97,7 +97,7 @@ function renderStoryList(ui, save) {
     read = all.filter((p) => save.seen?.[`story_${p.id}`]);
   const box = getById("storyList");
   if (!read.length) {
-    box.innerHTML = `<p class="note">The tale begins with your first expedition.</p>`;
+    box.innerHTML = `<p class="note">The tale begins with your first journey.</p>`;
     return;
   }
   let html = "",
@@ -124,12 +124,12 @@ function renderStoryList(ui, save) {
 function renderChronicle(save, stats) {
   let bossKills = Object.values(stats.bosses).reduce((sum, count) => sum + count, 0),
     cells = [
-      ["Runs", stats.runs],
+      ["Journeys", stats.runs],
       ["Best step", stats.bestWave || "\u2014"],
       ["Clears", stats.clears],
       ["Kills", formatCount(stats.kills)],
       ["Guardians felled", bossKills],
-      ["Highest trial", stats.bestClearThreat >= 0 ? threatLevels[stats.bestClearThreat].name : "\u2014"],
+      ["Hardest win", stats.bestClearThreat >= 0 ? threatLevels[stats.bestClearThreat].name : "\u2014"],
       ["Time played", formatTime(stats.playTime)],
       ["Fastest clear", stats.bestTime > 0 ? formatTime(stats.bestTime) : "\u2014"],
       ["Shards earned", formatCount(stats.shardsEarned)],
@@ -256,7 +256,7 @@ function renderMastery(save, readySet) {
         })
         .join("");
       const state = claimed === goals.length ? "done" : goals.some((m) => readySet.has(m.id)) ? "claim" : "open";
-      return `<div class="row panel ms mastery ${state}${owned ? "" : " locked"}"><div class="rico">${iconSvg("burst")}<span class="mst-pips" aria-label="${claimed} of ${goals.length} mastered">${goals.map((m) => `<i class="${save.milestones[m.id] ? "on" : ""}"></i>`).join("")}</span></div><div><b>${escapeHtml(def.name)}</b><small>${escapeHtml(owned ? line : "Unlock it on the home screen first")}</small><div class="mst-goals">${chips}</div></div></div>`;
+      return `<div class="row panel ms mastery ${state}${owned ? "" : " locked"}"><div class="rico">${iconSvg("burst")}<span class="mst-pips" aria-label="${claimed} of ${goals.length} mastered">${goals.map((m) => `<i class="${save.milestones[m.id] ? "on" : ""}"></i>`).join("")}</span></div><div><b>${escapeHtml(def.name)}</b><small>${escapeHtml(owned ? line : "Unlock it at the weapon rack first")}</small><div class="mst-goals">${chips}</div></div></div>`;
     })
     .join("");
   return `<div class="ms-group"><b>Weapon mastery</b><small>${MASTERY_TIERS.length} goals for every weapon</small></div>${rows}`;
@@ -295,7 +295,7 @@ export function renderCodex(ui) {
           .map(([reqId, lv]) => `${upgradesById[reqId]?.name || reqId} Lv ${lv}`)
           .join(" + ");
         const wTag = u.weapon && weaponDefs[u.weapon] ? weaponDefs[u.weapon].name : "Any Weapon";
-        return `<div class="codex-card"><div class="codex-head"><b>${escapeHtml(u.name)}</b><span class="codex-tag">${escapeHtml(wTag)}</span></div><p>${escapeHtml(u.desc(0))}</p><div class="codex-meta">Requires: ${escapeHtml(recipe)}</div></div>`;
+        return `<div class="codex-card"><div class="codex-head"><b>${escapeHtml(u.name)}</b><span class="codex-tag">${escapeHtml(wTag)}</span></div><p>${escapeHtml(craftLine(u))}</p><div class="codex-meta">Requires: ${escapeHtml(recipe)}</div></div>`;
       })
       .join("");
   }

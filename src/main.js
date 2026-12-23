@@ -193,7 +193,7 @@ const overlay = new Overlay(getById("ov")),
       // Starting a fresh run here would skip its run count and its first checkpoint.
       if (resume && !snap) {
         if (ui.screen === "home") ui.renderHome();
-        ui.toast("That run was ended in another tab.", "warn", 3200);
+        ui.toast("That journey was ended in another tab.", "warn", 3200);
         return;
       }
       lockLandscape();
@@ -212,7 +212,7 @@ const overlay = new Overlay(getById("ov")),
         logError("start", err);
         save.run = null;
         store.save("bad-run");
-        ui.alert("Could not start", "The saved run could not be restored and was discarded.");
+        ui.alert("Could not start", "The saved journey could not be restored and was discarded.");
         started = false;
       }
       if (started) {
@@ -332,6 +332,7 @@ const overlay = new Overlay(getById("ov")),
     choose(index) {
       let world = this.world;
       if (!(!world || !world.choose(index))) {
+        learnCraft(index);
         document.activeElement?.blur?.();
         this.chooseShown = false;
         ui.hideChoose();
@@ -499,31 +500,18 @@ const overlay = new Overlay(getById("ov")),
       if (ui.screen === "settings") ui.renderSettings();
       ui.toast(settings.muted ? "Sound muted" : "Sound unmuted", "", 1600);
     },
-    // Phone browsers leave fullscreen with every reload: a player who chose it gets it back as they set off
+    // A browser only goes fullscreen on a tap and leaves it with every reload or back gesture. So the taps that play
+    // the game (ui.js) ask for it again, for as long as the player has not turned it off in Settings.
     enterFullscreen() {
-      const active = document.fullscreenElement || document.webkitFullscreenElement;
-      if (store.data.settings.fullscreen && !active && ui.canFullscreen()) this.toggleFullscreen();
+      if (!store.data.settings.fillScreen || fullscreenNow() || !ui.canFullscreen()) return;
+      requestFullscreen().catch(() => {});
     },
     async toggleFullscreen() {
-      const root = document.documentElement;
-      const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      const active = fullscreenNow();
       try {
-        if (active) {
-          if (document.exitFullscreen) await document.exitFullscreen();
-          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-        } else if (root.requestFullscreen) {
-          try {
-            await root.requestFullscreen({ navigationUI: "hide" });
-          } catch {
-            await root.requestFullscreen();
-          }
-          lockLandscape();
-        } else if (root.webkitRequestFullscreen) {
-          root.webkitRequestFullscreen();
-          lockLandscape();
-        }
-        // remembered, so the next journey on this phone starts in fullscreen again (enterFullscreen)
-        store.data.settings.fullscreen = !active;
+        if (active) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        else await requestFullscreen();
+        store.data.settings.fillScreen = !active;
         store.save("settings");
       } catch {
         ui.toast("Fullscreen is unavailable in this browser.", "", 1800);
@@ -896,6 +884,7 @@ const {
   updateHeartbeat,
   updateTutorial,
   resetRunFeedback,
+  learnCraft,
 } = createRunFeedback({ store, game, input, overlay, renderer, sound, haptics, ui, awardBossMedal });
 ui.syncGraphicsControls();
 const hudEditor = touchInput ? new HudEditor({ store, ui, input, onSave: () => game.settingsChanged() }) : null;
@@ -1029,6 +1018,14 @@ let loopFrameId = 0,
 /* Mobile runs pause in portrait and request landscape where the browser supports orientation lock. */
 function needsRotate() {
   return document.body.classList.contains("needs-rotate");
+}
+const fullscreenNow = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+// Fills the whole screen and turns it sideways: Android allows the turn only in fullscreen
+async function requestFullscreen() {
+  const root = document.documentElement;
+  if (root.requestFullscreen) await root.requestFullscreen({ navigationUI: "hide" });
+  else await root.webkitRequestFullscreen();
+  lockLandscape();
 }
 function lockLandscape() {
   if (!touchInput) return;
