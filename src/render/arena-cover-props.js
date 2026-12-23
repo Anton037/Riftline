@@ -10,6 +10,7 @@ import {
   octahedron,
   sculptedCap,
   sculptedRock,
+  wornSlab,
   sculptedCrystal,
   cone,
   torus,
@@ -50,10 +51,7 @@ function bench(props, obs, seed, mats) {
       rx,
       rz,
     );
-  const footing = (mat, h = 0.24) =>
-    round
-      ? p(cylinder(obs.r * 0.93, obs.r * 0.99, h, 12), mat, 0, h / 2, 0)
-      : p(beveledBox(len * 0.98, h, dep * 0.98, 0.07), mat, 0, h / 2, 0);
+  const footing = (mat, h = 0.24) => p(wornSlab(len * 0.98, h, dep * 0.98, seed, round), mat, 0, 0, 0);
   // repeats a unit along long cover: each(k, x, width)
   const units = (each, size = 1.75) => {
     const n = round ? 1 : Math.max(1, Math.round(len / size));
@@ -256,7 +254,7 @@ function cauldron(b) {
         [0.98, 1.24],
         [0.8, 1.24],
       ],
-      10,
+      20,
     );
     p(pot, m("metal", 0x6c7480), x, 0.3, 0, 0, r, 1, r);
     p(torus(r * 0.97, 0.06, 4, 12), m("metal", 0x98a2a8), x, 1.5, 0, 0, 1, 1, 1, HALF);
@@ -396,7 +394,7 @@ function hourglass(b) {
         [0.7, 1.42],
         [0.62, 1.7],
       ],
-      10,
+      20,
     );
     p(bulb, m("crystal", 0xa8d0f4), x, y0 + 0.1, 0, 0, r, 1, r);
     // the sand: a bright heap below and what is left above
@@ -541,7 +539,7 @@ function crucible(b) {
         [1, 1.05],
         [0.82, 1.05],
       ],
-      10,
+      20,
     );
     p(pot, m("metal", 0x8a8088), x, 0.52, 0, 0, r, 1, r);
     p(torus(r * 0.98, 0.07, 4, 12), m("metal", FINISH.copper), x, 1.56, 0, 0, 1, 1, 1, HALF);

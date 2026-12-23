@@ -1,10 +1,15 @@
+// On mobile tile GPUs, packed 32-bit R11F_G11F_B10F cuts HDR bandwidth in half against 64-bit RGBA16F.
+function packedHdr(engine) {
+  return !!(engine.isMobile && engine.floatHdrExt && engine.gl.R11F_G11F_B10F && !engine.noPackedHdr);
+}
+
 export function _createMsaaTarget(engine, w, h, useHalf) {
   const gl = engine.gl;
-  // At high density, use shader AA on mobile and limit desktop resolve bandwidth.
-  const pixels = w * h;
-  if (engine.isMobile && (engine.dpr >= 1.75 || pixels > 900_000)) return null;
-  const wantSamples = engine.isMobile || engine.dpr >= 1.75 || pixels > 2_400_000 ? 2 : 4;
-  const internalFmt = useHalf ? gl.RGBA16F : gl.RGBA8;
+  // Phones get 4x too: their tile memory makes the samples cheap, and smooth outlines matter more there than extra
+  // pixels (renderer.resize keeps the scene to about two render pixels per CSS pixel in return).
+  const wantSamples = (engine.powerLevel || 0) >= 3 || (!engine.isMobile && w * h > 3_600_000) ? 2 : 4;
+  // Packed HDR halves the bandwidth of the samples and of the resolve on phones.
+  const internalFmt = !useHalf ? gl.RGBA8 : packedHdr(engine) ? gl.R11F_G11F_B10F : gl.RGBA16F;
   const colorSamples = gl.getInternalformatParameter(gl.RENDERBUFFER, internalFmt, gl.SAMPLES);
   const depthSamples = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, gl.SAMPLES);
   // Request a count that both attachments actually support. Drivers can round 2x up to 4x.
@@ -35,8 +40,7 @@ export function _createMsaaTarget(engine, w, h, useHalf) {
 export function _createColorTarget(engine, w, h, withDepth, forceHalf = null, preferPackedHdr = true) {
   const gl = engine.gl;
   const useHalf = forceHalf !== null ? forceHalf : !!engine.hdrExt;
-  // On mobile TBDR GPUs without MSAA resolve, packed 32-bit R11F_G11F_B10F cuts HDR bandwidth in half vs 64-bit RGBA16F.
-  const usePacked = useHalf && engine.isMobile && preferPackedHdr && !!engine.floatHdrExt && !!gl.R11F_G11F_B10F;
+  const usePacked = useHalf && preferPackedHdr && packedHdr(engine);
   const internalFmt = usePacked ? gl.R11F_G11F_B10F : useHalf ? gl.RGBA16F : gl.RGBA8;
   const fmt = usePacked ? gl.RGB : gl.RGBA;
   const type = usePacked ? gl.UNSIGNED_INT_10F_11F_11F_REV : useHalf ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE;
@@ -61,7 +65,11 @@ export function _createColorTarget(engine, w, h, withDepth, forceHalf = null, pr
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   if (!ok) {
     engine._deleteTarget({ fbo, tex, depthRb });
-    if (usePacked) return engine._createColorTarget(w, h, withDepth, true, false);
+    if (usePacked) {
+      // The multisampled target has to match this format to resolve into it, so the whole engine drops packed HDR.
+      engine.noPackedHdr = true;
+      return engine._createColorTarget(w, h, withDepth, true, false);
+    }
     if (useHalf) {
       engine.hdrExt = null;
       return engine._createColorTarget(w, h, withDepth, false, false);
@@ -90,18 +98,19 @@ export function _initPostTargets(engine) {
   engine.msaaTarget = null;
   engine.hdrTarget = engine.bloomA = engine.bloomB = engine.bloomC = null;
   if (!engine.postEnabled) return;
-  const rw = Math.max(2, Math.round(engine.pixelWidth * engine.renderScale));
-  const rh = Math.max(2, Math.round(engine.pixelHeight * engine.renderScale));
+  const scale = engine.renderScale * (engine.sceneScale || 1);
+  const rw = Math.max(2, Math.round(engine.pixelWidth * scale));
+  const rh = Math.max(2, Math.round(engine.pixelHeight * scale));
   engine.rtWidth = rw;
   engine.rtHeight = rh;
-  // Power level 3 drops MSAA; the composite pass smooths edges instead.
-  let msaa = (engine.powerLevel || 0) >= 3 ? null : engine._createMsaaTarget(rw, rh, !!engine.hdrExt);
-  let hdr = engine._createColorTarget(rw, rh, !msaa, msaa ? msaa.isHalf : !!engine.hdrExt, !msaa);
+  let msaa = engine._createMsaaTarget(rw, rh, !!engine.hdrExt);
+  const packed = packedHdr(engine);
+  let hdr = engine._createColorTarget(rw, rh, !msaa, msaa ? msaa.isHalf : !!engine.hdrExt);
   if (!hdr) {
     engine._deleteTarget(msaa);
     return;
   }
-  if (msaa && hdr.isHalf !== msaa.isHalf) {
+  if (msaa && (hdr.isHalf !== msaa.isHalf || packedHdr(engine) !== packed)) {
     engine._deleteTarget(msaa);
     msaa = engine._createMsaaTarget(rw, rh, hdr.isHalf);
     if (!msaa) {
@@ -137,8 +146,9 @@ export function resetAdaptivePacing(engine) {
 
 /* The steps the adaptive renderer walks down under sustained load and back up when frames are on budget again.
    The first steps only lower the resolution a little. The low-power steps after them (5.12) help weak phones and
-   laptops: a lower resolution, then half-size shadows, then no MSAA and shadows redrawn every other frame. Shadows
-   and bloom always stay on, so the diorama keeps its look. */
+   laptops: a lower resolution, then half-size shadows, then half the edge samples and shadows redrawn every other
+   frame. Shadows, bloom and smooth edges always stay on, so the diorama keeps its look. The lowest step still draws
+   about 1.5 pixels per CSS pixel on a phone: below that the picture reads as broken rather than as a bit soft. */
 const STEPS = [
   { scale: 1, power: 0 },
   { scale: 0.92, power: 0 },
@@ -146,9 +156,9 @@ const STEPS = [
 ];
 const MOBILE_STEPS = [...STEPS, { scale: 0.8, power: 0 }];
 const LOW_POWER_STEPS = [
-  { scale: 0.74, power: 1 },
-  { scale: 0.68, power: 2 },
-  { scale: 0.62, power: 3 },
+  { scale: 0.78, power: 1 },
+  { scale: 0.75, power: 2 },
+  { scale: 0.72, power: 3 },
 ];
 export function adaptiveSteps(engine) {
   return [...(engine.isMobile ? MOBILE_STEPS : STEPS), ...LOW_POWER_STEPS];

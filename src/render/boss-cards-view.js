@@ -121,7 +121,7 @@ export class BossCardView {
         r.shadows.y(x, 0.02, z, 0, 0.5 + drop * 0.3);
       }
       if (!live) {
-        r.ringPool.colC(r.ringPool.y(cage.x, 0.05, cage.y, 0, cage.r), VINE, 0.32 + drop * 0.42);
+        r.wideRings.colC(r.wideRings.y(cage.x, 0.05, cage.y, 0, cage.r), VINE, 0.32 + drop * 0.42);
         continue;
       }
       const k = 1 - end;
@@ -139,7 +139,7 @@ export class BossCardView {
         );
       }
       r.discs.colC(r.discs.y(cage.x, 0.04, cage.y, 0, cage.r), VINE, 0.11 * k);
-      r.ringPool.colC(r.ringPool.y(cage.x, 0.05, cage.y, 0, cage.r), VINE, 0.65 * k);
+      r.wideRings.colC(r.wideRings.y(cage.x, 0.05, cage.y, 0, cage.r), VINE, 0.65 * k);
       for (const enemy of cage.held) {
         if (!enemy.dead && Math.random() < dt * 8 * quality) {
           r.emit(enemy.x, 0.7, enemy.y, (Math.random() - 0.5) * 3, 2, (Math.random() - 0.5) * 3, 0.3, 0.13, BLOOM, {

@@ -11,6 +11,7 @@ import {
   closedLathe,
   lathe,
   meshPart,
+  sphere,
 } from "../../engine/geometry.js";
 import { MeshNode } from "../../engine/scene.js";
 
@@ -41,8 +42,14 @@ const G_SPH = icosahedron(0.5, 1);
 const G_TOR = torus(0.5, 0.095, 5, 12);
 const G_TOR_SM = torus(0.5, 0.12, 4, 10);
 
-// Curved storybook lathe silhouettes (all closed outward-wound solids)
-const G_HOOD = closedLathe(
+// Curved storybook lathe silhouettes (all closed outward-wound solids), each with a rounder twin for large parts
+const latheTwin = new Map();
+const turned = (profile, segs) => {
+  const geo = closedLathe(profile, segs);
+  latheTwin.set(geo, closedLathe(profile, 14));
+  return geo;
+};
+const G_HOOD = turned(
   [
     [0.48, 0.0],
     [0.46, 0.24],
@@ -52,7 +59,7 @@ const G_HOOD = closedLathe(
   ],
   8,
 );
-const G_POT = closedLathe(
+const G_POT = turned(
   [
     [0.3, 0.0],
     [0.49, 0.26],
@@ -62,7 +69,7 @@ const G_POT = closedLathe(
   ],
   10,
 );
-const G_BELL = closedLathe(
+const G_BELL = turned(
   [
     [0.22, 0.0],
     [0.24, 0.52],
@@ -88,7 +95,7 @@ const G_CAST_BELL = lathe(
   16,
 );
 G_CAST_BELL.shared = true;
-const G_ROBE = closedLathe(
+const G_ROBE = turned(
   [
     [0.5, 0.0],
     [0.44, 0.34],
@@ -97,7 +104,7 @@ const G_ROBE = closedLathe(
   ],
   8,
 );
-const G_BUG = closedLathe(
+const G_BUG = turned(
   [
     [0.14, 0.0],
     [0.44, 0.26],
@@ -107,7 +114,7 @@ const G_BUG = closedLathe(
   ],
   8,
 );
-const G_LANTERN = closedLathe(
+const G_LANTERN = turned(
   [
     [0.22, 0.0],
     [0.44, 0.28],
@@ -116,7 +123,7 @@ const G_LANTERN = closedLathe(
   ],
   6,
 );
-const G_DOME = closedLathe(
+const G_DOME = turned(
   [
     [0.5, 0.0],
     [0.48, 0.36],
@@ -127,7 +134,24 @@ const G_DOME = closedLathe(
   8,
 );
 
-const part = (geo, color, p) => meshPart(geo, color, p);
+// The same shapes with rounder outlines. A part takes the finer one when it is wide enough for its corners to show at
+// gameplay distance, so knobs, legs and eyes stay cheap and hats, bellies and wheels look round.
+const FINE = new Map([
+  [G_CYL8, [0.5, cylinder(0.5, 0.5, 1, 14)]],
+  [G_CYL6, [0.34, cylinder(0.5, 0.5, 1, 10)]],
+  [G_CONE6, [0.4, cone(0.5, 1, 10)]],
+  [G_SPH, [0.62, sphere(0.5, 11, 7)]],
+  [G_TOR, [0.6, torus(0.5, 0.095, 5, 20)]],
+  [G_TOR_SM, [0.7, torus(0.5, 0.12, 4, 18)]],
+  ...[...latheTwin].map(([geo, fine]) => [geo, [0.55, fine]]),
+]);
+// and what is only a dot on screen (eyes, nostrils, knuckles) gives its triangles back
+const DOT = sphere(0.5, 6, 4);
+const part = (geo, color, p) => {
+  if (geo === G_SPH && Math.max(p.sx ?? 1, p.sy ?? 1, p.sz ?? 1) <= 0.24) return meshPart(DOT, color, p);
+  const fine = FINE.get(geo);
+  return meshPart(fine && Math.max(p.sx ?? 1, p.sz ?? 1) >= fine[0] ? fine[1] : geo, color, p);
+};
 
 // A straight rod between two points, so jointed shapes (antlers, horns, spider legs) always connect.
 function limb(from, to, thickness, color, geo = G_CYL6, extra = {}) {

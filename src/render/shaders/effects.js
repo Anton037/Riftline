@@ -635,7 +635,7 @@ void main() {
   float life = vI.r;
   float rNorm = r / max(edge, 0.2);
   // Jagged radial cracks: a spiral read as a live hazard swirl, and aftermath must never look like a telegraph.
-  float cracks = pow(0.5 + 0.5 * sin(a * 5.0 + sin(a * 2.0 + seed) * 1.9 + rNorm * 1.4), 5.0) * (1.0 - rNorm * 0.88);
+  float cracks = pow(0.5 + 0.5 * sin(a * 5.0 + sin(a * 2.0 + seed) * 1.9 + rNorm * 1.4), 5.0) * (1.0 - rNorm * 0.88) * smoothstep(0.08, 0.4, rNorm);
   // Bases are linear: 0.03 encodes to a mid grey, which painted pale discs on the dark ember and court floors.
   vec3 base = vec3(0.007, 0.005, 0.005);
   vec3 glow = vec3(1.05, 0.24, 0.04);
@@ -644,8 +644,9 @@ void main() {
   else if (look == 5) { base = vec3(0.01, 0.004, 0.026); glow = vec3(0.52, 0.14, 1.04); }
   else if (look == 1) { base = vec3(0.012, 0.01, 0.012); glow = vec3(0.20, 0.17, 0.14); }
   // Embers cool within the first couple of seconds; the rest of the mark's life is a dark, quiet scorch.
-  vec3 col = mix(base, glow, cracks * smoothstep(0.7, 1.0, life) * 0.62);
-  float alpha = (0.44 + cracks * 0.24) * (1.0 - smoothstep(0.76, 1.0, rNorm)) * smoothstep(0.0, 0.25, life);
+  cracks *= smoothstep(0.7, 1.0, life);
+  vec3 col = mix(base, glow, cracks * 0.62);
+  float alpha = (0.32 + cracks * 0.3) * (1.0 - smoothstep(0.45, 1.0, rNorm)) * smoothstep(0.0, 0.25, life);
   col = applyFog(col, vWorldPos);
   fragColor = vec4(col, alpha);
 }`;

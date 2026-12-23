@@ -15,11 +15,19 @@ with a shared `std140` `FrameUniforms` UBO, GPU arena wake maps (128×128 on mob
 texel-snapped rotated-Poisson PCF shadows (1024×1024 on mobile and 2048×2048 on desktop when supported),
 eight dynamic combat lights, Kawase selective bloom, ACES tone mapping and context-loss recovery.
 
-The 3D canvas uses device density up to 2.5× on mobile and 2.75× on desktop, with a 1.15× desktop target
-on standard-density displays. Above one render pixel per CSS pixel, the target backing buffer is limited
-to about 2.9 million pixels on mobile and 5.2 million on desktop. Sustained missed frame deadlines can
-lower the internal scene resolution. The HDR pass requests an MSAA sample count supported by both
-attachments or uses shader edge smoothing. The final pass applies contrast-adaptive sharpening.
+The 3D canvas uses device density up to 2.75× (2.25× on phones that run above 60 FPS), with a 1.15× desktop target on
+standard-density displays. Above one render pixel per CSS pixel, the backing buffer is limited to about 3.2 million
+pixels on mobile, 2.0 million on high-refresh mobile and 5.2 million on desktop.
+
+Edges are smoothed by MSAA on every device. On phones the scene is drawn into a smaller multisampled target
+(`sceneScale`, about 1.7 to 2.1 pixels per CSS pixel) in the packed `R11F_G11F_B10F` format and is sharpened as it is scaled up
+to the canvas: four samples on fewer pixels look smoother and cost less than one sample on many. Sustained missed frame
+deadlines lower the internal resolution, never below 0.72, and never switch MSAA off. Devices without a usable
+multisampled format fall back to shader edge smoothing.
+
+Round shapes get their segments from their size: `sides()` in `src/render/arena-kit.js` for props and `FINE` in
+`src/render/models/kit.js` for creatures, where parts too small to see give triangles back. Floor relief comes from
+2×2 pixel derivatives, so a steep, narrow bevel shades as a stitched seam: draw joints in the albedo instead.
 
 Biome light shafts are sun-aligned volumes built from the anchors in `src/render/arena-atmosphere.js`.
 The shaft shader in `src/render/shaders/effects.js` computes haze along each viewing ray and depth-tests two

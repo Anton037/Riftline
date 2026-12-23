@@ -1,6 +1,6 @@
 import { getById } from "./dom.js";
 import { setBiomeTheme } from "./presentation.js";
-import { clamp, formatCount, formatTime } from "../core/util.js";
+import { clamp, formatCount } from "../core/util.js";
 import { enemyDefs, bossDefs } from "../data/enemies.js";
 import { WAVES_PER_BIOME } from "../data/biomes.js";
 import { lampsLit, nestsBroken, goalProgress } from "../core/goals.js";
@@ -152,10 +152,6 @@ export function hud(ui, world) {
       getById("waveProgFill").style.transform = `scaleX(${progress})`;
     });
   }
-  update("timer", Math.floor(world.time), (secs) => {
-    const el = getById("hudTimer");
-    if (el) el.textContent = formatTime(secs);
-  });
   update("enemies", showProg && !goal ? foesLeft : -1, (n) => {
     const el = getById("hudFoes");
     if (!el) return;

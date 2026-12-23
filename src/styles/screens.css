@@ -109,24 +109,6 @@
   color: var(--text);
   text-wrap: balance;
 }
-.tc-boss {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
-  border-radius: var(--r-sm);
-  font: 700 12px/1 var(--display);
-  letter-spacing: 0.16em;
-  color: var(--text);
-  background: var(--surf-hi);
-  border: 1px solid var(--hud-border);
-}
-.tc-boss span {
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--amber);
-}
 .tc-panel {
   position: relative;
   padding: 10px 14px 11px 22px;
@@ -591,7 +573,9 @@ input[type="range"]::-moz-range-thumb {
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px;
-  min-height: 22px;
+}
+.next-wave:empty {
+  display: none;
 }
 .next-wave .nw {
   font: 600 11px/1 var(--display);

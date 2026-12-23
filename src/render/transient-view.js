@@ -59,8 +59,10 @@ export function line(renderer, x1, z1, x2, z2, color, life, width = 0.12, y = 0.
     renderer.lines.push({ x1, z1, x2, z2, col: color, life, max: life, w: width, y, bend });
 }
 
+// Impact rings say "here"; a crowd of them only hides the fight, so the newest wait until there is room again.
+const RING_LIMIT = 14;
 export function ring(renderer, x, z, r0, r1, color, life, y = 0.06) {
-  if (renderer.rings.length <= 100) renderer.rings.push({ x, z, r0, r1, col: color, life, max: life, y });
+  if (renderer.rings.length < RING_LIMIT) renderer.rings.push({ x, z, r0, r1, col: color, life, max: life, y });
 }
 
 // Screen shake is a "trauma" value (the camera offset grows with its square). Each source may only push it up to a
@@ -191,7 +193,9 @@ export function drawTransient(renderer, dt) {
     renderer.rings[keepR++] = r;
     const k = Math.max(0, r.life / r.max);
     const radius = r.r1 + (r.r0 - r.r1) * k;
-    renderer.ringPool.colC(renderer.ringPool.y(r.x, r.y, r.z, 0, radius), r.col, k);
+    // small rings keep their body, wide ones are a thin line that fades as it runs out
+    const pool = radius > 1 ? renderer.wideRings : renderer.ringPool;
+    pool.colC(pool.y(r.x, r.y, r.z, 0, radius), r.col, k * (radius > 1 ? 0.7 : 0.85));
   }
   renderer.rings.length = keepR;
 }

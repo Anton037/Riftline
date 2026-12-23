@@ -1,8 +1,8 @@
-import { enemyDefs, bossDefs, bossByBiome } from "../../data/enemies.js";
+import { enemyDefs, bossDefs } from "../../data/enemies.js";
 import { biomeList, biomesById, stepLabel } from "../../data/biomes.js";
 import { stopInfo } from "./road.js";
 import { STOP_REWARDS } from "../../data/road.js";
-import { RL_BIOME_CARD, iconSvg, closePauseSettings } from "../presentation.js";
+import { iconSvg, closePauseSettings } from "../presentation.js";
 import { getById, escapeHtml } from "../dom.js";
 import { clamp, formatCount, formatTime } from "../../core/util.js";
 import { MUTATORS } from "../../core/mutators.js";
@@ -113,15 +113,22 @@ const damageSources = {
 
 const rlHex = (color) => "#" + ((Number(color) >>> 0) & 0xffffff).toString(16).padStart(6, "0");
 
+// The one thing to know on arrival: the card stands over a live fight, so it stays a glance long
+const LAND_HINTS = {
+  blossomMeadow: "Step clear of the pollen puffs.",
+  snowRidge: "On ice, everyone slides.",
+  mossBog: "Mud slows you and acid burns.",
+  starHall: "Portals carry you and your shots.",
+  emberHill: "Shoot dropped bombs to set them off.",
+  sunDunes: "Dust devils pull you and bend shots.",
+};
+
 function rlBiomeCardInfo(biome) {
   biome = biome || biomeList[0];
-  const bossId = bossByBiome[biome.id],
-    boss = bossId && bossDefs[bossId];
   return {
     id: biome.id,
     name: biome.name,
-    hazard: RL_BIOME_CARD[biome.id] || biome.tag || "",
-    boss: boss ? boss.name : "",
+    hint: LAND_HINTS[biome.id] || "",
     color: rlHex(biome.grid != null ? biome.grid : 0x49f2ff),
   };
 }
@@ -163,6 +170,8 @@ export function showChoose(ui, world) {
     : `Choose a ${STOP_REWARDS[world.offerFamily()]?.name || "craft"}`;
   getById("chooseFirstHint").hidden = bossReward || world.wave !== 1;
   let hpFrac = clamp(world.player.hp / world.stats.maxHp, 0, 1);
+  // Health only matters to this choice when some of it is missing
+  getById("chooseHpRow").hidden = hpFrac >= 1;
   getById("chooseHp").style.transform = `scaleX(${hpFrac})`;
   getById("chooseHpNum").textContent = `${Math.ceil(world.player.hp)}/${world.stats.maxHp}`;
   ui.renderNextWave(world);
@@ -175,9 +184,10 @@ export function renderNextWave(ui, world) {
   const box = getById("nextWave");
   if (!box) return;
   const next = world.previewWave(world.wave + 1),
-    chips = [[next.boss ? "Next: Guardian" : next.newBiome ? "Next: new land" : "Next: the map", ""]];
-  if (next.newBiome) chips.push([`Entering ${biomesById[next.biome].name}`, "biome"]);
-  if (next.boss) chips.push([`Guardian \u00b7 ${bossDefs[next.boss] ? bossDefs[next.boss].name : next.boss}`, "boss"]);
+    chips = [];
+  if (next.newBiome) chips.push([`Next land \u00b7 ${biomesById[next.biome].name}`, "biome"]);
+  if (next.boss)
+    chips.push([`Next: Guardian \u00b7 ${bossDefs[next.boss] ? bossDefs[next.boss].name : next.boss}`, "boss"]);
   if (next.mutator && MUTATORS[next.mutator]) chips.push([`Modifier \u00b7 ${MUTATORS[next.mutator].name}`, "mut"]);
   box.innerHTML = chips.map(([text, cls]) => `<span class="nw ${cls}">${escapeHtml(text)}</span>`).join("");
 }
@@ -291,21 +301,20 @@ export function statDelta(ui, id, world) {
     let healed = Math.min(stats.maxHp, player.hp + stats.maxHp * 0.45);
     return `<small class="delta">HP ${Math.ceil(player.hp)} \u2192 ${Math.ceil(healed)}</small>`;
   }
-  let next = applyKeepsakes(
-      computeStats(world.weapon, { ...world.up, [id]: (world.up[id] || 0) + 1 }, world.ws),
-      world.keep,
-    ),
-    lines = [];
+  const next = applyKeepsakes(
+    computeStats(world.weapon, { ...world.up, [id]: (world.up[id] || 0) + 1 }, world.ws),
+    world.keep,
+  );
+  // The first number that changes is enough beside the sentence; the pause menu has them all
   for (let [label, get, format] of statRows) {
     let before = get(stats),
       after = get(next);
     if (Math.abs(before - after) < 1e-6) continue;
     // A value, its unit and the arrow never break apart (a lone "s" or "0/1" on a line of its own)
     const keep = (value) => String(format(value)).replace(/ /g, "\u00a0");
-    lines.push(`${label} ${keep(before)}\u00a0\u2192\u00a0${keep(after)}`);
-    if (lines.length >= 4) break;
+    return `<small class="delta">${escapeHtml(`${label} ${keep(before)}\u00a0\u2192\u00a0${keep(after)}`)}</small>`;
   }
-  return lines.length ? `<small class="delta">${escapeHtml(lines.join(" \xB7 "))}</small>` : "";
+  return "";
 }
 
 export function evoHint(ui, up, world) {
@@ -570,7 +579,7 @@ export function hideCrash(ui) {
   getById("crash").hidden = true;
 }
 
-// ---- 2.5.0 D: title cards (see the note above RL_BIOME_CARD)
+// ---- 2.5.0 D: title cards
 export function clearTitleCard(ui) {
   ui.titleCardN = (ui.titleCardN || 0) + 1;
   ui.cardHold = null;
@@ -587,7 +596,7 @@ export function biomeCard(ui, biome, wave, ms = 9000) {
   holdTitleCard(
     ui,
     "biome",
-    `<div class="tcard biome hold" data-biome="${escapeHtml(info.id)}" style="--bc:${info.color}"><div class="tc-band"><div class="tc-eye">${wave ? `Land ${escapeHtml(Math.floor((wave - 1) / 7) + 1)} \xB7 ` : ""}Entering</div><div class="tc-name">${escapeHtml(info.name)}</div>${info.hazard ? `<div class="tc-haz">${escapeHtml(info.hazard)}</div>` : ""}${info.Guardian ? `<div class="tc-boss"><span>Boss</span>${escapeHtml(info.boss)}</div>` : ""}</div></div>`,
+    `<div class="tcard biome hold" data-biome="${escapeHtml(info.id)}" style="--bc:${info.color}"><div class="tc-band"><div class="tc-eye">${wave ? `Land ${escapeHtml(Math.floor((wave - 1) / 7) + 1)} \xB7 ` : ""}Entering</div><div class="tc-name">${escapeHtml(info.name)}</div>${info.hint ? `<div class="tc-haz">${escapeHtml(info.hint)}</div>` : ""}</div></div>`,
     2500,
     ms,
   );

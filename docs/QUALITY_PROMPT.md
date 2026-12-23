@@ -52,6 +52,8 @@ sound and read as if the same person made it.
 - A Guardian is what its name says: the Star Heart is a heart and it beats. Its body is lighter than the floor it
   fights on, in every attack, not only when it stands still.
 - Warnings, beams and shots keep one colour language in every land.
+- Rings on the ground are thin (`wideRings` above 1 m) and mean something: a warning, an arrival, a volatile elite.
+  Defeating a creature draws none. A creature wears one badge at a time.
 - An upgrade is never offered when it can do nothing, and no level makes a weapon weaker
   (`node tools/upgrade-power.mjs`).
 
@@ -69,7 +71,9 @@ sound and read as if the same person made it.
   **shard**, **keepsake**. Texts describe what is really in the game today.
 - Short, warm, concrete sentences. **Journey** is the word for one play-through (not run or expedition).
 - Nothing is explained only on hover: a phone has none. Whatever carries meaning can be tapped and then says it.
-- A craft card holds one plain sentence (`CRAFT_LINES`); exact figures belong in the pause menu.
+- A craft card holds one plain sentence (`CRAFT_LINES`); at most one number stands beside it, and all
+  the figures are in the pause menu.
+- Whatever stands over a live fight is a glance long: a name and at most one short line.
 - What the player can afford or claim is marked where it is, and every page after a journey offers the next step.
 
 ### Sound
@@ -83,6 +87,7 @@ sound and read as if the same person made it.
 
 - A pass never makes a land heavier without a reason. Stay near or below the draw calls and triangles measured before
   it. Budgets: 1,800 triangles per enemy, 6,500 per hero or Guardian kit.
+- Edges are never jagged: large round shapes have enough sides, and MSAA stays on for phones.
 - Prefer merged, instanced and shared materials, and no new full-screen effects.
 
 ## Done means

@@ -76,18 +76,37 @@ function sceneryGeometry() {
 }
 
 // one tongue of fire, 1 wide and 1 high from the ground: round at the coals and drawn out to a point
-const flameGeo = () =>
-  lathe(
+// with three folds that twist upwards like a cut-paper flame, pale at the coals and deeper towards the tip
+const flameGeo = () => {
+  const geo = lathe(
     [
-      [0.2, 0],
-      [0.44, 0.12],
-      [0.5, 0.28],
-      [0.4, 0.48],
-      [0.22, 0.72],
-      [0.02, 1],
+      [0.16, 0],
+      [0.4, 0.08],
+      [0.5, 0.2],
+      [0.47, 0.34],
+      [0.36, 0.5],
+      [0.23, 0.68],
+      [0.11, 0.84],
+      [0.01, 1],
     ],
-    9,
+    18,
   );
+  const pos = geo.positions,
+    col = new Float32Array(pos.length);
+  for (let i = 0; i < pos.length; i += 3) {
+    const [x, y, z] = [pos[i], pos[i + 1], pos[i + 2]],
+      turn = y * 1.7,
+      fold = 1 + 0.2 * Math.cos((Math.atan2(z, x) + 0.4) * 3) * Math.min(1, y * 4);
+    pos[i] = (x * Math.cos(turn) - z * Math.sin(turn)) * fold + Math.sin(y * 3.4) * 0.09 * y;
+    pos[i + 2] = (x * Math.sin(turn) + z * Math.cos(turn)) * fold;
+    col[i] = 1.12 - 0.2 * y;
+    col[i + 1] = 1.3 - 0.75 * y;
+    col[i + 2] = 1.2 - 0.9 * y;
+  }
+  geo.colors = col;
+  geo.computeNormals();
+  return geo;
+};
 
 const _p = { x: 0, z: 0 };
 
@@ -105,7 +124,11 @@ export class CampView {
         glow: new Pool(glow, emissiveMaterial({ color: 0xffffff, vertexColors: true, emissiveIntensity: 1.15 }), 1),
       };
     });
-    this.flame = new Pool(flameGeo(), emissiveMaterial({ color: 0xffffff, emissiveIntensity: 1 }), 10);
+    this.flame = new Pool(
+      flameGeo(),
+      emissiveMaterial({ color: 0xffffff, emissiveIntensity: 1, vertexColors: true }),
+      10,
+    );
     this.lamp = new Pool(
       mergeGeometries([part(G_LANTERN, 0xffffff, { sx: 0.3, sy: 0.36, sz: 0.3 })]),
       emissiveMaterial({ color: 0xffd98a, emissiveIntensity: 2.2 }),
@@ -227,8 +250,8 @@ export class CampView {
         def = weaponDefs[weaponOrder[i]],
         up = this.raise("weapon:" + i, dt),
         held = state.weapon === i,
-        // a weapon not bought yet hangs there as a dark shape
-        k = state.owned[i] ? 1 + 0.3 * up : 0.13 + 0.12 * up,
+        // a weapon not bought yet hangs in the shade: still easy to recognise, but plainly not yours
+        k = state.owned[i] ? 1 + 0.3 * up : 0.42 + 0.2 * up,
         size = (RACK_LENGTH / (def.muzzle[0] + 0.25)) * (1 + 0.1 * up + (held ? 0.05 : 0));
       const [px, py] = RACK_PEGS[i];
       spotOf(rack, px - def.muzzle[0] * 0.42 * size, 0.2 + 0.12 * up, _p);
@@ -419,6 +442,6 @@ export class CampView {
       glow = hidden ? 0.05 : 1.1;
     pools.body.push(0, 0, 0, size, size, angle, 0, 0, packed, k, k, k, 0, 0);
     pools.glow.push(0, 0, 0, size, size, angle, 0, 0, packed, col.r * glow, col.g * glow, col.b * glow, 0, 0);
-    r.ringPool.colC(r.ringPool.y(0, 0.05, 0, t * 0.4, 1.7), col, hidden ? 0.25 : 0.6);
+    r.wideRings.colC(r.wideRings.y(0, 0.05, 0, t * 0.4, 1.7), col, hidden ? 0.25 : 0.6);
   }
 }

@@ -52,7 +52,8 @@ export function _initPools(renderer) {
   );
   renderer.sprites = renderer._addPool(quad, additiveMaterial(0, 0.85, 1.08), 2200, 5);
   renderer.beams = renderer._addPool(box(1, 1, 1).translate(0.5, 0, 0), additiveMaterial(-1, 0.88, 1.12), 900, 4);
-  renderer.ringPool = renderer._addPool(ring(0.87, 1, 36), additiveMaterial(-1, 0.86, 1.1), 260, 3);
+  renderer.ringPool = renderer._addPool(ring(0.9, 1, 48), additiveMaterial(-1, 0.86, 1.1), 260, 3);
+  renderer.wideRings = renderer._addPool(ring(0.955, 1, 72), additiveMaterial(-1, 0.86, 1.1), 120, 3);
   renderer.discs = renderer._addPool(discXZ(1, 32), additiveMaterial(-1, 0.8, 0.92), 160, 2);
   renderer.columns = renderer._addPool(
     cylinder(0.65, 1, 1, 14, true).translate(0, 0.5, 0),
@@ -177,6 +178,7 @@ export function _initPools(renderer) {
     renderer.sprites,
     renderer.beams,
     renderer.ringPool,
+    renderer.wideRings,
     renderer.discs,
     renderer.columns,
     renderer.ebCore,

@@ -230,6 +230,9 @@ const WebGL2Engine = class {
     this.pixelWidth = 1;
     this.pixelHeight = 1;
     this.renderScale = 1;
+    // Scene pixels per canvas pixel at full quality. Phones draw the scene a little below the canvas density and
+    // spend the difference on multisampled edges; the composite pass scales it up and sharpens it.
+    this.sceneScale = 1;
     // 0 = full quality; 1-3 = the low-power steps of the adaptive renderer (post-pipeline.js)
     this.powerLevel = 0;
     this.rtWidth = 1;
@@ -1363,11 +1366,12 @@ const WebGL2Engine = class {
         gl.uniform1f(comp.uniforms.uAspect, this.pixelWidth / Math.max(1, this.pixelHeight));
         if (waves && comp.uniforms.uWaves) gl.uniform4fv(comp.uniforms.uWaves, grade.waveData);
       }
-      const sceneDpr = this.dpr * this.renderScale;
+      const sceneDpr = this.dpr * this.sceneScale * this.renderScale;
       const aaStrength = sceneDpr >= 1.6 ? 0.68 : 1;
-      gl.uniform1f(comp.uniforms.uAaFallback, this.msaaTarget ? 0 : aaStrength);
+      // Multisampling averages before tone mapping, so very bright edges (lamps, lava, warnings) still need a touch.
+      gl.uniform1f(comp.uniforms.uAaFallback, this.msaaTarget ? 0.4 : aaStrength);
       if (comp.uniforms.uSharpen) {
-        const scaleDeficit = Math.max(0, Math.min(1, (1 - this.renderScale) * 4));
+        const scaleDeficit = Math.max(0, Math.min(1, (1 - this.renderScale * this.sceneScale) * 3));
         gl.uniform1f(comp.uniforms.uSharpen, 0.24 + scaleDeficit * 0.32);
       }
       gl.drawArrays(gl.TRIANGLES, 0, 3);

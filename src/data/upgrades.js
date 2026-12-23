@@ -567,6 +567,13 @@ const upgradeList = [
 // What a craft does in one plain sentence, for the cards: read in a second, with nothing to look up. The exact figures
 // (desc) stand below it in the pause menu and the Guide. A craft without a line here has a desc that is plain enough.
 const CRAFT_LINES = {
+  dmg: "Your shots deal 18% more damage.",
+  rate: "You shoot 15% faster.",
+  hp: "You can take 25 more damage, and heal 25 HP now.",
+  speed: "You walk 10% faster, and your dash and Mirror Shield return sooner.",
+  crit: "+10% crit chance. Critical hits hurt more and shots fly farther.",
+  heal: "Heal 45% of your health now.",
+  regen: (level) => `You heal ${((level + 1) * 0.8).toFixed(1)} HP every second.`,
   orbit: "A blade circles you, cuts enemies and stops their shots. +1 blade.",
   shield: (level) => `Blocks one hit for you every ${[12, 8, 5][Math.min(level, 2)]} seconds.`,
   iceShot: (level) => `Shots have a ${25 * (level + 1)}% chance to slow enemies down.`,

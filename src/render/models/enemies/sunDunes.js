@@ -172,16 +172,17 @@ export const SUNDUNES_ENEMIES = {
     );
   },
   sandScarab(accent, body, glow) {
-    // Golden scarab: split wing cases, horned head and six jointed legs that reach the sand
-    const SHELL = 0xe0a030;
+    // Lapis scarab with a gold head (blue stands out from the sand): split wing cases, horned head and six jointed legs that reach the sand
+    const SHELL = 0x2f62b8,
+      GOLD = 0xf0b23c;
     body.push(
       part(G_SPH, CHITIN_DARK, { x: -0.08, y: 0.36, sx: 0.94, sy: 0.36, sz: 0.78 }),
       ...[-1, 1].map((side) =>
         part(G_SPH, SHELL, { x: -0.14, y: 0.48, z: side * 0.17, rx: side * 0.12, sx: 0.92, sy: 0.58, sz: 0.46 }),
       ),
-      part(G_SPH, 0x2f8f80, { x: 0.3, y: 0.48, sx: 0.42, sy: 0.42, sz: 0.66 }),
+      part(G_SPH, GOLD, { x: 0.3, y: 0.48, sx: 0.42, sy: 0.42, sz: 0.66 }),
       part(G_SPH, CHITIN_DARK, { x: 0.56, y: 0.4, sx: 0.4, sy: 0.34, sz: 0.44 }),
-      part(G_CONE6, 0x2f8f80, { x: 0.78, y: 0.64, rz: -0.5, sx: 0.15, sy: 0.52, sz: 0.15 }),
+      part(G_CONE6, GOLD, { x: 0.78, y: 0.64, rz: -0.5, sx: 0.15, sy: 0.52, sz: 0.15 }),
       ...[-1, 1].flatMap((side) =>
         [0.3, 0, -0.32].flatMap((lx, i) => {
           const anim = [2, 0.36, lx, ((i + (side > 0 ? 1 : 0)) % 2) * Math.PI];
@@ -196,7 +197,7 @@ export const SUNDUNES_ENEMIES = {
               sz: 0.1,
               anim,
             }),
-            part(G_CONE6, 0x6a4a34, {
+            part(G_CONE6, CHITIN_DARK, {
               x: lx,
               y: 0.18,
               z: side * 0.66,
@@ -214,30 +215,30 @@ export const SUNDUNES_ENEMIES = {
     glow.push(part(G_OCT, 0xffffff, { x: -0.2, y: 0.78, sx: 0.3, sy: 0.08, sz: 0.16 }));
   },
   sunLancer(accent, body, glow) {
-    // Hovering sun knight: cream tabard, bronze helm with a crest, a blazing sun disc behind and twin levelled lances
-    const TABARD = 0xf0e0b8,
-      TEAL = 0x2f8f8a;
+    // Hovering sun knight: white tabard, teal mail and helm crest, a small sun disc behind and twin levelled lances
+    const TABARD = 0xf8f2e4,
+      TEAL = 0x1f7f8c;
     body.push(
       part(G_ROBE, TABARD, { y: 0.3, sx: 0.72, sy: 0.82, sz: 0.72, anim: [4, 0.62, 0, -0.7] }),
       part(G_TOR_SM, TEAL, { y: 0.38, rx: Math.PI / 2, sx: 0.7, sy: 0.7, sz: 0.7 }),
-      part(G_SPH, BRASS, { y: 1.0, sx: 0.58, sy: 0.46, sz: 0.64 }),
+      part(G_SPH, TEAL, { y: 1.0, sx: 0.58, sy: 0.46, sz: 0.64 }),
       part(G_SPH, BRASS, { y: 1.12, z: -0.36, sx: 0.36, sy: 0.32, sz: 0.34 }),
       part(G_SPH, BRASS, { y: 1.12, z: 0.36, sx: 0.36, sy: 0.32, sz: 0.34 }),
-      part(G_SPH, 0xd8963c, { x: 0.06, y: 1.42, sx: 0.5, sy: 0.54, sz: 0.5 }),
+      part(G_SPH, TEAL, { x: 0.06, y: 1.42, sx: 0.5, sy: 0.54, sz: 0.5 }),
       part(G_SPH, SOCKET, { x: 0.17, y: 1.41, sx: 0.36, sy: 0.24, sz: 0.4 }),
-      part(G_BEV, TEAL, { x: -0.04, y: 1.72, rz: 0.12, sx: 0.5, sy: 0.24, sz: 0.09 }),
+      part(G_BEV, 0xf4f0e4, { x: -0.04, y: 1.72, rz: 0.12, sx: 0.5, sy: 0.24, sz: 0.09 }),
       // Sun disc and rays
-      part(G_TOR_SM, BRASS, { x: -0.3, y: 1.3, ry: Math.PI / 2, sx: 0.94, sy: 0.94, sz: 0.94 }),
+      part(G_TOR_SM, BRASS, { x: -0.3, y: 1.3, ry: Math.PI / 2, sx: 0.72, sy: 0.72, sz: 0.72 }),
       ...Array.from({ length: 8 }, (_, i) => {
         const a = (i * TAU) / 8;
         return part(G_CONE6, 0xffc24a, {
           x: -0.3,
-          y: 1.3 + Math.cos(a) * 0.64,
-          z: Math.sin(a) * 0.64,
+          y: 1.3 + Math.cos(a) * 0.48,
+          z: Math.sin(a) * 0.48,
           rx: a,
-          sx: 0.13,
-          sy: 0.28,
-          sz: 0.13,
+          sx: 0.11,
+          sy: 0.2,
+          sz: 0.11,
         });
       }),
       ...[-1, 1].flatMap((side) => [
