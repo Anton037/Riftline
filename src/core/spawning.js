@@ -65,7 +65,9 @@ export function spawnEnemy(world, type, x, y, opts = {}) {
     };
   if (opts.champion) {
     enemy.champion = true;
-    enemy.maxHp = enemy.hp = hp * 2.2;
+    // the champion of a hunt is the whole fight, so a frail creature is made tougher there
+    const stout = world.stopKind === "hunt" ? Math.max(1, Math.sqrt(90 / enemyDefs[type].hp)) : 1;
+    enemy.maxHp = enemy.hp = hp * 2.2 * stout;
     enemy.r *= 1.3;
     enemy.speed *= 0.9;
     enemy.dmg *= 1.2;
@@ -373,13 +375,24 @@ export function updateMarkers(world, dt) {
   }
 }
 
+// A free spot in one direction from the Keeper, as far out as an ambush may spring
+function ringPoint(world, angle, r, reserved) {
+  const { arena, player } = world;
+  for (let dist = 9.5; dist >= 5.5; dist -= 0.8) {
+    const x = player.x + Math.cos(angle) * dist,
+      y = player.y + Math.sin(angle) * dist;
+    if (arena.clearForPlacement(x, y, r + 0.3, reserved)) return { x, y };
+  }
+  return null;
+}
+
 export function updateSpawns(world, dt) {
   if (world.planIdx >= world.plan.length && !world.bossPending && !world.boss && world.enemies.length <= 4) {
     world.stragglerT += dt;
     if (world.stragglerT > 6.5) for (let enemy of world.enemies) enemy.hunt = true;
   } else world.stragglerT = 0;
   if (world.bossPending && world.waveT > 1.6 && world.spawnBoss(world.bossPending)) world.bossPending = null;
-  if (world.championPending && world.waveT > 5 && !world.hold) {
+  if (world.championPending && world.waveT > (world.stopKind === "hunt" ? 1.4 : 5) && !world.hold) {
     if (world.queueEnemySpawn(world.championPending, { elite: true, champion: true, dur: 1.6 })) {
       world.championPending = null;
     }
@@ -402,13 +415,15 @@ export function updateSpawns(world, dt) {
     const member = group.members[i];
     const r = enemySpawnRadius(member);
     const spot =
-      arena.nearbyPoint(portal.x, portal.y, r + 0.4, 4.9, reserved, turn) ||
+      (group.ring
+        ? ringPoint(world, turn + i * 2.399, r, reserved)
+        : arena.nearbyPoint(portal.x, portal.y, r + 0.4, 4.9, reserved, turn)) ||
       arena.freePoint(rng, player.x, player.y, 8.5, r, reserved);
     if (!spot) break;
     reserved.push({ ...spot, r });
-    world.markers.push({ ...spot, ...member, t: 0, dur: 0.95, done: false });
+    world.markers.push({ ...spot, ...member, t: 0, dur: group.ring ? 1.35 : 0.95, done: false });
   }
-  if (i > first) world.emit("portal", { ...portal, n: i - first });
+  if (i > first && !group.ring) world.emit("portal", { ...portal, n: i - first });
   if (i === group.members.length) {
     world.planIdx++;
     world.groupT = group.gap;

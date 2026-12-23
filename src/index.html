@@ -120,7 +120,6 @@
             <div class="hud-meta">
               <span id="hudTimer" class="num">0:00</span>
               <span id="hudFoes" class="num" hidden></span>
-              <span id="hudAutoPill" class="auto-pill" hidden>AUTO</span>
             </div>
             <div id="combo" class="combo" hidden>
               <b id="comboN" class="num">×0</b><span class="combo-bar"><i id="comboBar"></i></span>
@@ -258,28 +257,9 @@
       </section>
 
       <!-- ====================================================== HOME -->
-      <div id="campSpots" class="camp-spots" hidden></div>
+      <!-- The menu is the camp itself: every button lies over a prop of the 3D scene (src/ui/camp-spots.js) -->
       <section id="home" class="screen">
-        <header class="topbar">
-          <div class="shard-chip big"><span class="shard-ico"></span><span id="bank" class="num">0</span></div>
-          <div class="spacer"></div>
-          <button id="updateReadyBtn" class="btn small buy" hidden>Update ready — reload</button>
-          <button
-            id="fullscreenBtn"
-            class="icon-btn fs-btn"
-            hidden
-            aria-label="Enter fullscreen"
-            aria-pressed="false"
-            title="Toggle fullscreen"
-          ></button>
-          <button
-            id="muteBtn"
-            class="icon-btn mute-btn"
-            aria-label="Toggle sound mute"
-            aria-pressed="false"
-            title="Mute or unmute (M)"
-          ></button>
-        </header>
+        <h1 class="logo">Riftline</h1>
         <div id="corruptBanner" class="alert-banner" hidden role="alert">
           <span><b>Previous save could not be read.</b> A raw backup was kept safe before starting fresh.</span>
           <div class="btn-row compact-row">
@@ -294,76 +274,68 @@
             run.</span
           >
         </div>
-        <div class="home-grid">
-          <div class="brand">
-            <h1 class="logo" data-text="Riftline">Riftline</h1>
-            <p class="tagline">Six Lands · Many Roads · Three Endings</p>
-            <p id="bestLine" class="best-line" hidden></p>
-          </div>
-          <div class="home-panel">
-            <div class="weapon-card panel">
-              <div class="wc-head">
-                <button
-                  id="wPrev"
-                  class="arrow"
-                  aria-label="Previous weapon"
-                  title="Previous weapon (←)"
-                  data-icon="back"
-                ></button>
-                <div class="wc-title">
-                  <div class="eyebrow">WEAPON <span id="wIndex"></span></div>
-                  <div id="wName" class="wc-name">Lantern Gun</div>
-                </div>
-                <button
-                  id="wNext"
-                  class="arrow flip"
-                  aria-label="Next weapon"
-                  title="Next weapon (→)"
-                  data-icon="back"
-                ></button>
-              </div>
-              <p id="wBlurb" class="wc-blurb"></p>
-              <div id="wTraits" class="wc-traits"></div>
-              <div id="wStats" class="wc-stats"></div>
-              <button id="wBuy" class="btn buy" hidden></button>
-            </div>
-            <div class="threat-row panel">
-              <button
-                id="tPrev"
-                class="arrow small"
-                aria-label="Lower difficulty"
-                title="Lower difficulty (Shift+←)"
-                data-icon="back"
-              ></button>
-              <div class="threat-mid">
-                <div id="tName" class="threat-name">Normal</div>
-                <div id="tDesc" class="threat-desc"></div>
-              </div>
-              <button
-                id="tNext"
-                class="arrow small flip"
-                aria-label="Higher difficulty"
-                title="Higher difficulty (Shift+→)"
-                data-icon="back"
-              ></button>
-            </div>
-            <button id="continueBtn" class="btn primary alt" hidden></button>
-            <p id="continueNote" class="note checkpoint-note" hidden>
-              Continue restarts the saved step from its beginning.
-            </p>
-            <button id="playBtn" class="btn primary">
-              <span id="playLabel">PLAY</span><small id="playLoadout" hidden></small>
-            </button>
-          </div>
-        </div>
-        <nav class="bottom-nav" aria-label="Primary">
-          <button data-go="workshop"><span data-icon="wrench"></span>Workshop</button>
-          <button data-go="records">
-            <span data-icon="trophy"></span>Journal<i id="recBadge" class="badge" hidden></i>
+        <nav id="campSpots" class="camp-spots" aria-label="Lantern Camp">
+          <button id="continueBtn" class="camp-spot at-gate" data-spot="gate" hidden>
+            <span class="camp-label"><b>Continue</b><small id="continueStage"></small></span>
           </button>
-          <button data-go="news"><span data-icon="info"></span>News<i id="newsBadge" class="badge" hidden></i></button>
-          <button data-go="settings"><span data-icon="gear"></span>Settings</button>
+          <button id="playBtn" class="camp-spot at-gate" data-spot="gate">
+            <span class="camp-label"><b id="playLabel">Play</b><small id="playLoadout"></small></span>
+          </button>
+          <button class="camp-spot" data-spot="rack" data-go="armory"><span class="camp-label">Weapons</span></button>
+          <button class="camp-spot" data-spot="candles" data-go="trial">
+            <span class="camp-label">Difficulty</span>
+          </button>
+          <button class="camp-spot" data-spot="bench" data-go="workshop">
+            <span class="camp-label"
+              >Workshop<small><span class="shard-ico"></span><span id="bank" class="num">0</span></small></span
+            >
+          </button>
+          <button class="camp-spot" data-spot="lectern" data-go="records">
+            <span class="camp-label">Journal<i id="recBadge" class="badge" hidden></i></span>
+          </button>
+          <button class="camp-spot" data-spot="shelf" data-go="bestiary">
+            <span class="camp-label">Bestiary</span>
+          </button>
+          <button class="camp-spot" data-spot="board" data-go="news">
+            <span class="camp-label"><span id="newsLabel">News</span><i id="newsBadge" class="badge" hidden></i></span>
+          </button>
+          <button class="camp-spot" data-spot="gramophone" data-go="settings">
+            <span class="camp-label">Settings</span>
+          </button>
         </nav>
+      </section>
+
+      <!-- ====================================================== THE WEAPON RACK, CLOSE UP -->
+      <section id="armory" class="screen closeup" hidden>
+        <header class="topbar">
+          <button class="icon-btn" data-back aria-label="Back" data-icon="back"></button>
+          <h2>Weapons</h2>
+          <div class="spacer"></div>
+          <div class="shard-chip big"><span class="shard-ico"></span><span class="num bankMirror">0</span></div>
+        </header>
+        <div id="armorySpots" class="camp-spots" role="group" aria-label="Weapons on the rack"></div>
+        <div class="closeup-card weapon-card panel" aria-live="polite">
+          <div id="wName" class="wc-name">Lantern Gun</div>
+          <p id="wBlurb" class="wc-blurb"></p>
+          <div id="wStats" class="wc-stats"></div>
+          <div id="wTraits" class="wc-traits"></div>
+          <button id="wBuy" class="btn buy" hidden></button>
+          <p id="wHeld" class="closeup-note"></p>
+        </div>
+      </section>
+
+      <!-- ====================================================== THE CANDLES, CLOSE UP -->
+      <section id="trial" class="screen closeup" hidden>
+        <header class="topbar">
+          <button class="icon-btn" data-back aria-label="Back" data-icon="back"></button>
+          <h2>Difficulty</h2>
+        </header>
+        <div id="trialSpots" class="camp-spots" role="group" aria-label="Difficulty candles"></div>
+        <div class="closeup-card panel" aria-live="polite">
+          <div id="tName" class="wc-name">Normal</div>
+          <p id="tDesc" class="wc-blurb"></p>
+          <p id="tHint" class="closeup-note"></p>
+        </div>
       </section>
 
       <!-- ====================================================== HOME (WORKSHOP) -->
@@ -447,8 +419,7 @@
           </div>
           <div id="recCodexPane" role="tabpanel" aria-labelledby="recCodexTab" tabindex="0" hidden>
             <div class="codex-subtabs" id="codexSubtabs" role="group" aria-label="Guide categories">
-              <button class="tab-btn on" data-codex-tab="areas" aria-pressed="true">Lands &amp; Hazards</button>
-              <button class="tab-btn" data-codex-tab="enemies" aria-pressed="false">Enemies &amp; Guardians</button>
+              <button class="tab-btn on" data-codex-tab="areas" aria-pressed="true">Lands &amp; Guardians</button>
               <button class="tab-btn" data-codex-tab="masterworks" aria-pressed="false">Master Crafts</button>
             </div>
             <div id="codexList" class="codex-grid"></div>
@@ -497,6 +468,8 @@
         <header class="topbar">
           <button class="icon-btn" data-back aria-label="Back" data-icon="back"></button>
           <h2>What's New</h2>
+          <div class="spacer"></div>
+          <button id="updateReadyBtn" class="btn small buy" hidden>Update ready, reload</button>
         </header>
         <div id="newsList" class="scroll settings-body"></div>
       </section>
@@ -705,7 +678,7 @@
               <div id="roadRift" class="rift-meter"></div>
             </div>
             <div id="roadMap" class="road-map-box"></div>
-            <p id="roadNote" class="story-text small road-note" hidden></p>
+            <p id="roadNote" class="story-text small road-note" aria-live="polite"></p>
             <div id="roadChoices" class="road-choices"></div>
           </article>
         </div>

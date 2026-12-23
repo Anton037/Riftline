@@ -11,6 +11,8 @@ import { buildEdgeDressing, buildMenuPlinth } from "./arena-dressing.js";
 import { getExteriorTemplate, cloneExteriorNode } from "./arena-exterior.js";
 import { createAurora, createLightShafts } from "./arena-atmosphere.js";
 
+const CAMP_ROOM = 11; // how far from the middle Lantern Camp reaches (render/camp-view.js)
+
 export class ArenaView {
   constructor(scene, engine = null) {
     this.scene = scene;
@@ -81,7 +83,8 @@ export class ArenaView {
       key: isMenu ? `${biome.id}:menu` : `${biome.id}:classic`,
       W: biome.W,
       H: biome.H,
-      obs: biome.obstacles,
+      // the menu's camp stands in the middle of the land: no cover grows through it
+      obs: isMenu ? biome.obstacles.filter((ob) => Math.hypot(ob.x, ob.y) > CAMP_ROOM) : biome.obstacles,
       deco: 0,
     };
     if (this.layKey === layout.key) return;

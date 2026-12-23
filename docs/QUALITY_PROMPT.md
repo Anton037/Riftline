@@ -39,6 +39,13 @@ sound and read as if the same person made it.
   or crystal would. Nothing is a black lump. Hazard colours stay on hazards.
 - Every land gets the same care: the same number of props, detail and accents as Blossom Meadow.
 
+### The Lantern Road
+
+- Two stops on offer never differ only in how hard they are. Each kind of fight asks for something else (break, catch,
+  hunt, light, hold, survive a ring), and each stop shows its danger and its pay before it is chosen.
+- A stop keeps its promise: a weapon craft is a choice of weapon crafts.
+- Goals are named by the land they stand in, and their targets are marked at the edge of the screen when out of view.
+
 ### Creatures, Guardians and weapons
 
 - A creature looks like its name at gameplay distance, has eyes, and stands out from its land's floor.
@@ -50,6 +57,9 @@ sound and read as if the same person made it.
 
 ### Camp
 
+- The camp is the main menu and its props are the only controls. What a prop looks like says what it opens; its label is
+  one or two words. Nothing flat is added to the home screen: a new feature needs a prop or belongs behind one.
+- The props show the save: owned weapons hang in colour, lit candles are the difficulty, a saved journey has a signpost.
 - The camp is the cover of the book: the fire flickers and has logs, the tent is cloth with depth, and the display
   stand is a piece of furniture and not a light source.
 

@@ -146,32 +146,93 @@ test("a wayside tinker can be walked to, sells a keepsake and survives a reload"
   assert.deepEqual(errors, []);
 });
 
-test("Lantern Camp labels open their pages and the Bestiary steps through creatures", { timeout }, async (t) => {
-  const { page, press, errors } = await openGame(t, "desktop");
-  await page.locator("#campSpots").waitFor();
-  // at least one camp label is on screen and opens what it stands for
-  await page.waitForFunction(() => [...document.querySelectorAll("#campSpots .camp-spot")].some((b) => !b.hidden));
-  await page.evaluate(() => window.__riftTest.game.ui.openBestiary("sparkMoth"));
-  await page.locator("#bestiary").waitFor();
-  assert.equal(await page.locator("#bestName").textContent(), "Not met yet");
-  await page.evaluate(() => (window.__riftTest.store.data.seen.tip_enemy_smallBug = true));
-  await page.keyboard.press("ArrowRight");
-  assert.equal(await page.locator("#bestName").textContent(), "Small Bug");
-  assert.ok(await page.evaluate(() => window.__riftTest.renderer.campView.specimen?.type === "smallBug"));
-  await press("#bestiary [data-back]");
-  await page.locator("#home").waitFor();
-  assert.equal(await page.locator("#campSpots").isHidden(), false);
-  const spot = page.locator('#campSpots [data-spot="news"]');
-  await page.evaluate(() => {
-    const b = document.querySelector('#campSpots [data-spot="news"]');
-    b.hidden = false;
-    b.style.transform = "translate(200px, 300px)";
-  });
-  await spot.click({ force: true });
-  await page.locator("#news").waitFor();
-  assert.equal(await page.locator("#campSpots").isHidden(), true);
-  assert.deepEqual(errors, []);
-});
+test(
+  "the menu is the camp: every prop has its button, the close-ups work and nothing overlaps",
+  { timeout },
+  async (t) => {
+    const { page, press, errors } = await openGame(t, "desktop");
+    const placed = () =>
+      page.waitForFunction(() => {
+        const { ui, renderer } = window.__riftTest;
+        const cam = renderer.menuCamera;
+        return cam.now && Object.keys(cam.goal).every((k) => cam.now[k] === cam.goal[k]) && ui.screen;
+      });
+    await placed();
+    const camp = await page.evaluate(() => {
+      const { renderer } = window.__riftTest;
+      const p = {};
+      return [...document.querySelectorAll("#home .camp-spot:not([hidden])")].map((btn) => {
+        const r = btn.getBoundingClientRect();
+        // the prop's own corners all lie under its button
+        const inside = renderer.campView.corners(btn.dataset.spot, []).every((c) => {
+          renderer.project(c.x, c.y, c.z, p);
+          return p.x > r.left - 2 && p.x < r.right + 2 && p.y > r.top - 2 && p.y < r.bottom + 2;
+        });
+        return {
+          spot: btn.dataset.spot,
+          inside,
+          onScreen: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
+        };
+      });
+    });
+    assert.deepEqual(camp.map((c) => c.spot).sort(), [
+      "bench",
+      "board",
+      "candles",
+      "gate",
+      "gramophone",
+      "lectern",
+      "rack",
+      "shelf",
+    ]);
+    assert.ok(
+      camp.every((c) => c.inside && c.onScreen),
+      JSON.stringify(camp),
+    );
+
+    // the rack: a weapon that is owned goes to the Keeper's hands, a locked one can be bought
+    await page.evaluate(() => {
+      const { store } = window.__riftTest;
+      store.data.shards = 5000;
+      store.data.threatMax = 2;
+    });
+    await press('#home [data-go="armory"]');
+    await placed();
+    await press('[data-weapon="starSpear"]');
+    assert.equal(await page.evaluate(() => window.__riftTest.store.data.weapon), "lanternGun");
+    await press("#wBuy");
+    assert.equal(await page.evaluate(() => window.__riftTest.store.data.weapon), "starSpear");
+    assert.equal(await page.locator('[data-weapon="starSpear"]').getAttribute("aria-pressed"), "true");
+    await press("#armory [data-back]");
+
+    // the candles: lighting the second lights both, tapping the last one again snuffs it, a locked one only explains
+    await press('#home [data-go="trial"]');
+    await placed();
+    const threat = () => page.evaluate(() => window.__riftTest.store.data.threat);
+    await press('[data-spot="candle:2"]');
+    assert.equal(await threat(), 2);
+    await press('[data-spot="candle:2"]');
+    assert.equal(await threat(), 1);
+    await press('[data-spot="candle:4"]');
+    assert.equal(await threat(), 1);
+    assert.match(await page.locator("#tHint").textContent(), /to light this candle/);
+    await press("#trial [data-back]");
+    assert.match(await page.locator("#playLoadout").textContent(), /Star Spear · Hard 1/);
+
+    await page.evaluate(() => window.__riftTest.game.ui.openBestiary("sparkMoth"));
+    await page.locator("#bestiary").waitFor();
+    assert.equal(await page.locator("#bestName").textContent(), "Not met yet");
+    await page.evaluate(() => (window.__riftTest.store.data.seen.tip_enemy_smallBug = true));
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await page.locator("#bestName").textContent(), "Small Bug");
+    await page.waitForFunction(() => window.__riftTest.renderer.campView.specimen?.type === "smallBug");
+    await page.keyboard.press("Escape");
+    await page.locator("#home").waitFor();
+    await press('#home [data-go="news"]');
+    await page.locator("#news").waitFor();
+    assert.deepEqual(errors, []);
+  },
+);
 
 test("a tablet can swipe through the build list during a reward choice", { timeout }, async (t) => {
   const { page, press, errors } = await openGame(t, true);
@@ -551,7 +612,6 @@ test("first-run desktop onboarding keeps keyboard and mouse prompts when a touch
   await page.waitForFunction(() => window.__riftTest.game.tut?.step === 1);
   await page.keyboard.up("KeyD");
   assert.equal(await page.evaluate(() => window.__riftTest.game.world.hold), false);
-  assert.equal(await page.locator("#hudAutoPill").isVisible(), false);
   assert.match(await page.locator("#coachText").textContent(), /Hold the left mouse button to aim and shoot/);
 
   await page.evaluate(() => {
@@ -583,11 +643,14 @@ test("a short phone can start with its equipped weapon while previewing locked g
     viewport: { width: 568, height: 320 },
     isolatedBrowser: true,
   });
-  await press("#wNext");
+  await press('#home [data-go="armory"]');
+  await press('[data-weapon="brassShotgun"]');
   assert.match(await page.locator("#wName").textContent(), /Brass Shotgun/);
   assert.equal(await page.locator("#wBuy").isDisabled(), true);
   assert.equal(await page.locator("#wBlurb").isVisible(), true);
   assert.match(await page.locator("#wBlurb").textContent(), /piercing pellets/);
+  assert.match(await page.locator("#wHeld").textContent(), /You carry the Lantern Gun/);
+  await press("#armory [data-back]");
   assert.match(await page.locator("#playLoadout").textContent(), /Lantern Gun/);
   assert.equal(await page.locator("#playBtn").isEnabled(), true);
   await press("#playBtn");
@@ -636,9 +699,12 @@ test("keyboard users can navigate the Journal and reach the save file picker", {
 test("the focused menu keeps workshop upgrades and milestone rewards working", { timeout }, async (t) => {
   // Start this flow outside the browser process used by the preceding offline and audio tests.
   const { page, press, errors } = await openGame(t, false, { isolatedBrowser: true });
-  assert.deepEqual(await page.locator(".bottom-nav [data-go]").evaluateAll((nodes) => nodes.map((n) => n.dataset.go)), [
+  assert.deepEqual(await page.locator("#home [data-go]").evaluateAll((nodes) => nodes.map((n) => n.dataset.go)), [
+    "armory",
+    "trial",
     "workshop",
     "records",
+    "bestiary",
     "news",
     "settings",
   ]);

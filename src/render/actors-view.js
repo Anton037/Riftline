@@ -1,3 +1,4 @@
+import { CAMP } from "./camp-view.js";
 import { particleCount } from "./particle-count.js";
 import { hexColor } from "./materials.js";
 import { biomeVariants, enemyDefs, eliteAffixes } from "../data/enemies.js";
@@ -124,7 +125,11 @@ export function drawMenuPlayer(renderer, dt) {
   hero.inspectT = inspect;
   hero.group.position.set(0, 0.085 + hero.setWalk(0, 0, 0, renderer.time), 0);
   hero.shield.visible = false;
-  const menuWorldAngle = -renderer.time * 0.32;
+  // the Keeper looks towards the camera, or over at whatever is being pointed at
+  const hot = CAMP[renderer.campView?.state.hot?.split(":")[0]],
+    look = hot ? Math.atan2(hot.z, hot.x) : Math.PI / 2 + 0.5 * Math.sin(renderer.time * 0.35);
+  const from = renderer._menuAim ?? look;
+  const menuWorldAngle = (renderer._menuAim = from + angleDiff(from, look) * dampFactor(6, dt));
   hero.base.rotation.set(0, -menuWorldAngle, 0);
   hero.aimAt(menuWorldAngle, dt, true);
   hero.updateDetails(renderer.time, dt, false, false, 0, false);

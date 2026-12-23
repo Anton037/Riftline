@@ -3,7 +3,7 @@
 import { enemyDefs, spawnWeights, heavyEnemies } from "../data/enemies.js";
 import { clamp, weightedPick } from "./util.js";
 import { weaponDefs } from "../data/weapons.js";
-import { rarityWeights, bossRarityWeights, upgradeList } from "../data/upgrades.js";
+import { rarityWeights, bossRarityWeights, upgradeList, craftFamily } from "../data/upgrades.js";
 import { RL_BIOME_INFO, WAVES_PER_BIOME, RUN_WAVES } from "../data/biomes.js";
 
 // Cards that do nothing for the active weapon are excluded from offers.
@@ -18,7 +18,18 @@ function deadForWeapon(id, weapon, owned) {
 }
 
 // Dampened rarity pool weighting so larger Rare/Epic pools never dilute individual card weights below Legendaries.
-function rollUpgradeOffer(rng, owned, wave, hpFrac, count, boss, exclude = [], weapon = null, banned = []) {
+function rollUpgradeOffer(
+  rng,
+  owned,
+  wave,
+  hpFrac,
+  count,
+  boss,
+  exclude = [],
+  weapon = null,
+  banned = [],
+  family = null,
+) {
   const pool = upgradeList.filter(
       (upgrade) =>
         !(
@@ -44,6 +55,8 @@ function rollUpgradeOffer(rng, owned, wave, hpFrac, count, boss, exclude = [], w
       if (exclude.includes(upgrade.id)) {
         weight *= 0.05;
       }
+      // A promised family fills the choice first; other crafts only step in once the family has nothing left
+      if (family && craftFamily(upgrade.id) === family) weight *= 1e6;
       // Square-root pool-size dampening prevents large Rare/Epic pools from dropping below Legendary per-card weight
       return weight / Math.sqrt(Math.max(1, countRarity(pool, upgrade.rarity)));
     },
@@ -180,7 +193,7 @@ function planWave(rng, wave, tm, boss, biomeId = null) {
     },
     counts = {},
     spawns = [],
-    eliteChance = wave >= WAVES_PER_BIOME + 1 ? Math.min(0.42, 0.035 + 0.004 * wave + tm.elite) : 0;
+    eliteChance = wave >= WAVES_PER_BIOME + 1 ? Math.min(0.42, 0.035 + 0.004 * wave + tm.elite) : tm.earlyElite || 0;
   let tries = 0;
   for (; budget >= 1 && spawns.length < maxSpawns && tries++ < 500;) {
     const fits = types.filter((type) => enemyDefs[type].cost <= budget && (counts[type] || 0) < (caps[type] ?? 999));
@@ -240,4 +253,13 @@ function planWave(rng, wave, tm, boss, biomeId = null) {
   return groups;
 }
 
-export { planWave, rollUpgradeOffer, set_RL_BIOME_CUR, rlEnemyFrom, rlBiomeLocalWave };
+// An ambush: the whole plan pressed into two rushes that spring up all around the Keeper (spawning.js `ring`)
+function ambushPlan(groups) {
+  const members = groups.flatMap((group) => group.members),
+    first = Math.ceil(members.length * 0.6);
+  return [members.slice(0, first), members.slice(first)]
+    .filter((part) => part.length)
+    .map((part) => ({ gap: 5.5, ring: true, members: part }));
+}
+
+export { planWave, ambushPlan, rollUpgradeOffer, set_RL_BIOME_CUR, rlEnemyFrom, rlBiomeLocalWave };

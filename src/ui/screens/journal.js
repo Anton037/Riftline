@@ -1,4 +1,4 @@
-import { enemyDefs, bossDefs, bossByBiome, RL_ENEMY_TIPS } from "../../data/enemies.js";
+import { enemyDefs, bossDefs, bossByBiome } from "../../data/enemies.js";
 import { threatLevels, milestones, MASTERY_TIERS } from "../../data/progression.js";
 import { formatTime, formatCount, rlAgo, GAME_VERSION } from "../../core/util.js";
 import { upgradesById, upgradeList } from "../../data/upgrades.js";
@@ -284,33 +284,9 @@ export function renderCodex(ui) {
             : kills
               ? `${kills} felled`
               : "Unbeaten";
-        return `<div class="codex-card"><div class="codex-head"><b>${escapeHtml(biome.name)}</b><span class="codex-tag">${escapeHtml(biome.tag || "Land")}</span></div><p>${escapeHtml(RL_BIOME_CARD[biome.id] || "")}</p><div class="codex-meta">Guardian: ${escapeHtml(boss ? boss.name : "\u2014")} \xB7 ${escapeHtml(medalText)}</div></div>`;
+        return `<div class="codex-card"><div class="codex-head"><b>${escapeHtml(biome.name)}</b><span class="codex-tag">${escapeHtml(biome.tag || "Land")}</span></div><p>${escapeHtml(RL_BIOME_CARD[biome.id] || "")}</p><div class="codex-meta">Guardian: ${escapeHtml(boss.name)}, ${escapeHtml(boss.title)} \xB7 ${escapeHtml(medalText)}</div></div>`;
       })
       .join("");
-  } else if (sub === "enemies") {
-    const bossCards = Object.entries(bossDefs)
-      .map(([id, b]) => {
-        const kills = save.stats.bosses?.[id] || 0,
-          medal = save.stats.medals?.[id],
-          meta = medal
-            ? `${kills} felled \xB7 Best ${MEDAL_NAMES[medal.medal]} (${medal.secs}s)`
-            : kills
-              ? `${kills} felled`
-              : "Awaiting challenge";
-        return `<div class="codex-card"><div class="codex-head"><b>${escapeHtml(b.name)}</b><span class="codex-tag">Guardian</span></div><p>${escapeHtml(b.title)}</p><div class="codex-meta">${escapeHtml(meta)}</div></div>`;
-      })
-      .join("");
-    const foeCards = Object.entries(enemyDefs)
-      .map(([id, e]) => {
-        const seen = !!save.seen["tip_enemy_" + id];
-        const tip = RL_ENEMY_TIPS[id] || "A creature the rift has troubled.";
-        const area = e.biome && biomeList.find((b) => b.id === e.biome)?.name;
-        return `<div class="codex-card${seen ? "" : " undiscovered"}"><div class="codex-head"><b>${escapeHtml(e.name)}</b><span class="codex-tag">${escapeHtml(area || "Enemy")}</span></div><p>${escapeHtml(tip)}</p><button class="btn small ghost codex-3d" data-bestiary="${id}">${seen ? "See it in camp" : "See its shape"}</button></div>`;
-      })
-      .join("");
-    box.innerHTML = bossCards + foeCards;
-    for (const btn of box.querySelectorAll("[data-bestiary]"))
-      ui.click(btn, () => ui.openBestiary(btn.dataset.bestiary));
   } else {
     const evos = upgradeList.filter((u) => u.evo);
     box.innerHTML = evos

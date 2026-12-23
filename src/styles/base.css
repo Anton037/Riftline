@@ -160,7 +160,7 @@ h2 {
 .screen.page h2,
 .center-col h2,
 .choose-head h2,
-.bestiary .topbar h2,
+:is(.closeup, .bestiary) .topbar h2,
 .over-title,
 .bn .big,
 .rotate-title,

@@ -17,6 +17,7 @@ import { HazardView } from "./hazards-view.js";
 import { AmbientLifeView } from "./ambient-life-view.js";
 import { WaysideView } from "./wayside-view.js";
 import { CampView } from "./camp-view.js";
+import { MenuCamera } from "./menu-camera.js";
 import { AttackView } from "./attacks-view.js";
 import { _addPool, _addCompactPool, _initPools, _initHeroLocator } from "./kit-pools.js";
 import { camDistance, updateCamera, project, groundAt, resetCamera, focusOn } from "./camera-rig.js";
@@ -94,7 +95,7 @@ const Renderer = class {
     this._flashCursor = 0;
     this.rlDarkK = 0;
     this.camInit = false;
-    this.menuA = 0.45;
+    this.menuCamera = new MenuCamera();
     this.shake = 0;
     this.kick = 0;
     this.kickA = 0;
@@ -227,7 +228,6 @@ const Renderer = class {
 
     this._needsResize = true;
     this.resize();
-    document.fonts?.ready.then(() => this.markHomeViewDirty());
   }
   _addPool(geo, mat, max, order = 1, opts = {}) {
     return _addPool(this, geo, mat, max, order, opts);
@@ -254,12 +254,7 @@ const Renderer = class {
     this._canvasRect = null;
   }
 
-  markHomeViewDirty() {
-    this.homeViewDirty = true;
-  }
-
   resize() {
-    this.markHomeViewDirty();
     this._needsResize = false;
     this._canvasRect = null;
     const w = this.canvas.clientWidth || window.innerWidth || 800;
@@ -280,7 +275,6 @@ const Renderer = class {
     this.engine.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    this._rlViewKey = "";
     return true;
   }
   camDistance() {
@@ -417,8 +411,8 @@ const Renderer = class {
     return consume(this, events, world, opts);
   }
 
-  updateCamera(dt, world, menu, home) {
-    return updateCamera(this, dt, world, menu, home);
+  updateCamera(dt, world, menu) {
+    return updateCamera(this, dt, world, menu);
   }
 
   frame(dt, world, opts = {}) {
@@ -452,7 +446,6 @@ const Renderer = class {
     this.scene.time = this.time;
     if (this.w <= 1 || this._needsResize) this.resize();
     const menu = !world || opts.menu;
-    this.viewSpot = menu ? opts.viewSpot || null : null;
     this.worldT = menu ? this.time : world.time;
 
     if (menu) {
@@ -462,7 +455,7 @@ const Renderer = class {
       this.setBiome(world.arena.biome, world.arena);
       this.ensurePlayer(world.weapon, false);
     }
-    this.updateCamera(dt, world, menu, opts.home);
+    this.updateCamera(dt, world, menu ? opts.view || { id: "home" } : null);
     updateGrade(this, dt, world, menu);
     if (!menu) {
       try {
@@ -496,6 +489,8 @@ const Renderer = class {
       this.drawMenuPlayer(dt);
       // the Bestiary puts a creature on the plinth in the Keeper's place
       this.campView.specimen = opts.specimen || null;
+      this.campView.view = opts.view?.id || "home";
+      if (opts.camp) Object.assign(this.campView.state, opts.camp);
       if (this.campView.specimen) this.player.group.visible = false;
     } else {
       this.drawWorld(dt, world);

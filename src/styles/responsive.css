@@ -8,47 +8,6 @@
   body.device-desktop .screen {
     padding-inline: clamp(28px, 5vw, 88px);
   }
-  body.device-desktop #home .home-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.28fr) minmax(300px, 440px);
-    grid-template-rows: auto;
-    align-content: center;
-    align-items: center;
-    width: 100%;
-    max-width: 1320px;
-    margin-inline: auto;
-    gap: clamp(24px, 5vw, 88px);
-  }
-  body.device-desktop #home .brand {
-    align-self: center;
-    justify-self: center;
-    text-align: center;
-    max-width: 720px;
-  }
-  body.device-desktop #home .logo {
-    font-size: clamp(54px, 7.6vw, 114px);
-  }
-  body.device-desktop #home .home-panel {
-    justify-self: end;
-    width: 100%;
-    max-width: 440px;
-    gap: 9px;
-  }
-  body.device-desktop #home .bottom-nav {
-    display: flex;
-    justify-content: flex-end;
-    border-top: 1px solid var(--line);
-    gap: 10px;
-    padding-top: 10px;
-    width: 100%;
-    max-width: 1320px;
-    margin-inline: auto;
-  }
-  body.device-desktop #home .bottom-nav button {
-    min-width: 116px;
-    min-height: 48px;
-    padding-inline: 14px;
-  }
 }
 body.device-desktop #settings > .topbar,
 body.device-desktop #settings > .settings-body {
@@ -77,86 +36,6 @@ body.device-desktop #settings > .settings-body {
   }
   body.device-desktop #pause .center-col {
     max-width: 480px;
-  }
-}
-
-/* Smooth desktop vertical scaling for short browser windows (no 2-col -> 1-col cliff) */
-@media (max-height: 680px) {
-  body.device-desktop #home {
-    gap: 8px;
-    padding-top: calc(var(--st) + 8px);
-    padding-bottom: calc(var(--sb) + 8px);
-  }
-  body.device-desktop #home .topbar {
-    padding-bottom: 5px;
-    min-height: 38px;
-  }
-  body.device-desktop #home .logo {
-    font-size: clamp(46px, 6.6vw, 84px);
-  }
-  body.device-desktop #home .tagline {
-    margin-top: 6px;
-  }
-  body.device-desktop #home .best-line {
-    margin-top: 4px;
-  }
-  body.device-desktop #home .home-panel {
-    gap: 7px;
-  }
-  body.device-desktop #home .weapon-card {
-    padding: 10px 12px;
-    gap: 6px;
-  }
-  body.device-desktop #home .wc-blurb {
-    display: block;
-    font-size: 12.5px;
-    line-height: 1.3;
-  }
-  body.device-desktop #home .btn.primary {
-    min-height: 46px;
-    font-size: 16px;
-  }
-  body.device-desktop #home .bottom-nav {
-    padding-top: 6px;
-  }
-  body.device-desktop #home .bottom-nav button {
-    min-height: 42px;
-    padding-block: 6px;
-  }
-}
-@media (max-height: 540px) {
-  body.device-desktop #home {
-    gap: 5px;
-    padding-top: calc(var(--st) + 5px);
-    padding-bottom: calc(var(--sb) + 5px);
-  }
-  body.device-desktop #home .topbar {
-    min-height: 34px;
-    padding-bottom: 3px;
-  }
-  body.device-desktop #home .logo {
-    font-size: clamp(38px, 5.6vw, 68px);
-  }
-  body.device-desktop #home .home-panel {
-    gap: 5px;
-  }
-  body.device-desktop #home .weapon-card {
-    padding: 7px 10px;
-    gap: 4px;
-  }
-  body.device-desktop #home .wc-stats {
-    padding-top: 5px;
-  }
-  body.device-desktop #home .threat-row {
-    padding: 4px;
-  }
-  body.device-desktop #home .btn.primary {
-    min-height: 40px;
-    font-size: 15px;
-  }
-  body.device-desktop #home .bottom-nav button {
-    min-height: 36px;
-    padding-block: 4px;
   }
 }
 
@@ -275,16 +154,6 @@ body.device-desktop #settings > .settings-body {
   }
 }
 
-/* ---- TABLET ---- */
-body.device-tablet.is-landscape #home .home-grid {
-  grid-template-columns: minmax(0, 1fr) minmax(340px, 460px);
-  grid-template-rows: 1fr;
-  align-items: center;
-  gap: 24px;
-}
-body.device-tablet.is-landscape #home .logo {
-  font-size: clamp(52px, 9vw, 88px);
-}
 body.device-tablet.is-landscape #hud .act {
   bottom: calc(var(--sb) + 14px);
 }
@@ -320,134 +189,6 @@ body.device-tablet.is-landscape #hud .act-btn {
 body.device-phone.is-landscape .screen {
   padding: calc(var(--st) + 7px) calc(var(--sr) + 10px) calc(var(--sb) + 7px) calc(var(--sl) + 10px);
   gap: 7px;
-}
-body.device-phone.is-landscape #home .topbar {
-  flex: 0 0 34px;
-  min-height: 34px;
-  padding-bottom: 4px;
-}
-body.device-phone.is-landscape #home .home-grid {
-  flex: 1 1 auto;
-  min-height: 0;
-  width: 100%;
-  grid-template-columns: minmax(0, 1fr) minmax(272px, 44vw);
-  grid-template-rows: minmax(0, 1fr);
-  gap: 12px;
-  align-items: stretch;
-}
-body.device-phone.is-landscape #home .brand {
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-  padding: 0 6px;
-}
-body.device-phone.is-landscape #home .logo {
-  font-size: clamp(38px, 10vw, 68px);
-}
-body.device-phone.is-landscape #home .tagline {
-  font-size: 10px;
-  margin-top: 6px;
-}
-body.device-phone.is-landscape #home .best-line {
-  font-size: 11px;
-  margin-top: 5px;
-}
-body.device-phone.is-landscape #home .home-panel {
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  max-width: none;
-  align-self: center;
-  justify-self: stretch;
-  justify-content: center;
-  gap: 5px;
-}
-body.device-phone.is-landscape #home .weapon-card {
-  padding: 6px 8px 7px;
-  gap: 4px;
-  flex: 0 0 auto;
-}
-body.device-phone.is-landscape #home .wc-head {
-  grid-template-columns: 34px 1fr 34px;
-}
-body.device-phone.is-landscape #home .wc-head .arrow {
-  width: 32px;
-  height: 32px;
-}
-body.device-phone.is-landscape #home .wc-name {
-  font-size: 18px;
-  margin-top: 2px;
-}
-body.device-phone.is-landscape #home .wc-blurb {
-  min-height: 0;
-  font-size: clamp(11px, 1.8vw, 13px);
-  line-height: 1.25;
-}
-body.device-phone.is-landscape #home .wc-stats {
-  gap: 5px;
-  padding-top: 4px;
-}
-body.device-phone.is-landscape #home .stat {
-  gap: 3px;
-}
-body.device-phone.is-landscape #home .stat .k {
-  font-size: 10px;
-}
-body.device-phone.is-landscape #home .stat .v {
-  font-size: 12px;
-}
-body.device-phone.is-landscape #home .segs i {
-  height: 3px;
-}
-body.device-phone.is-landscape #home .btn.buy {
-  min-height: 32px;
-  font-size: 12px;
-  padding-inline: 10px;
-}
-body.device-phone.is-landscape #home .threat-row {
-  padding: 3px;
-  grid-template-columns: 32px 1fr 32px;
-  min-height: 30px;
-}
-body.device-phone.is-landscape #home .threat-row .arrow {
-  width: 30px;
-  height: 30px;
-}
-body.device-phone.is-landscape #home .threat-name {
-  font-size: 12px;
-}
-body.device-phone.is-landscape #home .threat-desc {
-  font-size: 10.5px;
-}
-body.device-phone.is-landscape #home .btn.primary {
-  min-height: 42px;
-  font-size: 15px;
-}
-body.device-phone.is-landscape #home .btn.primary.alt {
-  min-height: 38px;
-  font-size: 14px;
-}
-body.device-phone.is-landscape #home .bottom-nav {
-  flex: 0 0 38px;
-  width: 100%;
-  max-width: none;
-  min-height: 38px;
-  margin: 0;
-  align-self: stretch;
-}
-body.device-phone.is-landscape #home .bottom-nav button {
-  min-height: 38px;
-  padding: 5px 3px;
-  gap: 2px;
-  font-size: 10px;
-}
-body.device-phone.is-landscape #home .bottom-nav button .ico {
-  width: 18px;
-  height: 18px;
 }
 
 /* The bottom centre of a short landscape is clear of the top readouts and actions. */
@@ -662,165 +403,10 @@ body.device-phone.is-landscape .hud-feedback {
 }
 
 @media (orientation: landscape) and (max-height: 400px) {
-  body.device-desktop #home {
-    gap: 4px;
-    padding: calc(var(--st) + 4px) calc(var(--sr) + 12px) calc(var(--sb) + 4px) calc(var(--sl) + 12px);
-  }
-  body.device-desktop #home .topbar {
-    min-height: 28px;
-    padding-bottom: 2px;
-  }
-  body.device-desktop #home .home-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(248px, 46vw);
-    grid-template-rows: minmax(0, 1fr);
-    gap: 10px;
-    align-items: center;
-  }
-  body.device-desktop #home .logo {
-    font-size: clamp(32px, 8vw, 48px);
-  }
-  body.device-desktop #home .tagline,
-  body.device-desktop #home .best-line {
-    display: none;
-  }
-  body.device-desktop #home .home-panel {
-    gap: 3px;
-  }
-  body.device-desktop #home .weapon-card {
-    padding: 4px 6px 5px;
-    gap: 3px;
-  }
-  body.device-desktop #home .wc-head {
-    grid-template-columns: 30px 1fr 30px;
-  }
-  body.device-desktop #home .wc-head .arrow {
-    width: 28px;
-    height: 28px;
-  }
-  body.device-desktop #home .wc-name {
-    font-size: 16px;
-  }
-  body.device-desktop #home .wc-stats {
-    gap: 4px;
-    padding-top: 3px;
-  }
-  body.device-desktop #home .threat-row {
-    min-height: 28px;
-    padding: 2px;
-  }
-  body.device-desktop #home .threat-row .arrow {
-    width: 27px;
-    height: 27px;
-  }
-  body.device-desktop #home .btn.primary {
-    min-height: 36px;
-    font-size: 14px;
-  }
-  body.device-desktop #home .btn.primary.alt {
-    min-height: 32px;
-    font-size: 13px;
-  }
-  body.device-desktop #home .bottom-nav {
-    padding-top: 4px;
-    gap: 6px;
-  }
-  body.device-desktop #home .bottom-nav button {
-    min-height: 32px;
-    min-width: 0;
-    padding: 4px 6px;
-    font-size: 10px;
-  }
-  body.device-desktop #home .bottom-nav button .ico {
-    width: 16px;
-    height: 16px;
-  }
-
   body.device-phone.is-landscape .screen {
     gap: 5px;
   }
-  body.device-phone.is-landscape #home {
-    padding-top: calc(var(--st) + 4px);
-    padding-bottom: calc(var(--sb) + 4px);
-  }
-  body.device-phone.is-landscape #home .topbar {
-    flex-basis: 30px;
-    min-height: 30px;
-  }
-  /* the 38 px icon buttons stuck out of the 30 px top bar (2 px above the screen edge) */
-  body.device-phone.is-landscape #home .topbar .icon-btn {
-    width: 30px;
-    height: 30px;
-    min-height: 30px;
-  }
-  body.device-phone.is-landscape #home .home-grid {
-    gap: 8px;
-    grid-template-columns: minmax(0, 1fr) minmax(248px, 44vw);
-  }
-  body.device-phone.is-landscape #home .home-panel {
-    gap: 3px;
-  }
-  body.device-phone.is-landscape #home .weapon-card {
-    padding: 4px 6px 5px;
-    gap: 3px;
-  }
-  body.device-phone.is-landscape #home .wc-head {
-    grid-template-columns: 30px 1fr 30px;
-  }
-  body.device-phone.is-landscape #home .wc-head .arrow {
-    width: 28px;
-    height: 28px;
-  }
-  body.device-phone.is-landscape #home .wc-name {
-    font-size: 16px;
-  }
-  body.device-phone.is-landscape #home .wc-stats {
-    gap: 4px;
-  }
-  body.device-phone.is-landscape #home .stat .k {
-    font-size: 10px;
-  }
-  body.device-phone.is-landscape #home .stat .v {
-    font-size: 11px;
-  }
-  body.device-phone.is-landscape #home .btn.buy {
-    min-height: 29px;
-    font-size: 11px;
-  }
-  body.device-phone.is-landscape #home .threat-row {
-    min-height: 28px;
-    padding: 2px;
-  }
-  body.device-phone.is-landscape #home .threat-row .arrow {
-    width: 27px;
-    height: 27px;
-  }
-  body.device-phone.is-landscape #home .threat-name {
-    font-size: 11px;
-  }
-  body.device-phone.is-landscape #home .threat-desc {
-    font-size: 10px;
-  }
-  body.device-phone.is-landscape #home .btn.primary {
-    min-height: 38px;
-    font-size: 14px;
-  }
-  body.device-phone.is-landscape #home .btn.primary.alt {
-    min-height: 34px;
-    font-size: 13px;
-  }
-  body.device-phone.is-landscape #home .bottom-nav,
-  body.device-phone.is-landscape #home .bottom-nav button {
-    min-height: 36px;
-  }
-  body.device-phone.is-landscape #home .bottom-nav button {
-    padding-block: 4px;
-    font-size: 10px;
-  }
-  body.device-phone.is-landscape #home .bottom-nav button .ico {
-    width: 16px;
-    height: 16px;
-  }
+
   body.device-phone.is-landscape #hud .act-btn {
     width: clamp(50px, 16vh, 58px);
     height: clamp(50px, 16vh, 58px);
@@ -829,68 +415,6 @@ body.device-phone.is-landscape .hud-feedback {
   body.device-phone.is-landscape #hud .act-btn.gravityBell {
     width: clamp(44px, 14vh, 50px);
     height: clamp(44px, 14vh, 50px);
-  }
-
-  #home .home-grid {
-    overflow: hidden;
-  }
-  #home .home-panel {
-    display: grid;
-    grid-template-columns: minmax(134px, 1.2fr) minmax(0, 1fr);
-    align-items: center;
-    align-content: start;
-    max-height: 100%;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    touch-action: pan-y;
-  }
-  #home .weapon-card,
-  #home .threat-row,
-  #home #continueNote {
-    grid-column: 1 / -1;
-  }
-  #home #continueBtn {
-    grid-row: 3;
-    grid-column: 1;
-  }
-  #home #playBtn {
-    grid-row: 3;
-    grid-column: 2;
-  }
-  #home #continueBtn[hidden] ~ #playBtn {
-    grid-column: 1 / -1;
-  }
-}
-
-/* Ultra-short landscape (<= 360px) placed AFTER 400px/430px so it is never clobbered */
-@media (orientation: landscape) and (max-height: 360px) {
-  body.device-phone.is-landscape #home .topbar {
-    flex-basis: 28px;
-    min-height: 28px;
-  }
-  body.device-phone.is-landscape #home .logo {
-    font-size: clamp(32px, 10vw, 48px);
-  }
-  body.device-phone.is-landscape #home .tagline,
-  body.device-phone.is-landscape #home .best-line {
-    display: none;
-  }
-  body.device-phone.is-landscape #home .weapon-card {
-    padding: 4px 6px 5px;
-  }
-  body.device-phone.is-landscape #home .home-panel {
-    gap: 3px;
-  }
-  body.device-phone.is-landscape #home .btn.primary {
-    min-height: 36px;
-  }
-  body.device-phone.is-landscape #home .btn.primary.alt {
-    min-height: 32px;
-  }
-  body.device-phone.is-landscape #home .bottom-nav,
-  body.device-phone.is-landscape #home .bottom-nav button {
-    flex-basis: 32px;
-    min-height: 32px;
   }
 }
 
@@ -905,7 +429,6 @@ body.device-phone.is-landscape .hud-feedback {
   .btn,
   .icon-btn,
   .arrow,
-  .bottom-nav button,
   .act-btn,
   .card,
   .toast,
@@ -943,8 +466,6 @@ body.device-phone.is-landscape .hud-feedback {
 
 @media (forced-colors: active) {
   .panel,
-  .weapon-card,
-  .threat-row,
   .set-group,
   .row,
   .dialog,

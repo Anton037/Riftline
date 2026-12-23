@@ -30,8 +30,8 @@ import { worldMaterial, emissiveMaterial, aegisMaterial } from "../materials.js"
 import { mergeGeometries, sphere } from "../../engine/geometry.js";
 import { weaponDefs, weaponMount as mount } from "../../data/weapons.js";
 
-function buildWeaponRig(weapon, accentHex) {
-  const gun = new Node();
+// The parts of a weapon, pointing along +x: its fixed body and glow, and the part that moves with every shot
+function weaponParts(weapon, accentHex) {
   const bodyParts = [];
   const glowParts = [];
   const moverBody = [];
@@ -198,6 +198,23 @@ function buildWeaponRig(weapon, accentHex) {
 
       break;
   }
+
+  return { bodyParts, glowParts, moverBody, moverGlow, moverPivot, moverKind };
+}
+
+// A weapon as it hangs on the camp's rack (render/camp-view.js): one still mesh each for its body and its glow
+export function weaponDisplay(weapon, accentHex) {
+  const { bodyParts, glowParts, moverBody, moverGlow, moverPivot } = weaponParts(weapon, accentHex);
+  const set = (geo) => geo.clone().translate(...moverPivot);
+  return {
+    body: mergeGeometries([...bodyParts, ...moverBody.map(set)]),
+    glow: mergeGeometries([...glowParts, ...moverGlow.map(set)]),
+  };
+}
+
+function buildWeaponRig(weapon, accentHex) {
+  const gun = new Node();
+  const { bodyParts, glowParts, moverBody, moverGlow, moverPivot, moverKind } = weaponParts(weapon, accentHex);
 
   // Articulated right player sleeve, brass cuff & gloved hand gripping the weapon stock
   bodyParts.push(

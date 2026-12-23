@@ -21,8 +21,6 @@ export function renderSettings(ui) {
   ui._setRangeFill?.(getById("setMusic"));
   if (getById("setSfxV")) getById("setSfxV").textContent = Math.round(settings.sfx * 100) + "%";
   if (getById("setMusicV")) getById("setMusicV").textContent = Math.round(settings.music * 100) + "%";
-  const upBtn = getById("updateReadyBtn");
-  if (upBtn) upBtn.hidden = !ui.g.pendingUpdate;
   for (let btn of getById("setFrameRate").querySelectorAll("button")) {
     const active = +btn.dataset.v === settings.frameRate;
     btn.classList.toggle("on", active);

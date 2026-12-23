@@ -8,6 +8,25 @@ import { touchInput } from "./input.js";
 import { logError } from "../core/error-log.js";
 import { stopInfo } from "./screens/road.js";
 import { LAND_GOALS, GUARDIAN_MEMORY, STOP_KINDS } from "../data/road.js";
+import { KEEPSAKES } from "../data/keepsakes.js";
+
+// What to do in each fight of the road, under its name as it begins, and what its end means
+const STOP_HINT = {
+  ambush: () => "They come from every side",
+  hunt: () => "Fell the champion",
+  nests: (goal) => (goal.type === "mineCart" ? "Break all three carts" : "Break all three to stop the swarm"),
+  gather: () => "Run down ten of them",
+  lamps: () => "Stand by each lantern to light it",
+  hold: (goal) => `Hold out for ${goal.secs} seconds`,
+  rift: () => "Tougher enemies, finer crafts",
+};
+const GOAL_END = {
+  lamps: "The rift here closes",
+  hold: "The land falls quiet",
+  nests: "Nothing more crawls out",
+  gather: "Every light is safe",
+  hunt: "The rest of the pack flees",
+};
 
 const LOCKED_ACTIONS = ["gravityBell", "fireBurst"];
 
@@ -113,26 +132,14 @@ export function createRunFeedback({ store, game, input, overlay, renderer, sound
             if (newBiome) renderer.clearTransient();
             renderer.resetCamera();
           }
-          // the stop's own name: a skirmish, a rift-touched fight, the land's goal or the Guardian
+          // the stop's own name, and what to do there
           const stop = stopInfo(ev.stop || "fight", biome.id);
-          const goal = LAND_GOALS[biome.id]?.[ev.stop];
+          const hint = STOP_HINT[ev.stop]?.(LAND_GOALS[biome.id]?.[ev.stop]);
           ui.banner(
-            ev.boss ? stop.name : goal ? goal.name : ev.stop === "rift" ? "Rift-touched" : stop.name,
-            ev.boss
-              ? "Guardian"
-              : newBiome
-                ? rlBiomeTitle(biome)
-                : goal
-                  ? ev.stop === "lamps"
-                    ? "Stand by each lantern to light it"
-                    : `Hold out for ${goal.secs} seconds`
-                  : ev.stop === "rift"
-                    ? "Tougher foes, better rewards"
-                    : world.endless
-                      ? "Endless"
-                      : "",
+            stop.name,
+            ev.boss ? "Guardian" : newBiome ? rlBiomeTitle(biome) : hint || (world.endless ? "Endless" : ""),
             ev.boss ? "boss" : ev.stop === "rift" ? "warn" : "",
-            ev.boss ? 3e3 : goal ? 2.8e3 : 2e3,
+            ev.boss ? 3e3 : hint ? 2.8e3 : 2e3,
           );
           if (!ev.boss && world.arena.ice.length) {
             showTipOnce("ice", "Snow Ridge: the floor is icy and slippery \u2014 enemies slide on it too.");
@@ -192,20 +199,21 @@ export function createRunFeedback({ store, game, input, overlay, renderer, sound
         case "lampLit":
           ui.banner(`Lantern ${ev.n} of ${ev.of}`, ev.n === ev.of ? "" : "Find the next one", "good", 1300);
           break;
+        case "nestBroken":
+          if (ev.n < ev.of) ui.banner(`${ev.n} of ${ev.of} broken`, "", "good", 1200);
+          break;
         case "goalDone":
-          ui.banner(
-            "Goal complete",
-            ev.kind === "lamps" ? "The rift here closes" : "The land falls quiet",
-            "good",
-            2200,
-          );
+          ui.banner(stopInfo(ev.kind, ev.land).name, GOAL_END[ev.kind], "good", 2200);
           game.slowMo = Math.max(game.slowMo, 0.6);
           break;
         case "treasure":
           ui.toast(`A forgotten cache: +${ev.shards} shards. Choose a craft from it.`, "gold", 3600);
           break;
-        case "riftReward":
-          ui.toast(`Rift-touched spoils: +${ev.shards} shards`, "gold", 2600);
+        case "spoils":
+          ui.toast(`As the map promised: +${ev.shards} shards`, "gold", 2600);
+          break;
+        case "charm":
+          ui.toast(`A keepsake of this land: ${KEEPSAKES[ev.id].name}`, "gold", 3600);
           break;
         case "gadgetDeny":
           ui.actionFlash("gravityBell", "deny");

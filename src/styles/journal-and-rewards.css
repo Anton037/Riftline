@@ -1,6 +1,4 @@
 /* Gilded storybook corner accents on primary cards & bottom nav */
-.weapon-card,
-.threat-row,
 .news-card,
 .codex-card,
 .alert-banner {
@@ -53,16 +51,6 @@ body.device-desktop .act {
   font: 600 10.5px/1.1 var(--display);
   letter-spacing: 0.08em;
   color: rgba(242, 232, 212, 0.8);
-}
-.auto-pill {
-  padding: 1px 5px;
-  border-radius: var(--r-xs);
-  background: rgba(223, 186, 106, 0.14);
-  border: 1px solid rgba(223, 186, 106, 0.36);
-  font-size: 9px;
-  line-height: 1.25;
-  letter-spacing: 0.12em;
-  color: var(--amber);
 }
 .kbd-hint {
   display: none;
@@ -183,9 +171,6 @@ body.device-desktop .act {
   display: flex;
   flex-direction: column;
   gap: 5px;
-}
-.codex-card.undiscovered {
-  opacity: 0.65;
 }
 .codex-head {
   display: flex;
@@ -530,33 +515,4 @@ body.device-desktop .act {
   #choose .card > .cico {
     display: none;
   }
-}
-
-/* Mute & Fullscreen buttons on Home topbar */
-.mute-btn,
-.fs-btn {
-  min-width: 38px;
-  height: 38px;
-  padding: 0 10px;
-  border-radius: var(--r-md);
-  border: 1px solid var(--line2);
-  background: rgba(24, 18, 14, 0.8);
-  color: var(--text);
-  font: 600 12px/1 var(--display);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-}
-.mute-btn.muted {
-  border-color: rgba(228, 141, 123, 0.55);
-  color: #e48d7b;
-}
-.fs-btn.active {
-  border-color: rgba(228, 179, 108, 0.58);
-  color: var(--amber);
-}
-.fs-btn[hidden] {
-  display: none;
 }

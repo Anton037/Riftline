@@ -566,4 +566,22 @@ const upgradeList = [
 
 const upgradesById = Object.fromEntries(upgradeList.map((upgrade) => [upgrade.id, upgrade]));
 
-export { rarityWeights, bossRarityWeights, upgradeList, rarityNames, upgradesById };
+// Which family a craft belongs to, for the crafts a stop on the map promises (data/road.js STOP_REWARDS)
+const WARD_CRAFTS = ["hp", "heal", "shield", "regen", "shieldPulse", "healingDrops"],
+  ARTS_CRAFTS = [
+    "speed",
+    "orbit",
+    "shockDash",
+    "extraBells",
+    "wideBell",
+    "extraCharge",
+    "fireBell",
+    "dashBoost",
+    "bellWave",
+    "bellBoost",
+    "timeDash",
+    "helperWisps",
+  ];
+const craftFamily = (id) => (WARD_CRAFTS.includes(id) ? "ward" : ARTS_CRAFTS.includes(id) ? "arts" : "arms");
+
+export { craftFamily, rarityWeights, bossRarityWeights, upgradeList, rarityNames, upgradesById };

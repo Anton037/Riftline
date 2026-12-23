@@ -4,6 +4,17 @@
 export const NEWS_KEEP = 5;
 export const WHATS_NEW = [
   {
+    version: "7.0.0",
+    title: "The camp and the road",
+    items: [
+      "The main menu is now the camp itself: walk out through the gate, take a weapon from the rack, light candles for a harder journey, and open every other page from the thing it belongs to.",
+      "The Lantern Road has four new kinds of fight: ambushes, nests to break, champions to hunt and lost lights to catch, each told in the words of its land.",
+      "Every stop on the map shows its danger and what it pays, such as a weapon craft, a health craft or a keepsake, so you can plan a route. Tap a later stop to read about it.",
+      "Marks at the edge of the screen point to lanterns, nests and lights that are out of view.",
+      "Fullscreen on phones is in Settings now, and comes back by itself on your next journey. The Guide's creature list has moved to the Bestiary shelf.",
+    ],
+  },
+  {
     version: "6.3.0",
     title: "One storybook",
     items: [
@@ -45,17 +56,6 @@ export const WHATS_NEW = [
       "After each Guardian falls, choose: rekindle its flame or take its power. The rift grows or calms with your choices and the lands remember them.",
       "Three endings, hidden shrines, treasure caches and mystery stops unlock over many journeys; the storybook keeps every ending you find.",
       "Rift-touched lands glow violet with drifting motes, and the road ahead adapts to the Guardians you calmed.",
-    ],
-  },
-  {
-    version: "5.19.0",
-    title: "The Keeper's tale",
-    items: [
-      "Riftline now tells its story: a storybook prologue, a page for each fallen Guardian with a map of the road ahead, and a real ending with credits.",
-      "The Roadside Forge is gone. Instead, once per area a tinker's cart, a wishing shrine or a lantern sprite may wait by the road with keepsakes, rest or a spark.",
-      "Twelve keepsakes, two from each land, give lasting bonuses for the run; shrine wishes always come at a price.",
-      "The home screen is now Lantern Camp: a campfire, tent, weapon rack and bench, with glowing labels that open the Workshop, Journal, News and the new 3D Bestiary.",
-      "Glowing lanterns, braziers and crystals in the arenas now truly light the Keeper and enemies passing by, and ease off on devices that need the speed.",
     ],
   },
 ];

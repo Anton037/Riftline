@@ -1,132 +1,141 @@
-// Lantern Camp on the home screen (render/camp-view.js): little lantern labels float over the camp's props and open
-// what each one stands for (the bench opens the Workshop, the lectern the Journal, the notice board the News, the jar
-// shelf the Bestiary, the weapon rack the next weapon). And the Bestiary page itself: one creature at a time stands
-// on the Keeper's plinth and turns slowly; creatures not met yet show only as a dark shape.
-import { CAMP_SPOTS } from "../render/camp-view.js";
-import { enemyDefs, RL_ENEMY_TIPS } from "../data/enemies.js";
-import { weaponOrder } from "../data/weapons.js";
-import { biomeList } from "../data/biomes.js";
+// Lantern Camp's buttons. The main menu has no panels: each button is a real, focusable control that lies exactly over
+// a prop of the 3D camp (render/camp-view.js) with only a small label of its own, so the prop itself is what is
+// pressed. Pointing at one lifts and lights the prop. The rack and the candles have a close-up each, where every
+// weapon and every candle is a button in the same way. Without 3D graphics the same buttons line up as a plain list.
+import { weaponOrder, weaponDefs } from "../data/weapons.js";
+import { threatLevels } from "../data/progression.js";
 import { escapeHtml, getById } from "./dom.js";
 
-const BESTIARY = Object.keys(enemyDefs).filter((id) => !enemyDefs[id].boss);
-const _p = { x: 0, y: 0, vis: false };
+const CAMP_SCREENS = ["home", "armory", "trial", "bestiary"];
+export const onCampScreen = (ui) => CAMP_SCREENS.includes(ui.screen);
+
+const MIN_SIZE = 44;
+let hot = null, // the prop, weapon or candle pointed at or focused
+  rect = null, // the free part of the screen the camp is framed in, measured again when dirty
+  placed = ""; // the picture the buttons were last placed for
+
+export function campDirty() {
+  rect = null;
+  placed = "";
+}
 
 export function bindCamp(ui) {
-  const box = getById("campSpots");
-  if (box) {
-    box.innerHTML = CAMP_SPOTS.map(
-      (s) =>
-        `<button class="camp-spot" data-spot="${s.id}" tabindex="-1" aria-hidden="true"><i></i><span>${escapeHtml(s.label)}</span></button>`,
-    ).join("");
-    for (const btn of box.querySelectorAll("[data-spot]")) {
-      const spot = CAMP_SPOTS.find((s) => s.id === btn.dataset.spot);
-      ui.click(btn, () => {
-        if (spot.go === "weapon") ui.stepWeapon(ui.viewWeapon >= weaponOrder.length - 1 ? -ui.viewWeapon : 1);
-        else if (spot.go === "bestiary") openBestiary(ui);
-        else ui.show(spot.go);
-      });
+  getById("armorySpots").innerHTML = weaponOrder
+    .map((id, i) => `<button class="camp-spot" data-spot="weapon:${i}" data-weapon="${id}"></button>`)
+    .join("");
+  getById("trialSpots").innerHTML = threatLevels
+    .slice(1)
+    .map((level) => `<button class="camp-spot" data-spot="candle:${level.lvl}">${escapeHtml(level.name)}</button>`)
+    .join("");
+  for (const btn of getById("armorySpots").children)
+    ui.click(btn, () => ui.pickWeapon(+btn.dataset.spot.split(":")[1]), { sound: false });
+  for (const btn of getById("trialSpots").children)
+    ui.click(btn, () => ui.pickThreat(+btn.dataset.spot.split(":")[1]), { sound: false });
+  for (const btn of document.querySelectorAll(".camp-spot")) {
+    const on = () => (hot = btn.dataset.spot),
+      off = () => {
+        if (hot === btn.dataset.spot) hot = null;
+      };
+    btn.addEventListener("pointerenter", on);
+    btn.addEventListener("pointerdown", on);
+    btn.addEventListener("focus", () => btn.matches(":focus-visible") && on());
+    for (const end of ["pointerleave", "pointercancel", "blur"]) btn.addEventListener(end, off);
+  }
+  window.addEventListener("resize", () => {
+    campDirty();
+    // out of sight until the next frame lays the buttons over the new picture
+    if (ui.g.renderer) document.body.classList.add("camp-moving");
+  });
+  document.fonts?.ready.then(campDirty);
+}
+
+// What the camp shows of the save (CampView.state)
+export function campState(ui) {
+  const { save } = ui;
+  return {
+    hot: onCampScreen(ui) ? hot : null,
+    weapon: weaponOrder.indexOf(save.weapon),
+    owned: weaponOrder.map((id) => !!save.weapons[id]),
+    candles: Math.min(ui.viewThreat ?? save.threat, save.threatMax),
+    saved: !!save.run,
+  };
+}
+
+// The view of the camp behind the open page, and the part of the screen that page leaves free for it
+export function campView(ui, renderer) {
+  // measured again whenever the picture has a new size: a frame can still run at the old one after a resize
+  if (!rect || rect.w !== renderer.w || rect.h !== renderer.h) {
+    const page = getById(ui.screen),
+      style = getComputedStyle(page),
+      zoom = uiZoom(),
+      side = (name) => (parseFloat(style[name]) || 0) * zoom,
+      card = page.querySelector(".closeup-card, .bestiary-card")?.getBoundingClientRect(),
+      top = page.querySelector(".topbar")?.getBoundingClientRect();
+    rect = {
+      w: renderer.w,
+      h: renderer.h,
+      l: side("paddingLeft"),
+      t: top ? top.bottom + 6 : side("paddingTop"),
+      r: renderer.w - side("paddingRight"),
+      // the labels hang a little below their props
+      b: renderer.h - side("paddingBottom") - (ui.screen === "home" ? 14 : 0),
+    };
+    if (card?.width) {
+      if (card.left > renderer.w * 0.4) rect.r = card.left - 14;
+      else rect.b = card.top - 14;
     }
   }
-  ui.click(getById("bestPrev"), () => stepBestiary(ui, -1));
-  ui.click(getById("bestNext"), () => stepBestiary(ui, 1));
+  return { id: ui.screen, rect };
 }
 
-// The rectangles of the home screen's own controls: a label is hidden while its point is under one of them
-let blockers = [],
-  blockersAt = -1;
-function measureBlockers() {
-  blockers = [...document.querySelectorAll("#home .home-panel, #home .bottom-nav, #home .topbar, #home .brand")]
-    .map((el) => el.getBoundingClientRect())
-    .filter((r) => r.width > 0);
-}
+const uiZoom = () => parseFloat(document.documentElement.style.getPropertyValue("--ui-zoom")) || 1;
+const corners = [],
+  p = { x: 0, y: 0, vis: false };
 
-// Called every home frame after the renderer has drawn: moves each label over its prop
-export function placeCampSpots(ui, renderer, now) {
-  const box = getById("campSpots");
-  if (!box || !renderer?.campView?.on) return;
-  if (now - blockersAt > 500 || blockersAt < 0) {
-    measureBlockers();
-    blockersAt = now;
-  }
-  const W = renderer.w,
-    H = renderer.h,
-    buttons = box.children;
-  for (let i = 0; i < CAMP_SPOTS.length; i++) {
-    const s = CAMP_SPOTS[i],
-      btn = buttons[i];
-    if (!btn) continue;
-    renderer.project(s.at[0], s.at[2], s.at[1], _p);
-    // The label stands above its point: its whole box must stay clear of the page's own words and buttons
-    const half = s.label.length * 4.8 + 16,
-      tall = 46;
-    let show = _p.vis && _p.x > 24 && _p.x < W - 24 && _p.y > 24 && _p.y < H - 24;
-    if (show)
-      for (const r of blockers)
-        if (_p.x > r.left - half && _p.x < r.right + half && _p.y > r.top - 6 && _p.y < r.bottom + tall) {
-          show = false;
-          break;
-        }
-    if (btn.hidden !== !show) btn.hidden = !show;
-    if (show) btn.style.transform = `translate(${Math.round(_p.x)}px, ${Math.round(_p.y)}px) translate(-50%, -100%)`;
+// Lays every button of the open camp screen over its prop. Called after each menu frame; it only works while the
+// picture moves or its size changes.
+export function placeCampSpots(ui, renderer) {
+  const picture = `${ui.screen},${renderer.w},${renderer.h},${renderer.menuCamera.moves},${ui.save.run ? 1 : 0}`;
+  if (picture === placed) return;
+  // a window that has just changed size is drawn at its old one until the renderer catches up
+  if (renderer.w !== renderer.canvas.clientWidth || renderer.h !== renderer.canvas.clientHeight) return;
+  placed = picture;
+  document.body.classList.remove("camp-moving");
+  const zoom = uiZoom();
+  for (const btn of getById(ui.screen).querySelectorAll(".camp-spot")) {
+    let l = Infinity,
+      t = Infinity,
+      r = -Infinity,
+      b = -Infinity;
+    for (const c of renderer.campView.corners(btn.dataset.spot, corners)) {
+      renderer.project(c.x, c.y, c.z, p);
+      l = Math.min(l, p.x);
+      r = Math.max(r, p.x);
+      t = Math.min(t, p.y);
+      b = Math.max(b, p.y);
+    }
+    // small props on small screens still get a full finger's width, but never into a neighbour's half of the gap
+    const w = Math.max(r - l, btn.dataset.spot.startsWith("candle") ? r - l : MIN_SIZE),
+      h = Math.max(b - t, MIN_SIZE);
+    btn.style.left = `${((l + r - w) / 2 / zoom).toFixed(1)}px`;
+    btn.style.top = `${((t + b - h) / 2 / zoom).toFixed(1)}px`;
+    btn.style.width = `${(w / zoom).toFixed(1)}px`;
+    btn.style.height = `${(h / zoom).toFixed(1)}px`;
   }
 }
 
-export function openBestiary(ui, id = null) {
-  const seen = ui.save.seen;
-  const first = BESTIARY.find((t) => seen["tip_enemy_" + t]) || BESTIARY[0];
-  ui.bestiaryId = id && enemyDefs[id] ? id : ui.bestiaryId || first;
-  ui.show("bestiary");
-}
-
-export function stepBestiary(ui, dir) {
-  const i = BESTIARY.indexOf(ui.bestiaryId);
-  ui.bestiaryId = BESTIARY[(i + dir + BESTIARY.length) % BESTIARY.length];
-  renderBestiary(ui);
-}
-
-// The creature the camp should show (main.js passes it to the renderer)
-export function bestiarySpecimen(ui) {
-  if (ui.screen !== "bestiary" || !ui.bestiaryId) return null;
-  return { type: ui.bestiaryId, hidden: !ui.save.seen["tip_enemy_" + ui.bestiaryId] };
-}
-
-export function renderBestiary(ui) {
-  const id = ui.bestiaryId,
-    def = enemyDefs[id];
-  if (!def) return;
-  const met = !!ui.save.seen["tip_enemy_" + id],
-    area = biomeList.find((b) => b.id === def.biome)?.name || "Every land",
-    metCount = BESTIARY.filter((t) => ui.save.seen["tip_enemy_" + t]).length;
-  getById("bestIndex").textContent = `${BESTIARY.indexOf(id) + 1} OF ${BESTIARY.length} · ${metCount} MET`;
-  getById("bestName").textContent = met ? def.name : "Not met yet";
-  getById("bestArea").textContent = met ? area : `Somewhere in ${area}`;
-  getById("bestTip").textContent = met
-    ? RL_ENEMY_TIPS[id] || ""
-    : "Its shape is all the Keeper knows. Meet it on the road to fill in this page.";
-  const bar = (v, max) => {
-    const n = Math.max(1, Math.min(8, Math.round((v / max) * 8)));
-    return `<span class="bars">${"<i class=on></i>".repeat(n)}${"<i></i>".repeat(8 - n)}</span>`;
-  };
-  getById("bestStats").innerHTML = met
-    ? `<div><b>Toughness</b>${bar(def.hp, 140)}</div><div><b>Speed</b>${bar(def.speed, 6)}</div><div><b>Bite</b>${bar(def.dmg || 0, 26)}</div>`
-    : "";
-}
-
-// Where the Bestiary's creature should stand on screen: in the middle of the space the card leaves free
-let spotAt = -1,
-  spot = null;
-export function bestiaryViewSpot(now) {
-  if (spot && now - spotAt < 400) return spot;
-  spotAt = now;
-  const card = document.querySelector("#bestiary .bestiary-card")?.getBoundingClientRect();
-  const top = document.querySelector("#bestiary .topbar")?.getBoundingClientRect();
-  const W = window.innerWidth,
-    H = window.innerHeight;
-  if (!card || card.width < 1) return (spot = null);
-  const topEdge = top ? top.bottom : 0;
-  spot =
-    card.left > W * 0.45
-      ? { x: card.left / 2, y: (topEdge + H) / 2 + 20 }
-      : { x: W / 2, y: topEdge + (card.top - topEdge) * 0.6 };
-  return spot;
+// The names screen readers and tooltips give the weapons and candles
+export function labelCampSpots(ui) {
+  const { save } = ui;
+  for (const btn of getById("armorySpots").children) {
+    const def = weaponDefs[btn.dataset.weapon],
+      owned = save.weapons[btn.dataset.weapon];
+    btn.setAttribute("aria-label", owned ? def.name : `${def.name}, locked, ${def.cost} shards`);
+    btn.setAttribute("aria-pressed", String(save.weapon === btn.dataset.weapon));
+  }
+  for (const btn of getById("trialSpots").children) {
+    const level = +btn.dataset.spot.split(":")[1];
+    btn.setAttribute("aria-label", threatLevels[level].name + (level > save.threatMax ? ", locked" : ""));
+    btn.setAttribute("aria-pressed", String(save.threat === level));
+  }
 }

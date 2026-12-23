@@ -17,7 +17,6 @@
 }
 .screen > *,
 .topbar > *,
-.home-grid > *,
 .set-row > *,
 .btn-row > *,
 .row > * {
@@ -48,8 +47,6 @@
 }
 
 .panel,
-.weapon-card,
-.threat-row,
 .set-group,
 .row,
 .dialog,
@@ -142,7 +139,6 @@ textarea::-webkit-scrollbar-thumb {
 
 .btn,
 .icon-btn,
-.bottom-nav button,
 .seg button,
 .arrow,
 .seg {
@@ -152,7 +148,6 @@ textarea::-webkit-scrollbar-thumb {
 }
 .btn,
 .icon-btn,
-.bottom-nav button,
 .arrow,
 .card {
   transition:
@@ -288,20 +283,11 @@ textarea::-webkit-scrollbar-thumb {
 .arrow[disabled] {
   opacity: 0.38;
 }
-:root.device-touch #home .arrow {
-  position: relative;
-}
-:root.device-touch #home .arrow::after {
-  content: "";
-  position: absolute;
-  inset: min(0px, calc((100% - 44px) / 2));
-}
 
 @media (hover: hover) and (pointer: fine) {
   .btn:hover:not([disabled]),
   .icon-btn:hover:not([disabled]),
   .arrow:hover:not([disabled]),
-  .bottom-nav button:hover,
   .card:hover:not(:disabled) {
     filter: brightness(1.09);
     border-color: var(--focus);
@@ -463,30 +449,4 @@ textarea::-webkit-scrollbar-thumb {
 }
 .pips i.on {
   background: var(--amber);
-}
-
-/* Home "Continue" button: the action on top, where the run stands below it */
-#continueBtn .cont-txt {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  line-height: 1.1;
-  text-align: left;
-}
-#continueBtn .cont-sub {
-  font-size: 0.72em;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  opacity: 0.85;
-}
-#continueBtn .cont-txt {
-  min-width: 0;
-  max-width: 100%;
-}
-#continueBtn .cont-sub {
-  max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }

@@ -821,7 +821,7 @@ test(
       () =>
         1 +
         [...document.querySelectorAll("#roadChoices [data-stop]")].findIndex((b) =>
-          /kind-(fight|rift)/.test(b.className),
+          /kind-(fight|ambush|hunt|nests|gather|lamps|hold|rift)/.test(b.className),
         ),
     );
     await page.keyboard.press(`Digit${fightKey}`);
@@ -906,7 +906,14 @@ test("multi-viewport landscape layout and WCAG AA contrast audit", { timeout: 60
   ];
   for (const [width, height] of viewports) {
     await page.setViewportSize({ width, height });
-    await page.waitForTimeout(80);
+    // the buttons follow the props once the 3D picture has its new size
+    await page.waitForFunction(
+      ([w, h]) => {
+        const { renderer } = window.__riftTest;
+        return renderer.w === w && renderer.h === h && !document.body.classList.contains("camp-moving");
+      },
+      [width, height],
+    );
     const res = await page.evaluate(() => ({
       needsRotate: document.body.classList.contains("needs-rotate"),
       audit: window.__riftLayoutAudit(),
@@ -919,29 +926,23 @@ test("multi-viewport landscape layout and WCAG AA contrast audit", { timeout: 60
     );
   }
   assert.equal(
-    await page.evaluate(() => document.getElementById("fullscreenBtn").hidden),
+    await page.evaluate(() => document.getElementById("fullscreenRow").hidden),
     true,
-    "Fullscreen button stays hidden on desktop",
+    "The fullscreen setting stays hidden on desktop",
   );
   assert.deepEqual(errors, []);
 });
 
 test(
-  "fullscreen button appears on Android-style touch browsers and hides when standalone",
+  "the fullscreen setting appears on Android-style touch browsers and hides when standalone",
   { timeout: 60000 },
   async (t) => {
     const { page, errors } = await openGame(t, "land");
     const visibleOnTouch = await page.evaluate(() => ({
       enabled: !!document.fullscreenEnabled,
-      btnHidden: document.getElementById("fullscreenBtn").hidden,
       rowHidden: document.getElementById("fullscreenRow").hidden,
     }));
     assert.equal(visibleOnTouch.enabled, true, "Chromium test runner exposes Fullscreen API");
-    assert.equal(
-      visibleOnTouch.btnHidden,
-      false,
-      "Home fullscreen button should show on fullscreen-capable touch devices",
-    );
     assert.equal(
       visibleOnTouch.rowHidden,
       false,

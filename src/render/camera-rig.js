@@ -11,38 +11,14 @@ const VIEW_SOUTH_TOUCH = 2.6;
 const VIEW_SOUTH_BOSS = 0.45;
 const touchView = () => typeof document !== "undefined" && document.documentElement.classList.contains("device-touch");
 
-const measureHomeViewSpot = () => {
-  const query = (sel) => document.querySelector(sel);
-  const brand = query("#home .brand");
-  const panel = query("#home .home-panel");
-  const top = query("#home .topbar");
-  const nav = query("#home .bottom-nav");
-  if (!brand || !panel || !top || !nav) return null;
-  const brandBox = brand.getBoundingClientRect();
-  const panelBox = panel.getBoundingClientRect();
-  if (brandBox.width < 1 || panelBox.width < 1) return null;
-  if (brandBox.right > panelBox.left) {
-    const gap = panelBox.top - brandBox.bottom;
-    if (gap < 28) return null;
-    return { x: (brandBox.left + brandBox.right) / 2, y: brandBox.bottom + gap * 0.5 };
-  }
-  const topEdge = top.getBoundingClientRect().bottom;
-  const navEdge = nav.getBoundingClientRect().top;
-  const above = brandBox.top - topEdge;
-  const below = navEdge - brandBox.bottom;
-  return {
-    x: (brandBox.left + brandBox.right) / 2,
-    y: above > below ? brandBox.top - Math.min(above * 0.48, 150) : brandBox.bottom + Math.min(below * 0.48, 165),
-  };
-};
-
 export function camDistance(renderer) {
   const aspect = renderer.w / Math.max(1, renderer.h);
   const portraitBoost = aspect < 1 ? 1.08 : aspect < 1.45 ? 1.02 : 1;
   return 18.0 * renderer.zoom * (renderer.camContextZoom || 1) * portraitBoost;
 }
 
-export function updateCamera(renderer, dt, world, menu, home) {
+// `menu` is the view of the camp to show ({id, rect}, render/menu-camera.js), or null in a run
+export function updateCamera(renderer, dt, world, menu) {
   const cam = renderer.camera;
   const motion = renderer.motion ?? 1;
   const tilt = renderer.w < renderer.h ? 1.02 : 0.95;
@@ -67,12 +43,7 @@ export function updateCamera(renderer, dt, world, menu, home) {
 
   const dist = renderer.camDistance();
   if (menu) {
-    renderer.menuA += dt * 0.14 * motion;
-    // close enough to sit in Lantern Camp (render/camp-view.js) with the Keeper
-    const radius = 12.6 * renderer.zoom;
-    const height = 8.4 * renderer.zoom;
-    cam.position.set(Math.sin(renderer.menuA) * radius, height, Math.cos(renderer.menuA) * radius);
-    cam.lookAt(0, 0.75, 0);
+    renderer.menuCamera.update(renderer, dt, menu);
   } else {
     const player = world.player;
     const arena = world.arena;
@@ -132,23 +103,7 @@ export function updateCamera(renderer, dt, world, menu, home) {
   basis.fy = el[9];
   basis.fz = el[10];
 
-  let want = null;
-  if (menu && home) {
-    if (renderer.homeViewDirty) {
-      renderer.homeViewSpot = measureHomeViewSpot();
-      renderer.homeViewDirty = false;
-    }
-    want = renderer.homeViewSpot;
-  } else if (menu && renderer.viewSpot) {
-    // another menu page that shows the camp (the Bestiary) says where its subject should sit on screen
-    want = renderer.viewSpot;
-  }
-  const key = want ? `${Math.round(want.x)},${Math.round(want.y)},${renderer.w},${renderer.h}` : "";
-  if (key === (renderer._rlViewKey || "")) return;
-  renderer._rlViewKey = key;
-  if (want)
-    cam.setViewOffset(renderer.w, renderer.h, renderer.w / 2 - want.x, renderer.h / 2 - want.y, renderer.w, renderer.h);
-  else cam.clearViewOffset();
+  if (!menu) cam.clearViewOffset();
 }
 
 export function project(renderer, x, y, z, out) {
@@ -190,8 +145,8 @@ export function resetCamera(renderer) {
   renderer._zoomPunch = 0;
   renderer.camContextZoom = 1;
   renderer.shake = 0;
-  renderer._rlViewKey = "";
   renderer.camera.clearViewOffset();
+  renderer.menuCamera?.reset();
 }
 
 export function focusOn(renderer, x, z) {

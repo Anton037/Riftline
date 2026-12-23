@@ -8,7 +8,15 @@ import { weaponDefs } from "../data/weapons.js";
 import { milestones, workshopModules } from "../data/progression.js";
 import { KEEPSAKES, MAX_KEEPSAKES, SHRINE_BURDENS, WAYSIDE_KINDS } from "../data/keepsakes.js";
 import { RUN_WAVES } from "../data/biomes.js";
-import { STOP_KINDS, DISCOVERIES, GUARDIAN_CHOICES, ENDINGS, RIFT_START, RIFT_MAX } from "../data/road.js";
+import {
+  STOP_KINDS,
+  STOP_REWARDS,
+  DISCOVERIES,
+  GUARDIAN_CHOICES,
+  ENDINGS,
+  RIFT_START,
+  RIFT_MAX,
+} from "../data/road.js";
 import { upgradeList, upgradesById } from "../data/upgrades.js";
 import { BOSS_CARD_CHANCE } from "./boss-cards.js";
 import { HUD_CONTROL_IDS, HUD_LIMITS } from "../data/hud.js";
@@ -129,6 +137,7 @@ const SAVE_KEY = "riftline.save.v1",
     sfx: 0.8,
     music: 0.45,
     autoFire: true,
+    fullscreen: false,
     assist: true,
     numbers: true,
     frameRate: 60,
@@ -338,7 +347,7 @@ function cleanRun(raw) {
     if (offer.length) {
       run.offer = offer;
       run.offerBoss = !!raw.offerBoss;
-      if (["rift", "treasure", "lamps", "hold", "fight"].includes(raw.offerKind)) run.offerKind = raw.offerKind;
+      if (own(STOP_KINDS, raw.offerKind)) run.offerKind = raw.offerKind;
       if (Number.isInteger(raw.offerRng) && raw.offerRng >= 0 && raw.offerRng <= 0xffffffff)
         run.offerRng = raw.offerRng;
     }
@@ -347,6 +356,7 @@ function cleanRun(raw) {
   // boons of this journey, and what was carried in from earlier journeys
   if (raw.atRoad === true) run.atRoad = true;
   if (own(STOP_KINDS, raw.stopKind)) run.stopKind = raw.stopKind;
+  if (own(STOP_REWARDS, raw.stopReward)) run.stopReward = raw.stopReward;
   run.rift = Math.floor(cleanNumber(raw.rift, RIFT_START, 0, RIFT_MAX));
   run.tinkerFriend = !!raw.tinkerFriend;
   run.found = cleanFound(raw.found);
