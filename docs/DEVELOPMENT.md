@@ -106,6 +106,18 @@ in `verification-output/`, `work/` or CI artifacts; they are excluded from sourc
 require hardware rendering, or `swiftshader` to reproduce software rendering. Software timings are
 not measurements of a phone's GPU.
 
+## Lantern Camp and Lantern Road
+
+The main menu has no panels. `src/render/camp-view.js` places the props (`CAMP`: position, turn and size box),
+`src/render/models/camp-props.js` builds them, and `src/render/menu-camera.js` stands as far away as it must for all of
+a view's points to fit the free part of the screen. `src/ui/camp-spots.js` then lays a real, focusable button over each
+prop by projecting its box. To add a prop, add it to `CAMP` and give it a `.camp-spot[data-spot]` button in
+`src/index.html`. The rack, the candles and the Bestiary are further views of the same scene.
+
+`src/data/road.js` lists every kind of stop, its danger, what it pays, and the texts each land gives its goals.
+`src/core/road.js` builds a land's map from the seed, `src/core/goals.js` runs the goal fights, and `offerFamily` in
+`src/core/world.js` keeps the promise a stop made about its crafts. `?dev` can start any kind of stop in any land.
+
 ## Release identity and offline updates
 
 `package.json` owns the product version and `riftline.build`. `build.js` substitutes these values into

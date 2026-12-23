@@ -19,7 +19,7 @@ import {
   PARCHMENT,
   IRON,
 } from "./models/kit.js";
-import { LAND_GOALS } from "../data/road.js";
+import { LAND_GOALS, LIGHT_SECS, LIGHT_RADIUS } from "../data/road.js";
 
 const LAMP_HEX = Object.fromEntries(Object.entries(LAND_GOALS).map(([land, g]) => [land, g.lamps.color]));
 const LAMP_COLORS = Object.fromEntries(
@@ -83,6 +83,9 @@ function lanternGeometry() {
   return mergeGeometries([part(G_LANTERN, IVORY, { sx: 0.36, sy: 0.4, sz: 0.36 })]);
 }
 
+// A lost light swells as it appears and gutters before it drifts off: 0 to 1
+const lightGlow = (light) => Math.min(1, light.t / 0.35, (LIGHT_SECS - light.t) / 1.6);
+
 export class WaysideView {
   constructor(renderer, Pool) {
     this.r = renderer;
@@ -103,11 +106,22 @@ export class WaysideView {
     this.lampLights = [0, 1, 2].map(() => ({ x: 0, y: 1.9, z: 0, r: 3, i: 0.9, col: { r: 1, g: 0.8, b: 0.45 } }));
   }
 
-  // The lit lanterns of a land goal (core/goals.js), for render/lighting.js: they glow once the Keeper lights them
+  // The lit lanterns and the lost lights of a land goal (core/goals.js), for render/lighting.js
   goalLights(world, out) {
     const goal = world?.state === "fight" || world?.state === "cleared" ? world.goal : null;
-    if (!goal || goal.kind !== "lamps") return;
+    if (!goal) return;
     const col = LAMP_COLORS[goal.land] || this.light.col;
+    goal.lights?.forEach((light, i) => {
+      if (i >= this.lampLights.length) return;
+      const l = this.lampLights[i];
+      l.x = light.x;
+      l.y = 1.3;
+      l.z = light.y;
+      l.r = 2.4;
+      l.i = 0.8 * lightGlow(light);
+      l.col = col;
+      out.push(l);
+    });
     goal.lamps.forEach((lamp, i) => {
       if (i >= this.lampLights.length || lamp.p <= 0.05) return;
       const l = this.lampLights[i];
@@ -224,7 +238,7 @@ export class WaysideView {
   }
 
   // A torn rift (data/road.js) shows in the land: violet rift-light motes drift up from the ground, more of them the
-  // wider it is open, and thick during a rift-touched fight
+  // wider it is open, and thick in a rift tear
   riftMotes(dt, world) {
     if (!world || (world.state !== "fight" && world.state !== "cleared")) return;
     const rate = Math.max(0, world.rift - 2) * 3 + (world.stopKind === "rift" ? 9 : 0);
@@ -250,12 +264,63 @@ export class WaysideView {
     }
   }
 
+  // Lost lights to run down: a bright drop of light that bobs and trails motes, over a ring as wide as its reach. The
+  // ring closes in as the light's time runs out.
+  drawLights(dt, goal) {
+    const r = this.r,
+      t = this.t,
+      hex = LAND_GOALS[goal.land].gather.color;
+    for (const light of goal.lights) {
+      const k = lightGlow(light),
+        phase = light.id * 9,
+        y = 1.05 + Math.sin(t * 2.6 + phase) * 0.2,
+        x = light.x + Math.sin(t * 1.3 + phase) * 0.18,
+        z = light.y + Math.cos(t * 1.1 + phase) * 0.18,
+        pulse = 1 + 0.1 * Math.sin(t * 7 + phase);
+      this.glow.colHex(
+        this.glow.yr(x, y, z, t * 1.8, 0.5 * k * pulse, 0.72 * k * pulse, 0.5 * k * pulse, 0, 0),
+        hex,
+        1.7,
+      );
+      r.discs.colHex(r.discs.y(light.x, 0.04, light.y, 0, 1.9 * k), hex, 0.36);
+      r.ringPool.colHex(
+        r.ringPool.y(light.x, 0.05, light.y, t * 0.6, LIGHT_RADIUS * (1.15 - (0.75 * light.t) / LIGHT_SECS)),
+        hex,
+        0.8 * k,
+      );
+      if (Math.random() < dt * 12)
+        r.emit(x, y, z, (Math.random() - 0.5) * 0.5, 0.5, (Math.random() - 0.5) * 0.5, 0.9, 0.08, hex, {
+          spark: true,
+          drag: 1.2,
+        });
+    }
+  }
+
+  // A nest to break: a slow double ring on the ground sets it apart from its living kin
+  drawNests(goal) {
+    const r = this.r,
+      t = this.t,
+      hex = LAMP_HEX[goal.land];
+    for (const nest of goal.nests) {
+      if (nest.broken) continue;
+      const pulse = 0.5 + 0.5 * Math.sin(t * 3 + nest.x);
+      r.ringPool.colHex(r.ringPool.y(nest.x, 0.05, nest.y, t * 0.4, 1.95), hex, 0.7);
+      r.ringPool.colHex(
+        r.ringPool.y(nest.x, 0.05, nest.y, -t * 0.3, 2.3 + 0.25 * pulse),
+        hex,
+        0.35 * (1 - pulse) + 0.1,
+      );
+    }
+  }
+
   // A lantern goal: three posts with dark lanterns that warm up while the Keeper stands close, a ring on the ground
   // that fills with the light, and a burst of sparks when one catches
   drawGoal(dt, world) {
     const goal = world?.state === "fight" || world?.state === "cleared" ? world.goal : null;
-    if (!goal || goal.kind !== "lamps") return;
+    if (!goal) return;
     this.t += dt;
+    if (goal.lights) this.drawLights(dt, goal);
+    if (goal.nests) this.drawNests(goal);
     const r = this.r,
       t = this.t,
       hex = LAMP_HEX[goal.land] || 0xffd98a;

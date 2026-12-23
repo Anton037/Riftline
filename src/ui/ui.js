@@ -10,6 +10,8 @@ import {
   renderWeapon,
   renderThreat,
   updatePlayState,
+  pickWeapon,
+  pickThreat,
   stepWeapon,
   stepThreat,
   buyWeapon,
@@ -50,13 +52,14 @@ import { showInterlude, hideInterlude, openStory, bindStorybook } from "./screen
 import { showWayside, hideWayside, showWaysideHint, hideWaysideHint, bindWayside } from "./screens/wayside.js";
 import { showRoad, hideRoad, bindRoad } from "./screens/road.js";
 import { stepLabel } from "../data/biomes.js";
-import { bindCamp, openBestiary, stepBestiary, renderBestiary } from "./camp-spots.js";
+import { bindCamp, campDirty } from "./camp-spots.js";
+import { bindBestiary, openBestiary, stepBestiary, renderBestiary } from "./screens/bestiary.js";
 
 function rlBiomeTitle(biome) {
   return biome.tag ? `${biome.name} \xB7 ${biome.tag}` : biome.name;
 }
 
-const menuScreens = ["home", "workshop", "records", "news", "settings", "bestiary"];
+const menuScreens = ["home", "armory", "trial", "workshop", "records", "news", "settings", "bestiary"];
 
 const GameUI = class {
   constructor(game) {
@@ -113,13 +116,15 @@ const GameUI = class {
   bind() {
     for (let el of document.querySelectorAll("[data-go]")) this.click(el, () => this.show(el.dataset.go));
     for (let el of document.querySelectorAll("[data-back]")) this.click(el, () => this.back());
-    this.click(getById("wPrev"), () => this.stepWeapon(-1));
-    this.click(getById("wNext"), () => this.stepWeapon(1));
-    this.click(getById("tPrev"), () => this.stepThreat(-1));
-    this.click(getById("tNext"), () => this.stepThreat(1));
     this.click(getById("wBuy"), () => this.buyWeapon());
-    this.click(getById("playBtn"), () => this.play());
-    this.click(getById("continueBtn"), () => this.g.startRun({ resume: true }));
+    this.click(getById("playBtn"), () => {
+      this.g.enterFullscreen?.();
+      this.play();
+    });
+    this.click(getById("continueBtn"), () => {
+      this.g.enterFullscreen?.();
+      this.g.startRun({ resume: true });
+    });
     const onPress = (el, action) => {
       el.addEventListener("pointerdown", (ev) => {
         if (!acceptsPointer(ev) || ev.button !== 0) return;
@@ -143,12 +148,10 @@ const GameUI = class {
       getById("choosePauseBtn").blur?.();
       this.g.pause();
     });
-    this.click(getById("muteBtn"), () => this.g.toggleMute?.());
-    this.click(getById("fullscreenBtn"), () => this.g.toggleFullscreen?.());
     this.click(getById("setFullscreenBtn"), () => this.g.toggleFullscreen?.());
     const onFullscreenChange = () => {
       this.syncFullscreenButton();
-      this.g.renderer?.markHomeViewDirty();
+      campDirty();
     };
     document.addEventListener("fullscreenchange", onFullscreenChange);
     document.addEventListener("webkitfullscreenchange", onFullscreenChange);
@@ -187,6 +190,7 @@ const GameUI = class {
     bindWayside(this);
     bindRoad(this);
     bindCamp(this);
+    bindBestiary(this);
     this.click(getById("claimAllBtn"), () => this.claimAll());
     const recordTabs = Array.from(getById("recTabs").querySelectorAll("[data-rec-tab]"));
     for (const [index, tabBtn] of recordTabs.entries()) {
@@ -392,40 +396,32 @@ const GameUI = class {
       pressedBackdrop = false;
     });
   }
-  syncMuteButton() {
-    const btn = getById("muteBtn");
-    if (!btn) return;
-    const muted = !!this.save.settings.muted || (this.save.settings.master ?? 1) <= 0;
-    btn.innerHTML = iconSvg(muted ? "volOff" : "volOn");
-    btn.classList.toggle("muted", muted);
-    btn.setAttribute("aria-pressed", String(muted));
-    btn.setAttribute("aria-label", muted ? "Unmute sound" : "Mute sound");
+  // A new version waits: the notice board says so, and its page has the button
+  syncUpdateReady() {
+    const ready = !!this.g.pendingUpdate;
+    getById("updateReadyBtn").hidden = !ready;
+    getById("newsLabel").textContent = ready ? "Update ready" : "News";
   }
-  syncFullscreenButton() {
-    const btn = getById("fullscreenBtn");
-    const row = getById("fullscreenRow");
-    const setBtn = getById("setFullscreenBtn");
+  // Phones and tablets in a browser can hide the browser's bars; an installed game has none
+  canFullscreen() {
     const root = document.documentElement;
-    const supported = Boolean(
+    const supported =
       touchInput &&
       (document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
-      (root?.requestFullscreen || root?.webkitRequestFullscreen),
-    );
+      (root.requestFullscreen || root.webkitRequestFullscreen);
+    const inPage = document.fullscreenElement || document.webkitFullscreenElement;
     const standalone =
-      Boolean(window.matchMedia?.("(display-mode: standalone)")?.matches) ||
-      Boolean(window.matchMedia?.("(display-mode: fullscreen)")?.matches) ||
-      Boolean(navigator.standalone);
-    const show = supported && !standalone;
+      !inPage &&
+      (window.matchMedia?.("(display-mode: standalone)")?.matches ||
+        window.matchMedia?.("(display-mode: fullscreen)")?.matches ||
+        navigator.standalone);
+    return Boolean(supported && !standalone);
+  }
+  syncFullscreenButton() {
+    const row = getById("fullscreenRow");
+    const setBtn = getById("setFullscreenBtn");
+    const show = this.canFullscreen();
     const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-    if (btn) {
-      btn.hidden = !show;
-      if (show) {
-        btn.innerHTML = iconSvg(active ? "fsExit" : "fsEnter");
-        btn.classList.toggle("active", active);
-        btn.setAttribute("aria-pressed", String(active));
-        btn.setAttribute("aria-label", active ? "Exit fullscreen" : "Enter fullscreen");
-      }
-    }
     if (row) row.hidden = !show;
     if (setBtn) {
       setBtn.textContent = active ? "Exit" : "Enter";
@@ -447,10 +443,9 @@ const GameUI = class {
     return !!el && el !== document.body && !!el.closest(".screen");
   }
   _show(screen) {
-    // The renderer re-measures the free space of the home screen for the hero preview
-    this.g.renderer?.markHomeViewDirty();
+    // each view of the camp is framed again for the space its page leaves free
+    campDirty();
     for (let id of menuScreens) getById(id).hidden = id !== screen;
-    getById("campSpots").hidden = screen !== "home";
     this.screen = screen;
     window.__riftUpdateDeviceProfile?.();
     if (menuScreens.includes(screen) && !this.rlFromPause) {
@@ -460,6 +455,8 @@ const GameUI = class {
       this.stack = [];
       this.renderHome();
     }
+    if (screen === "armory") renderWeapon(this);
+    if (screen === "trial") renderThreat(this);
     if (screen === "workshop") {
       this.renderWorkshop();
     }
@@ -494,7 +491,6 @@ const GameUI = class {
   }
   hideMenus() {
     for (let id of menuScreens) getById(id).hidden = true;
-    getById("campSpots").hidden = true;
     this.screen = "game";
   }
   renderHome() {
@@ -522,6 +518,14 @@ const GameUI = class {
   }
   updatePlayState() {
     return updatePlayState(this);
+  }
+
+  pickWeapon(index) {
+    return pickWeapon(this, index);
+  }
+
+  pickThreat(level) {
+    return pickThreat(this, level);
   }
 
   stepWeapon(dir) {

@@ -70,7 +70,7 @@ export function landIcon(id, x, y, s = 1) {
   }
 }
 
-function keeper(x, y, s = 1) {
+export function keeper(x, y, s = 1) {
   const S = (n) => n * s;
   // the Lantern Keeper: a bell-shaped cloak, a round face, a floppy pointed hat and a lantern held out on a staff
   return `<path d="M${x - S(11)} ${y} q${S(1)} ${S(-17)} ${S(6)} ${S(-22)} h${S(10)} q${S(5)} ${S(5)} ${S(6)} ${S(22)} z" fill="#4f7286" fill-opacity="0.65"/><path d="M${x - S(5)} ${y - S(22)} q${S(5)} ${S(4)} ${S(10)} 0" stroke="#b5532a"/><circle cx="${x}" cy="${y - S(26)}" r="${S(4.6)}" fill="#f1d6b8"/><circle cx="${x + S(1.6)}" cy="${y - S(26.5)}" r="${S(0.7)}" fill="${INK}" stroke="none"/><path d="M${x - S(9)} ${y - S(29)} q${S(9)} ${S(-3)} ${S(18)} 0 q${S(-6)} ${S(-3)} ${S(-7)} ${S(-6)} q${S(-1)} ${S(-6)} ${S(-6)} ${S(-10)} q${S(1)} ${S(7)} ${S(-2)} ${S(11)} q${S(-1)} ${S(3)} ${S(-3)} ${S(5)} z" fill="#3d5f72" fill-opacity="0.85"/><path d="M${x + S(6)} ${y - S(14)} l${S(13)} ${S(-10)}"/>${lantern(x + S(21), y - S(14), s * 0.55)}`;

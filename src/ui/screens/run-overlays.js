@@ -1,6 +1,7 @@
 import { enemyDefs, bossDefs, bossByBiome } from "../../data/enemies.js";
 import { biomeList, biomesById, stepLabel } from "../../data/biomes.js";
 import { stopInfo } from "./road.js";
+import { STOP_REWARDS } from "../../data/road.js";
 import { RL_BIOME_CARD, iconSvg, closePauseSettings } from "../presentation.js";
 import { getById, escapeHtml } from "../dom.js";
 import { clamp, formatCount, formatTime } from "../../core/util.js";
@@ -156,7 +157,9 @@ export function showChoose(ui, world) {
       : world.offerKind === "treasure"
         ? "A Forgotten Cache"
         : `${stepLabel(world.wave, world.endless)} Cleared`;
-  getById("chooseTitle").textContent = bossReward ? "Choose a Guardian Reward" : "Choose a Craft";
+  getById("chooseTitle").textContent = bossReward
+    ? "Choose a Guardian Reward"
+    : `Choose a ${STOP_REWARDS[world.offerFamily()]?.name || "craft"}`;
   getById("chooseFirstHint").hidden = bossReward || world.wave !== 1;
   let hpFrac = clamp(world.player.hp / world.stats.maxHp, 0, 1);
   getById("chooseHp").style.transform = `scaleX(${hpFrac})`;

@@ -6,12 +6,22 @@ import { threatMods } from "../data/progression.js";
 import { BOSS_CARD_CHANCE, resetBossCards, bossCardOffer, updateBossCards } from "./boss-cards.js";
 import { planBiomeRoute, RL_BIOME_INFO, biomesById, biomeList, WAVES_PER_BIOME, RUN_WAVES } from "../data/biomes.js";
 import { computeStats } from "./stats.js";
-import { applyKeepsakes, KEEPSAKES } from "../data/keepsakes.js";
+import { applyKeepsakes, KEEPSAKES, KEEPSAKE_IDS, MAX_KEEPSAKES } from "../data/keepsakes.js";
 import { waysideOffer, waysideSpot, answerWayside, TALK_RADIUS } from "./wayside.js";
 import { buildLandMap, nextChoices, revealMystery, rowOf, cycleOf, ROWS } from "./road.js";
-import { startGoal, updateGoal } from "./goals.js";
-import { STOP_KINDS, applyBoons, RIFT_START, RIFT_MAX, riftHpMul, GUARDIAN_CHOICES, GRUDGE_HP } from "../data/road.js";
-import { set_RL_BIOME_CUR, planWave, rlEnemyFrom, rlBiomeLocalWave, rollUpgradeOffer } from "./waves.js";
+import { startGoal, updateGoal, goalBudget } from "./goals.js";
+import {
+  STOP_KINDS,
+  STOP_REWARDS,
+  REWARD_FAMILIES,
+  applyBoons,
+  RIFT_START,
+  RIFT_MAX,
+  riftHpMul,
+  GUARDIAN_CHOICES,
+  GRUDGE_HP,
+} from "../data/road.js";
+import { set_RL_BIOME_CUR, planWave, ambushPlan, rlEnemyFrom, rlBiomeLocalWave, rollUpgradeOffer } from "./waves.js";
 import { buildLayout, Arena, SpatialHash } from "./arena.js";
 import { rlMutatorsFor } from "./mutators.js";
 import { endlessHpBoost } from "./difficulty.js";
@@ -233,6 +243,7 @@ const World = class {
         : null;
     this.roadMap = null;
     this.stopKind = snap && STOP_KINDS[snap.stopKind] ? snap.stopKind : "fight";
+    this.stopReward = snap && STOP_REWARDS[snap.stopReward] ? snap.stopReward : null;
     this.goal = null;
     this.guardianChoice = null;
     this.combo = 0;
@@ -450,17 +461,25 @@ const World = class {
       }
       this.champion = null;
       let champRng = makeRng(hashString(this.seed + ":champ:" + wave));
+      const stop = this.stopKind;
+      // A champion leads every hunt, and every rift tear once a land has shown its bigger creatures
       this.championPending =
-        !boss && wave >= 4 && rlBiomeLocalWave(wave) >= 4 && champRng.chance(0.4)
+        !boss && (stop === "hunt" || (stop === "rift" && rlBiomeLocalWave(wave) >= 4))
           ? this.championType(biome.id, wave, champRng)
           : null;
-      // A rift-touched fight brings more enemies and more elites
+      // A rift tear brings more enemies and more elites; a goal fight brings as many as its goal leaves room for
       const planTm =
-        this.stopKind === "rift"
-          ? { ...this.tm, budget: this.tm.budget * 1.3, elite: this.tm.elite + 0.2 + 0.03 * this.rift }
-          : this.tm;
+        stop === "rift"
+          ? {
+              ...this.tm,
+              budget: this.tm.budget * 1.3,
+              elite: this.tm.elite + 0.2 + 0.03 * this.rift,
+              earlyElite: 0.14,
+            }
+          : { ...this.tm, budget: this.tm.budget * (stop === "ambush" ? 0.85 : goalBudget(stop)) };
       this.planTm = planTm;
       this.plan = boss === "sandDragon" ? [] : planWave(this.rng, wave, planTm, !!boss, biome.id);
+      if (stop === "ambush" && !boss) this.plan = ambushPlan(this.plan);
       if (wave > 1 && wave <= RUN_WAVES && rlBiomeLocalWave(wave) === 1) {
         const local = RL_BIOME_INFO[biome.id]?.introEnemies;
         const opener = this.plan[0]?.members;
@@ -554,7 +573,8 @@ const World = class {
     // Champions always come strictly from the active biome's exclusive roster.
     const roster = RL_BIOME_INFO[biome]?.enemies || RL_BIOME_INFO.blossomMeadow.enemies;
     const unlocked = roster.filter((id) => enemyDefs[id] && rlEnemyFrom(id, biome, wave) <= wave);
-    const pool = unlocked.length ? unlocked : roster.filter((id) => enemyDefs[id]);
+    // only a creature that moves can be hunted
+    const pool = (unlocked.length ? unlocked : roster).filter((id) => enemyDefs[id]?.speed > 1);
     const preferred = pool.filter((id) => enemyDefs[id].cost >= 3);
     const choices = preferred.length ? preferred : pool;
     return choices.length ? rng.pick(choices) : roster[0];
@@ -640,6 +660,7 @@ const World = class {
     snap.boons = [...this.boons];
     snap.tinkerFriend = this.tinkerFriend;
     snap.stopKind = this.stopKind;
+    if (this.stopReward) snap.stopReward = this.stopReward;
     if (this.road)
       snap.road = {
         cycle: this.road.cycle,
@@ -747,6 +768,7 @@ const World = class {
         road.kinds.push(road.path.length === ROWS ? "guardian" : "fight");
       }
       this.stopKind = row === ROWS ? "guardian" : "fight";
+      this.stopReward = null;
     }
   }
   // The stops the Keeper can walk to next (indices in the next row of the land map)
@@ -766,11 +788,13 @@ const World = class {
       row = this.road.path.length,
       next = this.wave + 1;
     let kind = map.rows[row][index].kind;
-    if (kind === "mystery") kind = revealMystery(this.seed, this.road.cycle, row + 1, this.found);
+    const mystery = kind === "mystery";
+    if (mystery) kind = revealMystery(this.seed, this.road.cycle, row + 1, this.found);
     this.road.path.push(index);
     this.road.kinds.push(kind);
     this.stopKind = kind;
-    this.emit("stop", { kind, mystery: map.rows[row][index].kind === "mystery" });
+    this.stopReward = mystery ? (kind === "rift" ? "fine" : null) : map.rows[row][index].reward || null;
+    this.emit("stop", { kind, mystery });
     if (STOP_KINDS[kind].fight) {
       this.startWave(next);
       return true;
@@ -779,6 +803,27 @@ const World = class {
     if (kind === "treasure") this.openTreasure();
     else this.openWayside(next, kind);
     return true;
+  }
+  // What the map promised beside the craft: a purse of shards, or a keepsake of this land
+  payStop() {
+    const reward = this.stopReward,
+      { x, y } = this.player;
+    if (reward === "charm") {
+      const free = KEEPSAKE_IDS.filter((id) => !this.keep.includes(id)),
+        land = this.arena.biome.id,
+        local = free.filter((id) => KEEPSAKES[id].land === land),
+        pool = local.length ? local : free;
+      if (pool.length && this.keep.length < MAX_KEEPSAKES) {
+        const id = makeRng(hashString(`${this.seed}:charm:${this.wave}`)).pick(pool);
+        this.addKeepsake(id);
+        this.emit("charm", { id });
+        return;
+      }
+    }
+    if (reward !== "purse" && reward !== "fine" && reward !== "charm") return;
+    const shards = 8 + Math.round(this.wave * 0.8);
+    this.shards += shards;
+    this.emit("spoils", { shards, x, y });
   }
   // A forgotten cache: shards on the spot and a choice of four crafts, Rare or better
   openTreasure(resumed = false) {
@@ -896,12 +941,16 @@ const World = class {
     this.emit("seal", { id });
     return true;
   }
+  // The family of crafts the map promised for the choice that is open, or null for any craft
+  offerFamily() {
+    return STOP_KINDS[this.offerKind]?.fight && REWARD_FAMILIES.includes(this.stopReward) ? this.stopReward : null;
+  }
   makeOffer(exclude = []) {
     let count = 3 + ((this.ws.extraChoice || 0) > 0 ? 1 : 0);
-    // Rift-touched fights, land goals and caches pay out a wider choice; rift fights and caches skip Commons
-    const kind = this.offerKind;
-    if (kind === "rift" || kind === "treasure" || kind === "lamps" || kind === "hold") count++;
-    const better = kind === "rift" || kind === "treasure";
+    // Rift tears and caches pay out a wider choice without Commons; a fight can promise a family of crafts
+    const kind = this.offerKind,
+      better = kind === "rift" || kind === "treasure";
+    if (better) count++;
     // Boss Waves grant a guaranteed Boss Relic as a dedicated bonus slot (4th, or 5th with Insight)
     // so the Relic never crowds out normal upgrade progression!
     const exclusive = this.offerBoss ? this.offerExclusive : null;
@@ -915,6 +964,7 @@ const World = class {
       exclude,
       this.weapon,
       this.banished,
+      this.offerFamily(),
     );
     return exclusive ? [exclusive, ...picks] : picks;
   }
@@ -1098,6 +1148,10 @@ const World = class {
             if (!enemy.dead) {
               this._src = enemy.type;
               this._var = enemy.variant || null;
+              if (enemy.nest) {
+                // a nest only stands there and is broken (core/goals.js)
+                continue;
+              }
               if (enemy.boss) {
                 updateBoss(this, enemy, slowDt);
               } else {
@@ -1471,11 +1525,7 @@ const World = class {
         }
         this.offerBoss = boss;
         this.offerKind = boss ? null : this.stopKind;
-        if (this.stopKind === "rift") {
-          const bonus = 8 + Math.round(this.wave * 0.8);
-          this.shards += bonus;
-          this.emit("riftReward", { shards: bonus, x: this.player.x, y: this.player.y });
-        }
+        if (!boss) this.payStop();
         if (this.burden && --this.burden.waves <= 0) this.burden = null;
         this.emit("cleared", { n: this.wave, boss: boss, flawless: this.waveDmg === 0 });
       }

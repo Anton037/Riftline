@@ -1,6 +1,7 @@
 // 2D overlay canvas (Overlay): health bars, off-screen indicators, hints and callouts.
 
 import { enemyDefs, bossDefs } from "../data/enemies.js";
+import { LAND_GOALS } from "../data/road.js";
 import { enemyShotHeight } from "../data/combat-effects.js";
 import { clamp } from "../core/util.js";
 import { touchInput } from "../ui/input.js";
@@ -24,10 +25,19 @@ function enemyStatusPips(enemy, pips) {
 
 function showsEnemyHealth(enemy) {
   return (
-    (enemy.elite || healthBarTypes[enemy.type]) &&
+    (enemy.elite || enemy.nest || healthBarTypes[enemy.type]) &&
     (enemy.hp < enemy.maxHp || (enemy.shieldMax > 0 && enemy.shield < enemy.shieldMax))
   );
 }
+
+// What a goal fight still waits for, so an arrow at the edge of the screen can lead there (core/goals.js)
+const NO_TARGETS = [];
+function goalTargets(world) {
+  const goal = world.state === "fight" ? world.goal : null;
+  if (!goal || goal.done) return NO_TARGETS;
+  return goal.nests || goal.lights || goal.lamps;
+}
+const targetWaits = (target) => !target.lit && !target.broken;
 
 const NO_INSETS = { l: 0, r: 0, t: 0, b: 0 };
 
@@ -289,6 +299,7 @@ const healthBarTypes = {
           if (!e.dead && (showsEnemyHealth(e) || enemyStatusPips(e, this._pips).length)) return true;
         }
       }
+      if (goalTargets(world).some(targetWaits)) return true;
       if (world.hazards?.length) {
         for (let i = 0; i < world.hazards.length; i++) {
           if (!world.hazards[i].done && world.hazards[i].shootable) return true;
@@ -593,6 +604,7 @@ const healthBarTypes = {
             enemy.type === "frostSkater" ||
             enemy.type === "sandScarab");
         if (
+          enemy.nest ||
           (!enemy.boss && !fewEnemies && !windingUp && !(world.state === "fight" && world.stragglerT > 3)) ||
           pointInView(renderer, enemy.x, 0.6, enemy.y, pos, this.w, this.h) ||
           !placeMarker(pos, cx, cy, left, right, top, bottom)
@@ -625,6 +637,32 @@ const healthBarTypes = {
         ctx.restore();
       }
       ctx.globalAlpha = 1;
+      const targets = goalTargets(world);
+      if (targets.length) {
+        ctx.strokeStyle = "rgba(18,12,10,0.92)";
+        ctx.fillStyle = cssColor(LAND_GOALS[world.goal.land].lamps.color);
+        ctx.lineWidth = 2.4;
+        ctx.lineJoin = "round";
+        for (const target of targets) {
+          if (
+            !targetWaits(target) ||
+            pointInView(renderer, target.x, 0.6, target.y, pos, this.w, this.h) ||
+            !placeMarker(pos, cx, cy, left, right, top, bottom)
+          )
+            continue;
+          // a round lantern-light with a point: not to be taken for an enemy's arrow
+          ctx.save();
+          ctx.translate(pos.x, pos.y);
+          ctx.rotate(pos.angle);
+          ctx.beginPath();
+          ctx.arc(0, 0, 7.5, 0.75, Math.PI * 2 - 0.75);
+          ctx.lineTo(15, 0);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.fill();
+          ctx.restore();
+        }
+      }
       if (player.alive && player.hp / world.stats.maxHp < 0.6) {
         for (let pickup of world.pickups) {
           if (

@@ -9,6 +9,7 @@ import { bossDefs, enemyDefs, eliteAffixes } from "../data/enemies.js";
 import { MARK_LOOK } from "./attacks-view.js";
 import { coverHitAt } from "../data/cover-materials.js";
 import { soundCue } from "../audio/cues.js";
+import { LAND_GOALS } from "../data/road.js";
 
 // bits knocked off cover by a shot, by material kind (data/cover-materials.js)
 const DEBRIS_LOOK = {
@@ -1135,6 +1136,21 @@ export function consume(renderer, events, world, opts) {
         renderer.ring(ev.x, ev.y, 1, 9, goldColor, 0.6);
         renderer.flash(ev.x, ev.y, 6, 1.4, goldColor, 3);
         break;
+      case "lightGot": {
+        const light = hexColor(LAND_GOALS[world.goal?.land]?.gather.color ?? 0xffd98a);
+        renderer.burst(ev.x, ev.y, 0.9, 14, 3.4, light, 0.5, 0.26, { spark: true, up: 2.6, drag: 1.6 });
+        renderer.ring(ev.x, ev.y, 0.3, 1.8, light, 0.4);
+        renderer.flash(ev.x, ev.y, 2.4, 0.8, light, 4);
+        break;
+      }
+      case "nestBroken": {
+        const light = hexColor(LAND_GOALS[world.goal?.land]?.lamps.color ?? 0xffd98a);
+        renderer.burst(ev.x, ev.y, 0.8, 26, 6, light, 0.6, 0.4, { up: 4, drag: 1.4 });
+        renderer.ring(ev.x, ev.y, 0.6, 4.6, light, 0.55);
+        renderer.flash(ev.x, ev.y, 4, 1.1, light, 3);
+        renderer.addShake(0.16 * shakeK);
+        break;
+      }
       case "forgeGift": {
         const ember = hexColor(0xffb45a);
         renderer.burst(ev.x, ev.y, 0.3, 20, 5, ember, 0.6, 0.4, { up: 5, spark: true, drag: 1 });

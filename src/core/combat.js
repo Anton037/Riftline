@@ -136,7 +136,7 @@ export function contactDamage(world) {
       distSq = dx * dx + dy * dy;
     if (distSq >= minDist * minDist) return;
     let dist = Math.sqrt(distSq) || 0.001;
-    if (enemy.boss) {
+    if (enemy.boss || enemy.nest) {
       player.x -= (dx / dist) * (minDist - dist);
       player.y -= (dy / dist) * (minDist - dist);
       world.arena.resolve(player, player.r);
@@ -145,7 +145,7 @@ export function contactDamage(world) {
       enemy.y += (dy / dist) * (minDist - dist);
       world.arena.resolve(enemy, enemy.r);
     }
-    if (enemy.type === "firePot") return;
+    if (enemy.type === "firePot" || enemy.nest) return;
     let dmg = enemy.boss
       ? enemy.dmg
       : (enemy.st === 2 && (enemy.type === "ironGolem" || enemy.type === "wildBoar")) ||
@@ -499,6 +499,7 @@ export function killEnemy(world, enemy) {
   }
   if (enemy.champion) {
     world.champion = null;
+    if (world.goal) world.goal.slain = true;
     world.pickups.push(world.mkPickup("heal", enemy.x, enemy.y, 25));
     world.dropShards(enemy.x, enemy.y, 20);
     world.hash.query(enemy.x, enemy.y, 8, (other) => {

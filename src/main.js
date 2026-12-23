@@ -32,7 +32,8 @@ import { upgradesById } from "./data/upgrades.js";
 import { Renderer } from "./render/renderer.js";
 import { Overlay } from "./render/overlay.js";
 import { DevPanel } from "./ui/dev-panel.js";
-import { placeCampSpots, bestiarySpecimen, bestiaryViewSpot } from "./ui/camp-spots.js";
+import { placeCampSpots, campView, campState, onCampScreen } from "./ui/camp-spots.js";
+import { bestiarySpecimen } from "./ui/screens/bestiary.js";
 import { PROLOGUE, HARD_EPILOGUE, ENDLESS_LINE, CREDITS } from "./data/story.js";
 import { ENDINGS, endingFor, DISCOVERIES, GUARDIAN_CHOICES } from "./data/road.js";
 import { KEEPSAKES, SHRINE_BURDENS } from "./data/keepsakes.js";
@@ -180,8 +181,7 @@ const overlay = new Overlay(getById("ov")),
     },
     set pendingUpdate(fn) {
       this._pendingUpdate = fn || null;
-      const btn = getById("updateReadyBtn");
-      if (btn) btn.hidden = !this._pendingUpdate;
+      ui.syncUpdateReady();
     },
     startRun(options) {
       if (!this.graphicsReady) return;
@@ -192,7 +192,6 @@ const overlay = new Overlay(getById("ov")),
       // Another tab can finish or replace the stored run between rendering Continue and this click.
       // Starting a fresh run here would skip its run count and its first checkpoint.
       if (resume && !snap) {
-        ui.homeInit = false;
         if (ui.screen === "home") ui.renderHome();
         ui.toast("That run was ended in another tab.", "warn", 3200);
         return;
@@ -497,9 +496,13 @@ const overlay = new Overlay(getById("ov")),
         settings.master = 1;
       }
       this.settingsChanged();
-      ui.syncMuteButton();
       if (ui.screen === "settings") ui.renderSettings();
       ui.toast(settings.muted ? "Sound muted" : "Sound unmuted", "", 1600);
+    },
+    // Phone browsers leave fullscreen with every reload: a player who chose it gets it back as they set off
+    enterFullscreen() {
+      const active = document.fullscreenElement || document.webkitFullscreenElement;
+      if (store.data.settings.fullscreen && !active && ui.canFullscreen()) this.toggleFullscreen();
     },
     async toggleFullscreen() {
       const root = document.documentElement;
@@ -519,6 +522,9 @@ const overlay = new Overlay(getById("ov")),
           root.webkitRequestFullscreen();
           lockLandscape();
         }
+        // remembered, so the next journey on this phone starts in fullscreen again (enterFullscreen)
+        store.data.settings.fullscreen = !active;
+        store.save("settings");
       } catch {
         ui.toast("Fullscreen is unavailable in this browser.", "", 1800);
       }
@@ -688,7 +694,6 @@ const overlay = new Overlay(getById("ov")),
       ui.hidePause();
       ui.showHud(false);
       window.__riftUpdateDeviceProfile?.();
-      ui.homeInit = false;
       ui.show("home");
       sound.setMusic("menu");
       syncSoundMuffle();
@@ -852,7 +857,6 @@ function awardBossMedal(ev, world) {
   }
 }
 function afterProgressReset(message) {
-  ui.homeInit = false;
   applySettings();
   if (ui.screen === "settings") {
     ui.renderSettings();
@@ -962,7 +966,7 @@ input.onPause = () => {
   // 2.4.2 Esc: back in menu pages; from settings opened in the pause menu back to the pause menu
   if (ui.rlFromPause) return ui.back();
   if (game.mode === "menu") {
-    if (input._rlKey === "escape" && ["workshop", "records", "news", "settings"].includes(ui.screen)) {
+    if (input._rlKey === "escape" && ui.screen !== "home") {
       ui.back();
     }
     return;
@@ -1004,7 +1008,6 @@ function applyAudioSettings(settings) {
   const master = settings.muted ? 0 : (settings.master ?? 1);
   const amb = settings.sfx > 0 || settings.music > 0 ? AMB_REF * master : 0;
   sound.setVolumes(settings.sfx * master, settings.music * master, amb);
-  ui.syncMuteButton();
 }
 
 function applySettings() {
@@ -1058,7 +1061,7 @@ function syncWayside(world) {
 }
 function needsFrame() {
   if (document.hidden || game.crashed || !game.graphicsReady || needsRotate()) return false;
-  if (game.mode === "menu") return ui.screen === "home" || ui.screen === "bestiary";
+  if (game.mode === "menu") return onCampScreen(ui);
   if (game.paused) return game.redrawPaused || !!game.resumeAt;
   return !hasStaticOverlay() || game._settledOverlayFrames < 2;
 }
@@ -1257,17 +1260,16 @@ function runFrame(dt) {
       else if (!ui.story) game.endRun(true);
     }
   } else {
-    if (renderer && (ui.screen === "home" || ui.screen === "bestiary")) {
-      const now = performance.now();
+    if (renderer && onCampScreen(ui)) {
       renderer.frame(dt, null, {
         menu: true,
-        home: ui.screen === "home",
         weapon: game.previewW,
         biome: biomeList[menuBiomeIndex()],
         specimen: bestiarySpecimen(ui),
-        viewSpot: ui.screen === "bestiary" ? bestiaryViewSpot(now) : null,
+        view: campView(ui, renderer),
+        camp: campState(ui),
       });
-      if (ui.screen === "home") placeCampSpots(ui, renderer, now);
+      placeCampSpots(ui, renderer);
     }
     overlay.clear();
   }
@@ -1312,12 +1314,8 @@ ui.show("home");
 if (renderer) {
   startLoop();
 } else {
-  getById("playBtn").disabled = true;
-  getById("continueBtn").disabled = true;
-  getById("playBtn").title = "3D graphics unavailable — enable hardware acceleration and reload to play.";
-  getById("continueBtn").title = "3D graphics unavailable — enable hardware acceleration and reload to play.";
-  const webglBanner = getById("webglBanner");
-  if (webglBanner) webglBanner.hidden = false;
+  ui.updatePlayState();
+  getById("webglBanner").hidden = false;
   ui.toast(
     "3D graphics unavailable. The menu remains usable; enable hardware acceleration and reload to play.",
     "warn",
@@ -1398,7 +1396,6 @@ window.addEventListener("storage", (ev) => {
   store.syncForeign();
   applySettings();
   if (game.mode === "menu" && !game.world && getById("dialog").hidden) {
-    ui.homeInit = false;
     if (ui.screen === "home") ui.renderHome();
     else if (ui.screen === "workshop") ui.renderWorkshop();
     else if (ui.screen === "records") ui.renderRecords();

@@ -3,9 +3,17 @@ import { setBiomeTheme } from "./presentation.js";
 import { clamp, formatCount, formatTime } from "../core/util.js";
 import { enemyDefs, bossDefs } from "../data/enemies.js";
 import { WAVES_PER_BIOME } from "../data/biomes.js";
-import { LAND_GOALS } from "../data/road.js";
-import { lampsLit } from "../core/goals.js";
+import { lampsLit, nestsBroken, goalProgress } from "../core/goals.js";
 import { MUTATORS } from "../core/mutators.js";
+
+// What is left to do in a goal fight, in a word or two
+const GOAL_TEXT = {
+  lamps: (goal) => `Lanterns ${lampsLit(goal)}/${goal.lamps.length}`,
+  hold: (goal) => `Hold ${Math.ceil(goal.left)}s`,
+  nests: (goal) => `Broken ${nestsBroken(goal)}/${goal.nests.length}`,
+  gather: (goal) => `Lights ${goal.got}/${goal.need}`,
+  hunt: () => "Champion",
+};
 
 export function showHud(ui, on) {
   if (on) document.activeElement?.blur?.();
@@ -118,11 +126,9 @@ export function hud(ui, world) {
         ? "Goal complete"
         : "Cleared"
       : goal && !goal.done
-        ? goal.kind === "lamps"
-          ? `Lanterns ${lampsLit(goal)}/${goal.lamps.length}`
-          : `Hold ${Math.ceil(goal.left)}s`
+        ? GOAL_TEXT[goal.kind](goal)
         : world.stopKind === "rift" && world.state === "fight"
-          ? "Rift-touched"
+          ? "Rift tear"
           : "";
   update("sub", sub, (text) => {
     getById("waveSub").textContent = text;
@@ -139,11 +145,8 @@ export function hud(ui, world) {
       foesLeft += group.members.length - (group.placed || 0);
     }
     // a goal fight fills the bar with the goal, not the enemies (they keep coming until it is met)
-    const def = goal && LAND_GOALS[goal.land]?.[goal.kind];
     let progress = goal
-      ? goal.kind === "lamps"
-        ? clamp(goal.lamps.reduce((sum, l) => sum + l.p, 0) / Math.max(1, goal.lamps.length), 0, 1)
-        : clamp(1 - goal.left / Math.max(1, def?.secs || 1), 0, 1)
+      ? clamp(goalProgress(world), 0, 1)
       : clamp(1 - foesLeft / Math.max(world.planTotal, foesLeft), 0, 1);
     update("prog", Math.round(progress * 50), () => {
       getById("waveProgFill").style.transform = `scaleX(${progress})`;
@@ -153,15 +156,11 @@ export function hud(ui, world) {
     const el = getById("hudTimer");
     if (el) el.textContent = formatTime(secs);
   });
-  update("enemies", showProg ? foesLeft : -1, (n) => {
+  update("enemies", showProg && !goal ? foesLeft : -1, (n) => {
     const el = getById("hudFoes");
     if (!el) return;
     el.hidden = n <= 0;
     if (n > 0) el.textContent = `${n} left`;
-  });
-  update("autoPill", !!ui.save.settings.autoFire, (on) => {
-    const el = getById("hudAutoPill");
-    if (el) el.hidden = !on;
   });
   let boss = world.boss || (world.champion && !world.champion.dead ? world.champion : null);
   // The Guardian's title card names it during the intro: the bar comes in as the card leaves, not under it

@@ -6,30 +6,49 @@
 // A step is also the run's wave number, so enemy scaling, omens, saves and the Guardian waves work as before.
 
 // The kinds of stop on the map. `fight` kinds start a fight; the others are peaceful stops in the arena.
+// goal: the fight ends when its goal is met (core/goals.js), not when the last enemy falls. danger: 0-3 flames on the
+// map. The names and lines of the fights belong to each land (LAND_GOALS); `fight` is only the arrival of a land.
 export const STOP_KINDS = {
-  fight: { name: "Skirmish", fight: true, desc: "A fight in the land. Choose a craft after." },
+  fight: { name: "Arrival", fight: true, danger: 1, desc: "The land's creatures come to meet you." },
+  ambush: { name: "Ambush", fight: true, danger: 2, desc: "" },
+  hunt: { name: "Champion hunt", fight: true, goal: true, danger: 3, desc: "" },
+  nests: { name: "Nests", fight: true, goal: true, danger: 2, desc: "" },
+  gather: { name: "Lost lights", fight: true, goal: true, danger: 1, desc: "" },
+  lamps: { name: "Lantern goal", fight: true, goal: true, danger: 1, desc: "" },
+  hold: { name: "Holding goal", fight: true, goal: true, danger: 2, desc: "" },
   rift: {
-    name: "Rift-touched fight",
+    name: "Rift tear",
     fight: true,
-    desc: "Tougher enemies, more elites. Win a better craft choice (an extra card, no Commons) and extra shards.",
+    danger: 3,
+    desc: "Tougher enemies, many elites and a champion.",
   },
-  lamps: { name: "Lantern goal", fight: true, goal: true, desc: "" },
-  hold: { name: "Holding goal", fight: true, goal: true, desc: "" },
-  sprite: { name: "Lantern Sprite", desc: "Rest to heal, or take a spark for Fire Burst and a reroll. No fight." },
-  tinker: { name: "Wandering Tinker", desc: "Buy a keepsake with this run's shards. No fight." },
+  sprite: { name: "Lantern Sprite", desc: "Rest and heal, or take a spark for Fire Burst and a reroll." },
+  tinker: { name: "Wandering Tinker", desc: "Buy a keepsake with this journey's shards." },
   shrine: {
     name: "Wishing Shrine",
-    desc: "A keepsake for free, but the wish has a price, and the rift grows. No fight.",
+    desc: "A free keepsake, but the wish has a price and the rift grows.",
     found: "shrine",
   },
-  treasure: {
-    name: "Forgotten Cache",
-    desc: "Pick one of four crafts, Rare or better, and gather the shards left behind. No fight.",
-    found: "treasure",
+  treasure: { name: "Forgotten Cache", desc: "Shards, and one of four crafts, Rare or better.", found: "treasure" },
+  mystery: {
+    name: "Unknown path",
+    desc: "A visitor, a cache or a rift tear. Nobody has come back to say.",
+    found: "mystery",
   },
-  mystery: { name: "Unknown path", desc: "Anything could wait down this path.", found: "mystery" },
-  guardian: { name: "Guardian", fight: true, desc: "The land's Guardian waits here." },
+  guardian: { name: "Guardian", fight: true, danger: 3, desc: "The land's Guardian waits at the end of the road." },
 };
+
+// What a fight pays, shown on the map before the Keeper sets out, so a route is a plan for the build. Every fight
+// still gives a craft choice: arms, ward and arts say which family its cards come from (data/upgrades.js craftFamily).
+export const STOP_REWARDS = {
+  arms: { name: "Weapon craft", desc: "Every card improves your weapon." },
+  ward: { name: "Health craft", desc: "Every card keeps you alive longer." },
+  arts: { name: "Ability craft", desc: "Every card improves your dash, bell, burst or helpers." },
+  purse: { name: "Craft + shards", desc: "Any craft, and a purse of shards." },
+  charm: { name: "Craft + keepsake", desc: "Any craft, and a keepsake of this land." },
+  fine: { name: "Rare craft + shards", desc: "One more card, none of them Common, and a purse of shards." },
+};
+export const REWARD_FAMILIES = ["arms", "ward", "arts"];
 
 // Map discoveries: new kinds of stop the road shows from the next journey on, and what reveals them
 export const DISCOVERIES = [
@@ -38,8 +57,10 @@ export const DISCOVERIES = [
   { id: "mystery", name: "Unknown Paths", how: "Calm five Guardians, over any number of journeys." },
 ];
 
-// Each land's two goal fights. lamps: light the lanterns by standing beside them while the land fights back;
-// once all are lit the rift there closes and the enemies left fade. hold: last until the timer runs out.
+// Each land's own fights. lamps: light the lanterns by standing beside them. hold: last until the timer runs out.
+// nests: break three nests (`type`: the creature of the land that stands in for one) that keep sending enemies.
+// gather: walk over the lost lights before they drift away. hunt: fell one champion. Meeting a goal closes the rift
+// there and the enemies left fade. ambush has no goal: the whole swarm comes at once, from every side.
 export const LAND_GOALS = {
   blossomMeadow: {
     lamps: {
@@ -52,6 +73,18 @@ export const LAND_GOALS = {
       desc: "Keep the orchard until the evening bells ring out. The swarm keeps coming until they do.",
       secs: 40,
     },
+    nests: {
+      name: "Quiet the Angry Hives",
+      desc: "Break three hives. Bees pour out until the last one falls.",
+      type: "hiveBalloon",
+    },
+    gather: {
+      name: "Catch the Lost Fireflies",
+      desc: "Run down ten fireflies before they drift away.",
+      color: 0xffd45a,
+    },
+    ambush: { name: "Ambush in the Clover", desc: "The whole swarm springs at once, from every side." },
+    hunt: { name: "Meadow Champion", desc: "One huge creature and its pack. Fell it and the rest flee." },
   },
   snowRidge: {
     lamps: {
@@ -64,6 +97,18 @@ export const LAND_GOALS = {
       desc: "Hold your ground until the blizzard blows itself out.",
       secs: 42,
     },
+    nests: {
+      name: "Shatter the Ice Spires",
+      desc: "Break three spires. The frost keeps coming until the last one falls.",
+      type: "crystalTower",
+    },
+    gather: {
+      name: "Gather the Aurora Sparks",
+      desc: "Run down ten sparks before the wind takes them.",
+      color: 0x9fe0ff,
+    },
+    ambush: { name: "Whiteout Ambush", desc: "The whole pack charges out of the snow at once." },
+    hunt: { name: "Ridge Champion", desc: "One huge creature and its pack. Fell it and the rest flee." },
   },
   mossBog: {
     lamps: {
@@ -76,6 +121,14 @@ export const LAND_GOALS = {
       desc: "Stay alive on the island until the morning mist lifts.",
       secs: 44,
     },
+    nests: {
+      name: "Uproot the Mushroom Nests",
+      desc: "Break three nests. The bog keeps crawling until the last one falls.",
+      type: "mushroomNest",
+    },
+    gather: { name: "Follow the Will-o'-Wisps", desc: "Run down ten wisps before they sink away.", color: 0xc8f07a },
+    ambush: { name: "Ambush in the Reeds", desc: "The whole bog rises around you at once." },
+    hunt: { name: "Bog Champion", desc: "One huge creature and its pack. Fell it and the rest flee." },
   },
   emberHill: {
     lamps: {
@@ -88,6 +141,14 @@ export const LAND_GOALS = {
       desc: "Hold out until the lava crusts over and the hill falls quiet.",
       secs: 44,
     },
+    nests: {
+      name: "Wreck the Ore Carts",
+      desc: "Break three carts. The forge keeps sending help until the last one falls.",
+      type: "mineCart",
+    },
+    gather: { name: "Save the Stray Sparks", desc: "Run down ten sparks before they burn out.", color: 0xffa24a },
+    ambush: { name: "Ambush at the Forge", desc: "The whole forge crew rushes you at once." },
+    hunt: { name: "Forge Champion", desc: "One huge creature and its pack. Fell it and the rest flee." },
   },
   sunDunes: {
     lamps: {
@@ -100,6 +161,18 @@ export const LAND_GOALS = {
       desc: "Keep your footing until the sandstorm passes.",
       secs: 46,
     },
+    nests: {
+      name: "Crack the Sun Stones",
+      desc: "Break three stones. The dunes keep stirring until the last one falls.",
+      type: "healingStone",
+    },
+    gather: {
+      name: "Gather the Sun Glass",
+      desc: "Run down ten shards of light before the sand buries them.",
+      color: 0xffe08a,
+    },
+    ambush: { name: "Ambush in the Sands", desc: "The whole raid bursts out of the sand at once." },
+    hunt: { name: "Dune Champion", desc: "One huge creature and its pack. Fell it and the rest flee." },
   },
   starHall: {
     lamps: {
@@ -112,8 +185,21 @@ export const LAND_GOALS = {
       desc: "Hold the hall until the falling stars settle.",
       secs: 46,
     },
+    nests: {
+      name: "Break the Rift Orbs",
+      desc: "Break three orbs. Rift-light keeps pouring until the last one falls.",
+      type: "astralOrb",
+    },
+    gather: { name: "Gather the Fallen Stars", desc: "Run down ten stars before they fade.", color: 0xd8c2ff },
+    ambush: { name: "Ambush Between Stars", desc: "The whole hall opens on you at once." },
+    hunt: { name: "Hall Champion", desc: "One huge creature and its pack. Fell it and the rest flee." },
   },
 };
+export const NEST_COUNT = 3;
+export const LIGHT_COUNT = 10; // lost lights to gather; LIGHTS_OUT of them float in the arena at a time
+export const LIGHTS_OUT = 3;
+export const LIGHT_SECS = 9; // how long one waits before it drifts to another place
+export const LIGHT_RADIUS = 1.3;
 export const LAMP_COUNT = 3;
 export const LAMP_RADIUS = 1.9;
 export const LAMP_SECS = 2.6;
@@ -189,8 +275,8 @@ export function applyBoons(stats, boons) {
 }
 
 // The rift: 0 is calm, 6 is torn wide. It starts at 1 and grows with every flame taken and every shrine wish, and
-// fades with every lantern rekindled. Each level above the start makes enemies 6% tougher (and a calm rift 6% softer) and fills later maps with rift-touched
-// fights instead of quiet stops.
+// fades with every lantern rekindled. Each level above the start makes enemies 6% tougher (and a calm rift 6% softer) and fills later maps with rift tears
+// instead of quiet stops.
 export const RIFT_START = 1;
 export const RIFT_MAX = 6;
 export const RIFT_HP = 0.06;

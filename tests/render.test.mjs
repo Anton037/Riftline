@@ -30,7 +30,7 @@ test("the combat camera follows movement and manual aim without pulled framing w
   };
   const player = { x: 0, y: 0, vx: 0, vy: 0, firing: true, manual: false, aim: 0 };
   const world = { player, arena: { W: 15, H: 15 } };
-  const frame = () => updateCamera(view, 1 / 60, world, false, false);
+  const frame = () => updateCamera(view, 1 / 60, world, null);
   frame();
   const origin = view.camera.position.clone();
   for (let i = 0; i < 24; i++) {
@@ -38,11 +38,9 @@ test("the combat camera follows movement and manual aim without pulled framing w
     frame();
   }
   assert.deepEqual(view.camera.position, origin);
-  Object.assign(view, { motion: 0, kick: 0.5, shake: 0.5, _zoomPunch: -0.03, menuA: 0.3 });
+  Object.assign(view, { motion: 0, kick: 0.5, shake: 0.5, _zoomPunch: -0.03 });
   frame();
   assert.deepEqual(view.camera.position, origin);
-  updateCamera(view, 1 / 60, world, true, false);
-  assert.equal(view.menuA, 0.3);
   view.motion = 1;
   player.manual = true;
   player.aim = 0;

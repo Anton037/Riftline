@@ -3,6 +3,7 @@
 // wave or Guardian phase, spawns enemies, grants upgrades and relics, changes the game speed, and tunes the
 // look of the current biome live. "Copy changes" puts every tuned value on the clipboard as data-file
 // entries, ready to paste into src/render/palette.js and src/render/screen-grade.js.
+import { STOP_KINDS } from "../data/road.js";
 import { biomeList, WAVES_PER_BIOME, RUN_WAVES } from "../data/biomes.js";
 import { enemyDefs } from "../data/enemies.js";
 import { upgradeList, upgradesById } from "../data/upgrades.js";
@@ -200,6 +201,19 @@ export class DevPanel {
       this.needWorld((w) => {
         if (!w.addKeepsake(keepSel.value)) throw new Error("Already carried");
         this.note(`Gave ${KEEPSAKES[keepSel.value].name}`);
+      }),
+    );
+    r = this.row(box);
+    const stopSel = this.select(
+      r,
+      Object.keys(STOP_KINDS)
+        .filter((id) => STOP_KINDS[id].fight && id !== "guardian")
+        .map((id) => [id, STOP_KINDS[id].name]),
+    );
+    this.button(r, "Start fight here", () =>
+      this.needWorld((w) => {
+        w.stopKind = stopSel.value;
+        this.jumpToWave(w.wave);
       }),
     );
     r = this.row(box);

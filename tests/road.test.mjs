@@ -10,10 +10,11 @@ const { World } = await import("../src/core/world.js");
 const { cleanRun, newSave, SaveStore } = await import("../src/core/save.js");
 const { buildLandMap, nextChoices, ROWS } = await import("../src/core/road.js");
 const { KEEPSAKES, KEEPSAKE_IDS, applyKeepsakes } = await import("../src/data/keepsakes.js");
-const { STOP_KINDS, GUARDIAN_CHOICES, endingFor, riftHpMul, RIFT_START, LAND_GOALS } =
+const { STOP_KINDS, STOP_REWARDS, GUARDIAN_CHOICES, endingFor, riftHpMul, RIFT_START, LAND_GOALS } =
   await import("../src/data/road.js");
 const { computeStats } = await import("../src/core/stats.js");
 const { biomeList } = await import("../src/data/biomes.js");
+const { enemyDefs } = await import("../src/data/enemies.js");
 
 const ALL_FOUND = ["shrine", "treasure", "mystery"];
 
@@ -36,7 +37,7 @@ function roadWith(kind) {
         row = w.road.path.length;
       const i = w.roadChoices().find((j) => map.rows[row][j].kind === kind);
       if (i !== undefined) return { w, i };
-      const fight = w.roadChoices().find((j) => map.rows[row][j].kind === "fight");
+      const fight = w.roadChoices().find((j) => STOP_KINDS[map.rows[row][j].kind].fight);
       if (fight === undefined) break;
       w.chooseStop(fight);
       w.state = "choose";
@@ -67,12 +68,17 @@ test("every land map is seven rows from the arrival fight to the Guardian, every
             row.some((s) => STOP_KINDS[s.kind].fight),
             "a fight on every row",
           );
-          assert.ok(row.every((s) => STOP_KINDS[s.kind] && s.kind !== "guardian"));
+          assert.ok(row.every((s) => STOP_KINDS[s.kind] && s.kind !== "guardian" && s.kind !== "fight"));
+          // every choice is a real one: no kind and no reward twice on a row, and every fight says what it pays
+          assert.equal(new Set(row.map((s) => s.kind)).size, row.length);
+          const pays = row.filter((s) => STOP_KINDS[s.kind].fight).map((s) => s.reward);
+          assert.ok(pays.every((id) => STOP_REWARDS[id]));
+          assert.equal(new Set(pays).size, pays.length);
         }
         // at most one goal of each kind per land
         const kinds = map.rows.flat().map((s) => s.kind);
-        assert.ok(kinds.filter((k) => k === "lamps").length <= 1);
-        assert.ok(kinds.filter((k) => k === "hold").length <= 1);
+        for (const once of ["lamps", "hold", "nests", "gather", "hunt"])
+          assert.ok(kinds.filter((k) => k === once).length <= 1, once);
         for (let r = 0; r < ROWS - 1; r++) {
           const reached = new Set(map.links[r].flat());
           assert.equal(reached.size, map.rows[r + 1].length, "every stop of the next row is reachable");
@@ -84,7 +90,7 @@ test("every land map is seven rows from the arrival fight to the Guardian, every
   }
 });
 
-test("undiscovered stops stay off the map, and a torn rift fills it with rift-touched fights", () => {
+test("undiscovered stops stay off the map, and a torn rift fills it with rift tears", () => {
   let calm = 0,
     torn = 0;
   for (let seed = 1; seed < 300; seed++) {
@@ -212,10 +218,9 @@ test("a forgotten cache pays shards and offers four crafts, none of them Common"
   assert.equal(resumed.state, "road");
 });
 
-test("a rift-touched fight is tougher and pays a wider craft choice", () => {
+test("a rift tear is tougher and pays a wider craft choice", () => {
   const { w, i } = roadWith("rift");
   const plain = afterChoice(1, 1);
-  plain.chooseStop(plain.roadChoices().find((j) => plain.landMap().rows[1][j].kind === "fight") ?? 0);
   assert.ok(w.chooseStop(i));
   assert.equal(w.stopKind, "rift");
   assert.ok(w.planTm.budget > w.tm.budget && w.planTm.elite > w.tm.elite);
@@ -244,6 +249,116 @@ test("a lantern goal is met by standing at its three lanterns; the rest of the l
   assert.equal(w.goal.done, true);
   assert.ok(w.fx.some((e) => e.k === "goalDone") || t > 0);
   assert.equal(w.enemies.filter((e) => !e.dead && !e.boss).length, 0);
+});
+
+// Plays the goal fight the Keeper stands in, without being hurt, until `until` says so
+function play(w, secs, act, until) {
+  for (let k = 0; k < secs * 60 && !until(); k++) {
+    w.player.hp = w.stats.maxHp;
+    w.player.iT = 1;
+    act?.();
+    w.step(1 / 60, { mx: 0, my: 0, fire: false });
+  }
+}
+
+test("nests stand still, keep the land coming and close the fight once all three are broken", () => {
+  const { w, i } = roadWith("nests");
+  assert.ok(w.chooseStop(i));
+  const nests = w.goal.nests;
+  assert.equal(nests.length, 3);
+  play(w, 4, null, () => false);
+  assert.ok(nests.every((n) => n.enemy.x === n.x && n.enemy.y === n.y && !n.broken));
+  for (const [k, nest] of nests.entries()) {
+    assert.equal(w.goal.done, false);
+    w.hurtEnemy(nest.enemy, 1e9, 0, 0, 0, false, "fireBurst");
+    while (!nest.enemy.dead) w.hurtEnemy(nest.enemy, 1e9, 0, 0, 0, false, "fireBurst");
+    play(w, 0.1, null, () => false);
+    assert.equal(nest.broken, true, `nest ${k}`);
+  }
+  assert.equal(w.goal.done, true);
+  assert.equal(w.enemies.filter((e) => !e.dead).length, 0);
+});
+
+test("lost lights are gathered on foot, drift on when left alone, and ten of them end the fight", () => {
+  const { w, i } = roadWith("gather");
+  assert.ok(w.chooseStop(i));
+  play(w, 0.1, null, () => false);
+  assert.equal(w.goal.lights.length, 3);
+  const first = w.goal.lights.map((l) => l.id);
+  w.player.x = w.player.y = 0;
+  play(w, 10, null, () => false);
+  assert.ok(w.goal.lights.every((l) => !first.includes(l.id)) || w.goal.got > 0);
+  play(
+    w,
+    30,
+    () => {
+      const l = w.goal.lights[0];
+      if (l) Object.assign(w.player, { x: l.x, y: l.y });
+    },
+    () => w.goal.done,
+  );
+  assert.equal(w.goal.got, 10);
+  assert.equal(w.goal.done, true);
+});
+
+test("a champion hunt ends with its champion and pays a keepsake", () => {
+  const { w, i } = roadWith("hunt");
+  assert.ok(w.chooseStop(i));
+  assert.equal(w.stopReward, "charm");
+  play(w, 8, null, () => !!w.champion);
+  assert.ok(w.champion, "the champion arrives early");
+  while (w.champion) w.hurtEnemy(w.champion, 1e9, 0, 0, 0, false, "fireBurst");
+  play(w, 6, null, () => w.state === "choose");
+  assert.equal(w.goal.done, true);
+  assert.equal(w.state, "choose");
+  assert.equal(w.keep.length, 1);
+  assert.equal(KEEPSAKES[w.keep[0]].land, w.arena.biome.id);
+});
+
+test("an ambush springs from every side at once", () => {
+  const { w, i } = roadWith("ambush");
+  assert.ok(w.chooseStop(i));
+  assert.equal(w.plan.length, 2);
+  play(w, 2.6, null, () => w.planIdx > 0);
+  const spots = [...w.markers, ...w.enemies];
+  assert.ok(spots.length >= 6);
+  const quadrants = new Set(spots.map((m) => `${m.x > w.player.x}:${m.y > w.player.y}`));
+  assert.ok(quadrants.size >= 3, "around the Keeper");
+});
+
+test("a promised craft family fills the choice, and the promise survives a checkpoint", async () => {
+  const { craftFamily, upgradesById } = await import("../src/data/upgrades.js");
+  for (const family of ["arms", "ward", "arts"]) {
+    for (let seed = 1; seed < 12; seed++) {
+      const w = new World({ seed, weapon: "lanternGun", threat: 0 });
+      w.stopKind = w.offerKind = "ambush";
+      w.stopReward = family;
+      const offer = w.makeOffer();
+      assert.equal(offer.length, 3);
+      assert.ok(
+        offer.every((id) => upgradesById[id].evo || craftFamily(id) === family),
+        `${family}: ${offer}`,
+      );
+    }
+  }
+  const { w, i } = roadWith("ambush");
+  w.chooseStop(i);
+  assert.ok(w.stopReward);
+  const resumed = new World({ snap: cleanRun(w.snapshot()), threat: 0 });
+  assert.equal(resumed.stopKind, "ambush");
+  assert.equal(resumed.stopReward, w.stopReward);
+});
+
+test("a journey saved on an older map always has a path onward", () => {
+  const w = afterChoice(31337, 1);
+  const snap = cleanRun(w.snapshot());
+  for (let place = 0; place < 3; place++) {
+    snap.road = { ...snap.road, path: [0, place], kinds: ["fight", "fight"] };
+    snap.wave = 2;
+    const restored = new World({ snap, threat: 0 });
+    assert.ok(restored.roadChoices().length >= 1);
+    assert.ok(restored.chooseStop(restored.roadChoices()[0]));
+  }
 });
 
 test("a holding goal ends when its timer runs out", () => {
@@ -338,4 +453,10 @@ test("every keepsake changes a stat", () => {
     const kept = applyKeepsakes(computeStats("lanternGun", {}, {}), [id]);
     assert.notEqual(JSON.stringify(kept), JSON.stringify(plain), id);
   }
+});
+
+test("a hunted champion is always a creature that moves", () => {
+  const w = new World({ seed: 5, weapon: "lanternGun", threat: 0, ws: {} });
+  for (const land of ["blossomMeadow", "snowRidge", "starHall", "emberHill", "mossBog", "sunDunes"])
+    for (let i = 0; i < 40; i++) assert.ok(enemyDefs[w.championType(land, 41, w.rng)].speed > 1, land);
 });

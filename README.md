@@ -4,7 +4,7 @@ A **Tactile Cozy Diorama** 3D arena roguelite for desktop (mouse and keyboard) a
 
 [Play Riftline](https://anton037.github.io/Riftline/)
 
-Journey across six miniature areas as a cloaked **Lantern Keeper** with seven weapons, Master Crafts, Home progression, and Journal bounties. Each area has its own landmarks, exclusive enemies, boss, and music. Walk the **Lantern Road**: each land is a branching storybook map of fights, lantern-lighting and hold-the-line goals, rift-touched battles, visitors and hidden stops, ending at its Guardian. Calm or take each Guardian's flame, push the rift up or down, and reach one of three endings over many journeys, or venture into Endless Mode. Saves and installed game assets work offline after the first load.
+Journey across six miniature lands as a cloaked **Lantern Keeper** with seven weapons, Master Crafts, a Workshop of lasting upgrades and Journal bounties. The main menu is the Keeper's camp itself: the gate starts the journey, the weapon rack, the candles, the workbench, the lectern and the other props open everything else. Each land has its own landmarks, exclusive enemies, Guardian, and music. Walk the **Lantern Road**: each land is a branching storybook map on which every stop shows what waits there and what it pays: ambushes, nests to break, champions to hunt, lost lights to catch, lanterns to light, lines to hold, rift tears, visitors and hidden stops, ending at its Guardian. Calm or take each Guardian's flame, push the rift up or down, and reach one of three endings over many journeys, or venture into Endless Mode. Saves and installed game assets work offline after the first load.
 
 Arena props and moving models cast real-time sun shadows, and drifting dust catches in light shafts as the camera follows the Keeper.
 
@@ -22,6 +22,7 @@ mill, humming bees, the brook and wooden wind chimes over a breeze full of songb
 | Fire Burst               | Tap `BURST`          | `E` / `Q` / `F`                                                                                                                                        |
 | Gravity Bell             | Tap `BELL`           | `G`                                                                                                                                                    |
 | Pause                    | Tap Pause            | `Esc` / `P`                                                                                                                                            |
+| Lantern Camp             | Tap a prop           | Click a prop; `Tab` and `Enter` also work, arrow keys walk along the rack and the candles, `Esc` goes back                                             |
 | Menus, crafts & visitors | Tap a card or button | Click a card or button, `1`–`5` to pick (`1`–`2` with a wayside visitor, `Enter` to turn a story page or walk on), `B` to seal, `R` to reroll or retry |
 
 Mobile runs play in landscape. Move or resize the touch controls in Settings. The FPS limit defaults to 60, with
@@ -66,7 +67,7 @@ Generated verification output belongs in the ignored `verification-output/` dire
 | `src/engine/` | Custom WebGL2 engine: instanced meshes, GPU particles, sun shadows, adaptive resolution, anti-aliasing, bloom and tone mapping |
 | `src/render/` | Biome dioramas and landmarks, the Lantern Keeper, enemies, bosses, attack warnings and the 2D HUD overlay                      |
 | `src/audio/`  | Per-biome music and boss themes, sound effects, footsteps and spatial ambience                                                 |
-| `src/ui/`     | HUD, Home, Journal and Settings screens, craft cards, touch and keyboard/mouse input                                           |
+| `src/ui/`     | HUD, Lantern Camp, Lantern Road, Journal and Settings screens, craft cards, touch and keyboard/mouse input                     |
 | `public/`     | Fonts, painterly texture atlases, CC0 audio banks, app icons and asset notices                                                 |
 | `tests/`      | Simulation, geometry, shader, browser and worker tests                                                                         |
 | `tools/`      | Build support, verification and asset generation                                                                               |

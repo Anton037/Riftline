@@ -297,6 +297,14 @@ export function _cozyChime(engine, id, arg) {
         bell(m(0, 36), 0.7, "celesta", 0.026, 0.26, 0.2, 5600);
       }
       break;
+    case "goalStep":
+      // One more lantern, nest or lost light towards the goal: two kalimba notes that climb as the goal fills
+      if (engine.gate("chime:goalStep", 0.12) && rewardTurn(engine, id)) {
+        const lift = Math.max(0, Math.min(9, Number(arg) || 0));
+        bell(m(lift, 24), 0.2, "kalimba", 0.044, 0, null, 3800);
+        bell(m(lift + 2, 24), 0.42, "celesta", 0.032, 0.075, null, 5000);
+      }
+      break;
     case "mutator":
       // Dramatic Endless mutator escalation: resonant low brass fifth + crystalline shimmer
       if (engine.gate("chime:mutator", 0.3)) {
@@ -419,7 +427,7 @@ export function lane(engine, name, extra = 0) {
 
 /* The little reward chimes (a shard, a super crit, a kill chain, a combo) play over the music in its own key. They
    take turns: a small one stays silent right after a bigger one. */
-const REWARD = { shard: [1, 0.17], superCrit: [2, 0.12], killChain: [3, 0.07], combo: [4, 0] };
+const REWARD = { shard: [1, 0.17], superCrit: [2, 0.12], killChain: [3, 0.07], combo: [4, 0], goalStep: [5, 0] };
 export function rewardTurn(engine, id) {
   if (!engine.nowT) return true;
   const [rank, wait] = REWARD[id];
@@ -660,6 +668,13 @@ export function consume(engine, events, listener) {
         break;
       case "keepsake":
         engine.play("keepsake");
+        break;
+      case "lampLit":
+      case "nestBroken":
+        engine.play("goalStep", ev.n * 2);
+        break;
+      case "lightGot":
+        engine.play("goalStep", ev.n - 1);
         break;
       case "waysideAnswer":
         if (ev.heal) engine.play("heal");

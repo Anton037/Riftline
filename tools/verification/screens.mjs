@@ -74,6 +74,8 @@ const stage = (wave, opts = {}) =>
       ui.story?.close(true);
       const w = game.world;
       w.endless = wave > 42;
+      if (opts.stop) w.trackRoad(wave);
+      if (opts.stop) w.stopKind = opts.stop;
       w.startWave(wave);
       game.intro = null;
       w.god = true;
@@ -107,6 +109,10 @@ try {
     await go("records");
     await run((t) => document.getElementById(`rec${t}Tab`).click(), tab);
     await shot(`03-journal-${tab.toLowerCase()}`);
+  }
+  for (const id of ["armory", "trial"]) {
+    await go(id);
+    await shot(`04-${id}`, 1800);
   }
   await run(() => window.__riftTest.ui.openBestiary("ironGolem"));
   await shot("04-bestiary", 2600);
@@ -144,6 +150,11 @@ try {
   await run(() => window.__riftTest.game.world.advance());
   await page.locator("#road").waitFor();
   await shot("10-road", 700);
+  // Every kind of stop is a fight of its own
+  for (const kind of ["nests", "gather", "ambush", "hunt"]) {
+    await stage(4, { stop: kind });
+    await shot(`10-stop-${kind}`, 2600);
+  }
   for (const kind of ["tinker", "shrine", "sprite"]) {
     await stage(3, { bare: true });
     await run((kind) => {

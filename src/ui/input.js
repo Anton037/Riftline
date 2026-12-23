@@ -276,10 +276,10 @@ const Input = class {
         return;
       }
       if (down && !dialogOpen) {
-        const homeEl = typeof document !== "undefined" && document.getElementById("home");
-        if (homeEl && !homeEl.hidden && (name === "arrowleft" || name === "arrowright")) {
+        const camp = game.mode === "menu" ? game.ui?.screen : "";
+        if (["home", "armory", "trial"].includes(camp) && (name === "arrowleft" || name === "arrowright")) {
           const dir = name === "arrowleft" ? -1 : 1;
-          if (ev.shiftKey) game.ui?.stepThreat(dir);
+          if (ev.shiftKey || camp === "trial") game.ui?.stepThreat(dir);
           else game.ui?.stepWeapon(dir);
           ev.preventDefault();
           return;

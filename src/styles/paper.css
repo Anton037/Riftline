@@ -109,11 +109,6 @@
 .paper .row.hist.quit .rico {
   --cat-c: #8d7a60;
 }
-.paper .codex-card.undiscovered {
-  opacity: 1;
-  border-style: dashed;
-  background: none;
-}
 .paper :is(.codex-head b, .news-card h3) {
   font: 400 17px/1.2 var(--serif);
   color: var(--title);

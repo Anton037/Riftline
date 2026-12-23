@@ -1,219 +1,79 @@
-// Lantern Camp: the home screen is the Keeper's camp in the middle of the last area they reached. A crackling
-// campfire, a patched tent, the weapon rack, the tinkering bench (Workshop), the lectern with the Journal, a notice
-// board (News), a shelf of specimen jars (Bestiary) and four lantern posts around the edge. The props are baked into
-// one static mesh; only the fire, the lantern glass and the soft floor glow move. ui/camp-spots.js puts tappable
-// labels over CAMP_SPOTS, and the Bestiary shows one enemy on the Keeper's plinth (specimen).
+// Lantern Camp: the main menu. The Keeper's camp stands in the middle of the last land they reached, and everything in
+// it is something to use: the Lantern Road's gate starts a journey, the rack holds the weapons, five candles set the
+// difficulty, and the bench, the Journal, the notice board, the specimen jars and the gramophone open their pages. The
+// models are render/models/camp-props.js, the camera is render/menu-camera.js and ui/camp-spots.js lays a real button
+// over each prop. The Bestiary shows one creature in the Keeper's place (specimen).
 import { mergeGeometries, plane, lathe } from "../engine/geometry.js";
 import { worldMaterial, emissiveMaterial, additiveMaterial, hexColor } from "./materials.js";
+import { part, G_LANTERN } from "./models/kit.js";
 import {
-  part,
-  G_BEV,
-  G_BOX,
-  G_CYL8,
-  G_CYL6,
-  G_CONE6,
-  G_OCT,
-  G_SPH,
-  G_LANTERN,
-  BRASS,
-  IRON,
-  PARCHMENT,
-  LEATHER,
-} from "./models/kit.js";
+  RACK_PEGS,
+  CANDLES,
+  JARS,
+  gateGeometry,
+  signGeometry,
+  rackGeometry,
+  benchGeometry,
+  lecternGeometry,
+  boardGeometry,
+  shelfGeometry,
+  candleGeometry,
+  gramophoneGeometry,
+  tentGeometry,
+  hearthGeometry,
+  postGeometry,
+  jarGeometry,
+} from "./models/camp-props.js";
+import { weaponDisplay } from "./models/player.js";
+import { weaponDefs, weaponOrder } from "../data/weapons.js";
 import { enemyDefs } from "../data/enemies.js";
-import { TAU } from "../core/util.js";
+import { TAU, dampFactor } from "../core/util.js";
 
-const WOOD = 0x8a5a36,
-  WOOD_DARK = 0x5e3c24,
-  STONE = 0x9c9284,
-  CANVAS = 0xd8c49c,
-  CANVAS_STRIPE = 0xb5532a,
-  CLOTH = 0x3d5f72,
-  BOOK = 0x7a2f2a;
-
-// World positions (x, z) of the camp's props around the Keeper at the origin, and where their labels float.
+// Where each prop stands (x, z), which way it faces (yaw, 0 looks south at the camera) and the box it fills
+// (half width, height, half depth) for its button
 export const CAMP = {
-  fire: [2.1, 1.5],
-  tent: [-3.3, -2.1],
-  rack: [-3.5, 1.4],
-  bench: [2.5, -2.7],
-  lectern: [-0.5, -3.7],
-  board: [4.0, -0.5],
-  jars: [-1.5, 3.7],
+  gate: { x: 0, z: -4.9, yaw: 0, box: [2.5, 3.9, 0.4], build: gateGeometry, size: 1.16 },
+  sign: { x: 3.1, z: -3.7, yaw: -0.12, box: [0.75, 1.85, 0.2], build: signGeometry },
+  rack: { x: -4.3, z: -2.9, yaw: 0.34, box: [2.1, 2.9, 0.3], build: rackGeometry },
+  bench: { x: 5.0, z: -2.9, yaw: -0.34, box: [1.3, 1.9, 0.5], build: benchGeometry },
+  lectern: { x: -2.7, z: 1.5, yaw: 0.2, box: [0.65, 1.6, 0.5], build: lecternGeometry },
+  shelf: { x: -5.45, z: 0.75, yaw: 0.42, box: [1.1, 1.95, 0.3], build: shelfGeometry },
+  candles: { x: 2.6, z: 1.55, yaw: -0.16, box: [0.95, 1.8, 0.4], build: candleGeometry },
+  board: { x: 5.85, z: 0.2, yaw: -0.42, box: [1.05, 2.4, 0.3], build: boardGeometry },
+  gramophone: { x: 4.05, z: 3, yaw: -0.3, box: [0.55, 1.85, 0.45], build: gramophoneGeometry, size: 0.88 },
 };
-const POSTS = [0.8, 2.4, 3.9, 5.5].map((a) => [Math.cos(a) * 5.4, Math.sin(a) * 5.4]);
-
-// The labels ui/camp-spots.js shows: the screen each one opens, its text and the 3D point it follows
-export const CAMP_SPOTS = [
-  { id: "workshop", go: "workshop", label: "Workshop", at: [...CAMP.bench, 1.5] },
-  { id: "journal", go: "records", label: "Journal", at: [...CAMP.lectern, 1.7] },
-  { id: "news", go: "news", label: "News", at: [...CAMP.board, 2.1] },
-  { id: "bestiary", go: "bestiary", label: "Bestiary", at: [...CAMP.jars, 1.6] },
-  { id: "rack", go: "weapon", label: "Weapons", at: [...CAMP.rack, 1.9] },
+const FIRE = [-0.35, 2.75];
+const POSTS = [
+  [-6.7, -1.2, 0.5],
+  [6.9, -1.4, -0.5],
 ];
+// how long each weapon is drawn on the rack, so a short one is not lost beside a spear
+const RACK_LENGTH = 1.04;
+// what stands between the camera and a close-up steps aside while it is open
+const ASIDE = { armory: ["lectern", "shelf"], trial: ["gramophone", "board"], bestiary: ["candles", "lectern"] };
 
 // daylight areas get softer camp glow, where strong lamp light looks unnatural
 const DAY_GLOW = { sunDunes: 0.5, snowRidge: 0.55, blossomMeadow: 0.6 };
+const JAR_COLORS = [0x8cc6e2, 0x9ee07a, 0xffa860, 0xc79bff, 0xffe08a, 0x7ad8c8];
 
-const at = (pos, p) => ({ ...p, x: pos[0] + (p.x || 0), z: pos[1] + (p.z || 0) });
-// faces a prop toward the Keeper in the middle
-const facing = (pos) => Math.atan2(pos[0], pos[1]) + Math.PI;
-// rotates an offset (dx, dz) by the prop's facing, so a prop's parts can be laid out as if it faced +z
-function local(pos, dx, dz, p) {
-  const a = facing(pos),
-    c = Math.cos(a),
-    s = Math.sin(a);
-  return { ...p, x: pos[0] + dx * c + dz * s, z: pos[1] - dx * s + dz * c, ry: (p.ry || 0) + a };
+// A point of a prop (dx to its right as seen from the front, dz towards its front) in the camp
+function spotOf(prop, dx, dz, out) {
+  const c = Math.cos(prop.yaw),
+    s = Math.sin(prop.yaw);
+  out.x = prop.x + dx * c + dz * s;
+  out.z = prop.z - dx * s + dz * c;
+  return out;
 }
 
-function campGeometry() {
-  const parts = [];
-  const add = (geo, col, p) => parts.push(part(geo, col, p));
-  // the campfire: a ring of stones, crossed logs and two log seats
-  const F = CAMP.fire;
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * TAU;
-    add(
-      G_SPH,
-      STONE,
-      at(F, { x: Math.cos(a) * 0.62, z: Math.sin(a) * 0.62, y: 0.08, sx: 0.3, sy: 0.2, sz: 0.26, ry: a }),
-    );
-  }
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * TAU + 0.4;
-    add(
-      G_CYL6,
-      WOOD_DARK,
-      at(F, {
-        x: Math.cos(a) * 0.16,
-        z: Math.sin(a) * 0.16,
-        y: 0.16,
-        sx: 0.17,
-        sy: 0.95,
-        sz: 0.17,
-        rx: Math.PI / 2 - 0.35,
-        ry: a + Math.PI / 2,
-      }),
-    );
-  }
-  add(G_CYL8, WOOD, at(F, { x: 1.2, z: 0.6, y: 0.2, sx: 0.36, sy: 1.3, sz: 0.36, rz: Math.PI / 2, ry: 0.5 }));
-  add(G_CYL8, WOOD, at(F, { x: -0.6, z: 1.25, y: 0.2, sx: 0.36, sy: 1.2, sz: 0.36, rz: Math.PI / 2, ry: -0.9 }));
-  // a kettle on a little tripod over the fire
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * TAU;
-    add(
-      G_CYL6,
-      IRON,
-      at(F, {
-        x: Math.cos(a) * 0.42,
-        z: Math.sin(a) * 0.42,
-        y: 0.55,
-        sx: 0.04,
-        sy: 1.15,
-        sz: 0.04,
-        rx: Math.sin(a) * 0.36,
-        rz: -Math.cos(a) * 0.36,
-      }),
-    );
-  }
-  add(G_SPH, IRON, at(F, { y: 1.02, sx: 0.3, sy: 0.24, sz: 0.3 }));
-
-  // the tent: a striped canvas ridge tent, open at the front, with a bedroll and warm light inside
-  const T = CAMP.tent,
-    lean = 0.567;
-  for (const s of [-1, 1]) {
-    add(G_BOX, CANVAS, local(T, s * 0.53, 0, { y: 0.83, sx: 0.07, sy: 1.98, sz: 2.1, rz: s * lean }));
-    for (const dz of [-0.7, 0, 0.7])
-      add(G_BOX, CANVAS_STRIPE, local(T, s * 0.55, dz, { y: 0.84, sx: 0.07, sy: 1.96, sz: 0.24, rz: s * lean }));
-    // the door flaps, folded back
-    add(G_BOX, 0xe8d8b4, local(T, s * 0.8, 1.02, { y: 0.55, sx: 0.34, sy: 1.05, sz: 0.05, rz: s * lean }));
-  }
-  add(G_CONE6, 0xa87850, local(T, 0, -0.98, { y: 0.82, sx: 2.1, sy: 1.64, sz: 0.1 }));
-  add(G_BOX, 0x8a5f42, local(T, 0, 0, { y: 0.03, sx: 1.7, sy: 0.05, sz: 2.0 }));
-  add(G_CYL8, CLOTH, local(T, 0.3, 0.1, { y: 0.2, sx: 0.55, sy: 1.4, sz: 0.3, rx: Math.PI / 2 }));
-  add(G_BEV, PARCHMENT, local(T, 0.3, -0.62, { y: 0.32, sx: 0.5, sy: 0.18, sz: 0.3 }));
-  for (const dz of [-1.02, 1.06]) add(G_CYL6, WOOD, local(T, 0, dz, { y: 0.98, sx: 0.07, sy: 1.95, sz: 0.07 }));
-  add(G_CYL6, WOOD, local(T, 0, 0, { y: 1.7, sx: 0.07, sy: 2.3, sz: 0.07, rx: Math.PI / 2 }));
-  add(G_BOX, CANVAS_STRIPE, local(T, 0.16, 1.06, { y: 1.86, sx: 0.3, sy: 0.17, sz: 0.02 }));
-
-  // the weapon rack: two posts, a beam and five staves leaning in it
-  const R = CAMP.rack;
-  add(G_BEV, WOOD, local(R, -0.8, 0, { y: 0.7, sx: 0.14, sy: 1.4, sz: 0.14 }));
-  add(G_BEV, WOOD, local(R, 0.8, 0, { y: 0.7, sx: 0.14, sy: 1.4, sz: 0.14 }));
-  add(G_BEV, WOOD, local(R, 0, 0, { y: 1.25, sx: 1.8, sy: 0.12, sz: 0.14 }));
-  add(G_BEV, WOOD, local(R, 0, -0.3, { y: 0.06, sx: 1.8, sy: 0.12, sz: 0.5 }));
-  const tips = [0x62f2e8, 0xffc05a, 0xc79bff, 0xff7a5a, 0x8ee07a];
-  for (let i = 0; i < 5; i++) {
-    const dx = -0.6 + i * 0.3;
-    add(G_CYL6, LEATHER, local(R, dx, -0.18, { y: 0.72, sx: 0.05, sy: 1.5, sz: 0.05, rx: -0.18 }));
-    add(G_OCT, tips[i], local(R, dx, 0.0, { y: 1.5, sx: 0.12, sy: 0.2, sz: 0.12 }));
-  }
-
-  // the tinkering bench with an anvil on a stump beside it
-  const B = CAMP.bench;
-  add(G_BEV, WOOD, local(B, 0, 0, { y: 0.78, sx: 1.6, sy: 0.12, sz: 0.7 }));
-  for (const [dx, dz] of [
-    [-0.68, -0.26],
-    [0.68, -0.26],
-    [-0.68, 0.26],
-    [0.68, 0.26],
-  ])
-    add(G_BOX, WOOD_DARK, local(B, dx, dz, { y: 0.38, sx: 0.1, sy: 0.76, sz: 0.1 }));
-  add(G_BOX, BRASS, local(B, -0.4, 0, { y: 0.9, sx: 0.36, sy: 0.12, sz: 0.22 }));
-  add(G_CYL8, BRASS, local(B, 0.3, -0.1, { y: 0.92, sx: 0.18, sy: 0.16, sz: 0.18 }));
-  add(G_OCT, 0x62f2e8, local(B, 0.3, -0.1, { y: 1.06, sx: 0.12, sy: 0.16, sz: 0.12 }));
-  add(G_CYL8, WOOD, local(B, 1.25, 0.25, { y: 0.28, sx: 0.55, sy: 0.56, sz: 0.55 }));
-  add(G_BEV, IRON, local(B, 1.25, 0.25, { y: 0.66, sx: 0.5, sy: 0.22, sz: 0.24 }));
-  add(G_CONE6, IRON, local(B, 1.58, 0.25, { y: 0.7, sx: 0.16, sy: 0.3, sz: 0.16, rz: -Math.PI / 2 }));
-
-  // the lectern with the Journal lying open on it
-  const L = CAMP.lectern;
-  add(G_CYL8, WOOD_DARK, local(L, 0, 0, { y: 0.05, sx: 0.7, sy: 0.1, sz: 0.7 }));
-  add(G_BEV, WOOD, local(L, 0, 0, { y: 0.6, sx: 0.22, sy: 1.1, sz: 0.22 }));
-  add(G_BEV, WOOD, local(L, 0, 0, { y: 1.18, sx: 0.8, sy: 0.08, sz: 0.56, rx: 0.32 }));
-  add(G_BOX, BOOK, local(L, 0, 0, { y: 1.25, sx: 0.66, sy: 0.05, sz: 0.44, rx: 0.32 }));
-  add(G_BOX, PARCHMENT, local(L, -0.16, 0.0, { y: 1.29, sx: 0.3, sy: 0.04, sz: 0.4, rx: 0.32, rz: 0.06 }));
-  add(G_BOX, PARCHMENT, local(L, 0.16, 0.0, { y: 1.29, sx: 0.3, sy: 0.04, sz: 0.4, rx: 0.32, rz: -0.06 }));
-
-  // the notice board with pinned notes
-  const N = CAMP.board;
-  add(G_BEV, WOOD, local(N, -0.62, 0, { y: 0.9, sx: 0.12, sy: 1.8, sz: 0.12 }));
-  add(G_BEV, WOOD, local(N, 0.62, 0, { y: 0.9, sx: 0.12, sy: 1.8, sz: 0.12 }));
-  add(G_BEV, WOOD_DARK, local(N, 0, 0, { y: 1.3, sx: 1.3, sy: 0.9, sz: 0.08 }));
-  add(G_CONE6, WOOD, local(N, 0, 0, { y: 1.95, sx: 1.6, sy: 0.3, sz: 0.4 }));
-  for (const [dx, dy, rz] of [
-    [-0.3, 1.45, 0.08],
-    [0.22, 1.42, -0.1],
-    [-0.05, 1.08, 0.04],
-    [0.36, 1.05, 0.12],
-  ])
-    add(G_BOX, PARCHMENT, local(N, dx, 0.06, { y: dy, sx: 0.32, sy: 0.3, sz: 0.02, rz }));
-
-  // the shelf of specimen jars (the Bestiary)
-  const J = CAMP.jars;
-  add(G_BEV, WOOD, local(J, -0.75, 0, { y: 0.7, sx: 0.12, sy: 1.4, sz: 0.4 }));
-  add(G_BEV, WOOD, local(J, 0.75, 0, { y: 0.7, sx: 0.12, sy: 1.4, sz: 0.4 }));
-  add(G_BEV, WOOD, local(J, 0, 0, { y: 0.55, sx: 1.6, sy: 0.08, sz: 0.42 }));
-  add(G_BEV, WOOD, local(J, 0, 0, { y: 1.12, sx: 1.6, sy: 0.08, sz: 0.42 }));
-  add(G_BEV, WOOD, local(J, 0, 0, { y: 1.42, sx: 1.7, sy: 0.08, sz: 0.46 }));
-  const lids = [0xb87333, 0x8c6a3a, 0xb87333];
-  for (let i = 0; i < 3; i++) {
-    add(G_CYL8, lids[i], local(J, -0.48 + i * 0.48, 0, { y: 0.9, sx: 0.22, sy: 0.05, sz: 0.22 }));
-    add(G_CYL8, lids[i], local(J, -0.48 + i * 0.48, 0, { y: 1.33, sx: 0.2, sy: 0.05, sz: 0.2 }));
-  }
-
-  // lantern posts with a little crossbar for the lantern
-  for (const P of POSTS) {
-    add(G_CYL6, WOOD_DARK, at(P, { y: 1.1, sx: 0.12, sy: 2.2, sz: 0.12 }));
-    add(G_BOX, WOOD_DARK, local(P, 0, 0.22, { y: 2.12, sx: 0.06, sy: 0.06, sz: 0.5 }));
-  }
-  // a bedroll by the fire
-  add(G_CYL8, CLOTH, at(F, { x: 0.9, z: 1.5, y: 0.1, sx: 0.5, sy: 1.5, sz: 0.2, rz: Math.PI / 2, ry: 0.6 }));
-  add(G_CYL8, CANVAS, at(F, { x: 1.4, z: 1.95, y: 0.16, sx: 0.32, sy: 0.6, sz: 0.32, rz: Math.PI / 2, ry: 0.6 }));
-  return mergeGeometries(parts);
+// The scenery that never moves, as one mesh
+function sceneryGeometry() {
+  const set = (geo, x, z, yaw) => part(geo, null, { x, z, ry: yaw });
+  return mergeGeometries([
+    set(tentGeometry(), -7.4, -4.6, 0.6),
+    set(hearthGeometry(), FIRE[0], FIRE[1], 0),
+    ...POSTS.map(([x, z, yaw]) => set(postGeometry(), x, z, yaw)),
+  ]);
 }
-
-const jarGeo = () => mergeGeometries([part(G_CYL8, 0xffffff, { sx: 0.3, sy: 0.36, sz: 0.3 })]);
 
 // one tongue of fire, 1 wide and 1 high from the ground: round at the coals and drawn out to a point
 const flameGeo = () =>
@@ -229,48 +89,76 @@ const flameGeo = () =>
     9,
   );
 
+const _p = { x: 0, z: 0 };
+
 export class CampView {
   constructor(renderer, Pool) {
     this.r = renderer;
-    this.camp = new Pool(campGeometry(), worldMaterial({ color: 0xffffff, surface: "wood", vertexColors: true }), 1);
-    this.flame = new Pool(flameGeo(), emissiveMaterial({ color: 0xffffff, emissiveIntensity: 1 }), 6);
+    const lit = () => worldMaterial({ color: 0xffffff, surface: "wood", vertexColors: true });
+    this.scenery = new Pool(sceneryGeometry(), lit(), 1);
+    this.props = {};
+    for (const id in CAMP) this.props[id] = new Pool(CAMP[id].build(), lit(), 1);
+    this.weapons = weaponOrder.map((id) => {
+      const { body, glow } = weaponDisplay(id, weaponDefs[id].color);
+      return {
+        body: new Pool(body, worldMaterial({ color: 0xffffff, surface: "armor", vertexColors: true }), 1),
+        glow: new Pool(glow, emissiveMaterial({ color: 0xffffff, vertexColors: true, emissiveIntensity: 1.15 }), 1),
+      };
+    });
+    this.flame = new Pool(flameGeo(), emissiveMaterial({ color: 0xffffff, emissiveIntensity: 1 }), 10);
     this.lamp = new Pool(
       mergeGeometries([part(G_LANTERN, 0xffffff, { sx: 0.3, sy: 0.36, sz: 0.3 })]),
       emissiveMaterial({ color: 0xffd98a, emissiveIntensity: 2.2 }),
-      POSTS.length,
+      POSTS.length + 2,
     );
-    this.jar = new Pool(jarGeo(), emissiveMaterial({ color: 0xffffff, emissiveIntensity: 0.9 }), 6);
-    // soft warm pools of light on the ground under the fire and each lantern
-    this.glow = new Pool(plane(1, 1, 1, 1).rotateX(-Math.PI / 2), additiveMaterial(0, 0.9, 1), 8);
+    this.jar = new Pool(jarGeometry(), emissiveMaterial({ color: 0xffffff, emissiveIntensity: 0.9 }), JARS.length);
+    // soft warm pools of light on the ground, and halos that face the camera
+    this.glow = new Pool(plane(1, 1, 1, 1).rotateX(-Math.PI / 2), additiveMaterial(0, 0.9, 1), 10);
     this.glow.mesh.renderOrder = 2;
-    this.halo = new Pool(plane(1, 1, 1, 1), additiveMaterial(0, 0.9, 1), 8);
+    this.halo = new Pool(plane(1, 1, 1, 1), additiveMaterial(0, 0.9, 1), 16);
     this.halo.mesh.renderOrder = 6;
-    this.list = [this.camp, this.flame, this.lamp, this.jar, this.glow, this.halo];
-    this.camp.mesh.castShadow = true;
+    this.list = [
+      this.scenery,
+      ...Object.values(this.props),
+      ...this.weapons.flatMap((w) => [w.body, w.glow]),
+      this.flame,
+      this.lamp,
+      this.jar,
+      this.glow,
+      this.halo,
+    ];
+    for (const pool of [this.scenery, ...Object.values(this.props)]) pool.mesh.castShadow = true;
     for (const pool of this.list) renderer.scene.add(pool.mesh);
     this.t = 0;
-    this.fireLight = { x: CAMP.fire[0], y: 0.9, z: CAMP.fire[1], r: 3.6, i: 1, col: hexColor(0xffa64a) };
-    this.postLights = POSTS.map((P) => {
-      const a = facing(P);
-      return {
-        x: P[0] + Math.sin(a) * 0.4,
-        y: 1.7,
-        z: P[1] + Math.cos(a) * 0.4,
-        r: 1.7,
-        i: 0.62,
-        col: hexColor(0xffd08a),
-      };
-    });
+    // what the menu shows (ui/camp-spots.js): the prop, weapon or candle pointed at, the weapon held, the weapons
+    // owned, the candles lit and whether a journey is saved
+    this.state = { hot: null, press: null, weapon: 0, owned: [], candles: 0, saved: false };
+    this.lift = {};
+    this.aside = {};
+    this.view = "home";
+    this.fireLight = { x: FIRE[0], y: 0.9, z: FIRE[1], r: 3.8, i: 1, col: hexColor(0xffa64a) };
+    this.gateLight = { x: 0, y: 1.6, z: CAMP.gate.z + 0.5, r: 4.4, i: 1, col: hexColor(0xffd08a) };
+    this.candleLight = { x: CAMP.candles.x, y: 1.7, z: CAMP.candles.z + 0.3, r: 1.8, i: 0, col: hexColor(0xffc06a) };
+    this.postLights = POSTS.map(([x, z, yaw]) => ({
+      x: x + Math.sin(yaw) * 0.45,
+      y: 1.7,
+      z: z + Math.cos(yaw) * 0.45,
+      r: 2,
+      i: 0.62,
+      col: hexColor(0xffd08a),
+    }));
     this.specimen = null;
   }
 
-  // The fire's light and the brightest lantern, for render/lighting.js (only on the menu)
+  // The camp's own lights, for render/lighting.js (only on the menu, which has the light slots to spare)
   lights(out) {
     if (!this.on) return;
     const t = this.t;
     this.fireLight.i = 1.3 + 0.12 * Math.sin(t * 9.1) + 0.08 * Math.sin(t * 15.7 + 1) + 0.05 * Math.sin(t * 23.3);
-    out.push(this.fireLight);
-    // the lantern posts: four small warm pools (the menu has the light slots to spare)
+    this.gateLight.i = 1.1 + 0.08 * Math.sin(t * 2.1) + 0.5 * (this.lift.gate || 0);
+    this.candleLight.i = this.state.candles * 0.22;
+    out.push(this.fireLight, this.gateLight);
+    if (this.state.candles) out.push(this.candleLight);
     for (let i = 0; i < this.postLights.length; i++) {
       const l = this.postLights[i];
       l.i = 0.62 + 0.05 * Math.sin(t * 5.3 + i * 1.7);
@@ -285,15 +173,81 @@ export class CampView {
     for (const pool of this.list) pool.end();
   }
 
+  // How far a thing is raised by being pointed at, 0 to 1, eased
+  raise(id, dt) {
+    const goal = this.state.hot === id ? 1 : 0,
+      now = this.lift[id] || 0;
+    return (this.lift[id] = Math.abs(goal - now) < 0.004 ? goal : now + (goal - now) * dampFactor(12, dt));
+  }
+
+  // Eases a prop out of the way of a close-up and back; false while there is nothing left of it to draw
+  stepAside(id, dt) {
+    const goal = ASIDE[this.view]?.includes(id) ? 1 : 0,
+      now = this.aside[id] || 0;
+    this.aside[id] = Math.abs(goal - now) < 0.02 ? goal : now + (goal - now) * dampFactor(9, dt);
+    return this.aside[id] < 1;
+  }
+
   draw(dt) {
-    const r = this.r;
     this.t += dt;
-    const t = this.t,
+    const day = DAY_GLOW[this.r.biome?.id] ?? 1;
+    this.scenery.col(this.scenery.y(0, 0, 0, 0, 1), 1, 1, 1);
+    for (const id in CAMP) {
+      if (id === "sign" && !this.state.saved) continue;
+      if (!this.stepAside(id, dt)) continue;
+      this.drawProp(id, CAMP[id], this.raise(id, dt), day);
+    }
+    this.drawWeapons(dt);
+    this.drawFire(dt, day);
+    this.drawGate(dt, day);
+    if (!this.aside.candles) this.drawCandles(dt);
+    if (!this.aside.shelf) this.drawJars();
+    this.drawPosts(day);
+    if (this.specimen) this.drawSpecimen();
+  }
+
+  // The prop pointed at lifts off the ground a little and warms up, over a ring of lantern light
+  drawProp(id, prop, up, day) {
+    const pool = this.props[id],
+      bright = 1 + 0.32 * up,
+      size = (prop.size || 1) * (1 + 0.035 * up) * (1 - (this.aside[id] || 0));
+    pool.col(pool.y(prop.x, 0.07 * up, prop.z, -prop.yaw, size), bright, bright * 0.97, bright * 0.9);
+    if (up > 0.02) {
+      const wide = prop.box[0] * 2 + 1.6;
+      this.glow.colHex(this.glow.y(prop.x, 0.045, prop.z + 0.2, 0, wide, 1, wide * 0.7), 0xffc870, 1.1 * up * day);
+    }
+  }
+
+  drawWeapons(dt) {
+    const rack = CAMP.rack,
+      t = this.t,
+      state = this.state;
+    for (let i = 0; i < this.weapons.length; i++) {
+      const { body, glow } = this.weapons[i],
+        def = weaponDefs[weaponOrder[i]],
+        up = this.raise("weapon:" + i, dt),
+        held = state.weapon === i,
+        // a weapon not bought yet hangs there as a dark shape
+        k = state.owned[i] ? 1 + 0.3 * up : 0.13 + 0.12 * up,
+        size = (RACK_LENGTH / (def.muzzle[0] + 0.25)) * (1 + 0.1 * up + (held ? 0.05 : 0));
+      const [px, py] = RACK_PEGS[i];
+      spotOf(rack, px - def.muzzle[0] * 0.42 * size, 0.2 + 0.12 * up, _p);
+      const y = py + (this.lift.rack || 0) * 0.07 + (held ? 0.03 * Math.sin(t * 2.2) : 0);
+      body.col(body.yr(_p.x, y, _p.z, -rack.yaw, size, size, size, 0.06, 0.35), k, k, k);
+      glow.col(glow.yr(_p.x, y, _p.z, -rack.yaw, size, size, size, 0.06, 0.35), k, k, k);
+      if (held) {
+        spotOf(rack, px, 0.12, _p);
+        this.halo.colHex(this.halo.bb(_p.x, y, _p.z, 1.5, this.r.B), def.color, 0.55 + 0.1 * Math.sin(t * 2.2));
+      }
+    }
+  }
+
+  // The fire: five tongues of different height, deep orange outside and gold in the heart
+  drawFire(dt, day) {
+    const r = this.r,
+      t = this.t,
+      [fx, fz] = FIRE,
       power = r.engine.powerLevel || 0;
-    this.camp.col(this.camp.y(0, 0, 0, 0, 1), 1, 1, 1);
-    // the fire: three flickering tongues of flame and a hot core
-    const [fx, fz] = CAMP.fire;
-    // deep orange outside, gold in the heart: five tongues of different height, so it never reads as one cone
     const tongues = [
       [0, -0.06, 0.62, 1.1, 0xe8501a],
       [0.2, 0.06, 0.42, 0.78, 0xf0661e],
@@ -317,7 +271,6 @@ export class CampView {
       );
       this.flame.colHex(idx, col, 1);
     }
-    // embers drifting up and a soft warm pool on the ground
     if (Math.random() < dt * (power >= 2 ? 6 : 14))
       r.emit(
         fx + (Math.random() - 0.5) * 0.3,
@@ -329,43 +282,125 @@ export class CampView {
         1.6,
         0.06,
         0xffb04a,
-        {
-          spark: true,
-          drag: 0.6,
-        },
+        { spark: true, drag: 0.6 },
       );
-    if (power < 2 && Math.random() < dt * 2.2) r.smokeView?.emit(fx, 1.4, fz, 0.6, 0x9a8a7a, 0.32);
-    const day = DAY_GLOW[r.biome?.id] ?? 1;
     const fk = (1.1 + 0.12 * Math.sin(t * 9.1) + 0.06 * Math.sin(t * 15.7)) * day;
     this.glow.colHex(this.glow.y(fx, 0.04, fz, 0, 7, 1, 7), 0xff9a3a, fk);
     this.halo.colHex(this.halo.bb(fx, 0.75, fz, 2.2, r.B), 0xffa64a, 0.5 * fk);
-    // lanterns on the posts, swaying a little, each over its own glow pool
-    for (let i = 0; i < POSTS.length; i++) {
-      const P = POSTS[i],
-        a = facing(P),
-        lx = P[0] + Math.sin(a) * 0.4,
-        lz = P[1] + Math.cos(a) * 0.4;
-      this.lamp.col(this.lamp.yr(lx, 1.78, lz, a, 1, 1, 1, Math.sin(t * 1.3 + i) * 0.08, 0), 1, 1, 1);
-      const lk = (0.85 + 0.05 * Math.sin(t * 5.3 + i * 1.7)) * day;
-      this.glow.colHex(this.glow.y(lx, 0.04, lz, 0, 4.2, 1, 4.2), 0xffd08a, lk);
-      this.halo.colHex(this.halo.bb(lx, 1.8, lz, 1.1, r.B), 0xffd08a, 0.42 * lk);
-    }
-    // the specimen jars glow faintly in the colours of the creatures inside
-    const jarCols = [0x8cc6e2, 0x9ee07a, 0xffa860, 0xc79bff, 0xffe08a, 0x7ad8c8];
-    const J = CAMP.jars,
-      ja = facing(J),
-      c = Math.cos(ja),
-      s = Math.sin(ja);
-    for (let i = 0; i < 6; i++) {
-      const dx = -0.48 + (i % 3) * 0.48,
-        y = i < 3 ? 0.76 : 1.32 - 0.17;
-      const idx = this.jar.y(J[0] + dx * c, y, J[1] - dx * s, ja, 1, i < 3 ? 1 : 0.9, 1);
-      this.jar.colHex(idx, jarCols[i], 0.55 + 0.12 * Math.sin(t * 1.7 + i));
-    }
-    if (this.specimen) this.drawSpecimen();
   }
 
-  // One enemy on the Keeper's plinth for the Bestiary, turning slowly and idling as it does in a fight
+  // The gate is a doorway full of lantern light: a veil of it between the posts, a pool on the road before it, and
+  // motes that drift through towards the camp
+  drawGate(dt, day) {
+    const g = CAMP.gate,
+      t = this.t,
+      up = this.lift.gate || 0,
+      k = (0.8 + 0.08 * Math.sin(t * 1.9) + 0.5 * up) * (0.55 + 0.45 * day);
+    this.halo.colHex(this.halo.bb(g.x, 1.6, g.z - 0.1, 5.2, this.r.B), 0xffa64a, 1.1 * k);
+    this.halo.colHex(this.halo.bb(g.x, 1.5, g.z + 0.05, 3.6, this.r.B), 0xffd890, 1.5 * k);
+    this.glow.colHex(this.glow.y(g.x, 0.05, g.z + 1.6, 0, 3.4, 1, 4.6), 0xffc870, 0.9 * k);
+    for (const s of [-1, 1]) {
+      this.lamp.col(
+        this.lamp.yr(g.x + s * 2.16, 2.82, g.z, 0, 1.3, 1.3, 1.3, Math.sin(t * 1.4 + s) * 0.07, 0),
+        1,
+        1,
+        1,
+      );
+      this.halo.colHex(this.halo.bb(g.x + s * 2.16, 3, g.z, 1.3, this.r.B), 0xffd08a, 0.45 * day);
+    }
+    if (Math.random() < dt * (3 + 8 * up))
+      this.r.emit(
+        g.x + (Math.random() - 0.5) * 1.8,
+        0.3 + Math.random() * 1.6,
+        g.z + 0.2,
+        (Math.random() - 0.5) * 0.3,
+        0.15 + Math.random() * 0.3,
+        0.7 + Math.random() * 0.6,
+        2.2,
+        0.06,
+        0xffdf9a,
+        { spark: true, drag: 0.5 },
+      );
+  }
+
+  // One candle burns for each level of difficulty; the one pointed at shows a small flame of its own
+  drawCandles(dt) {
+    const stone = CAMP.candles,
+      t = this.t;
+    for (let i = 0; i < CANDLES.length; i++) {
+      const up = this.raise("candle:" + (i + 1), dt),
+        lit = i < this.state.candles;
+      if (!lit && up < 0.05) continue;
+      const [x, , h] = CANDLES[i];
+      spotOf(stone, x, 0.08, _p);
+      const y = 0.9 + h + (this.lift.candles || 0) * 0.07,
+        k = (lit ? 1 : 0.45 * up) * (1 + 0.12 * Math.sin(t * (9 + i) + i * 2)) * (1 + 0.25 * up);
+      this.flame.colHex(
+        this.flame.yr(_p.x, y, _p.z, t, 0.15 * k, 0.36 * k, 0.15 * k, Math.sin(t * 4 + i) * 0.1, 0),
+        0xffb650,
+        1.1,
+      );
+      this.halo.colHex(this.halo.bb(_p.x, y + 0.14, _p.z, 0.8 * k, this.r.B), 0xff9a4a, lit ? 0.6 : 0.3);
+    }
+  }
+
+  // the specimen jars glow faintly in the colours of the creatures inside
+  drawJars() {
+    const shelf = CAMP.shelf,
+      up = this.lift.shelf || 0;
+    for (let i = 0; i < JARS.length; i++) {
+      const [x, y] = JARS[i];
+      spotOf(shelf, x, 0.04, _p);
+      const idx = this.jar.y(_p.x, y + 0.07 * up, _p.z, -shelf.yaw, 1);
+      this.jar.colHex(idx, JAR_COLORS[i], 0.55 + 0.35 * up + 0.12 * Math.sin(this.t * 1.7 + i));
+    }
+  }
+
+  // lanterns on the posts, swaying a little, each over its own pool of light
+  drawPosts(day) {
+    const t = this.t;
+    for (let i = 0; i < POSTS.length; i++) {
+      const { x, z } = this.postLights[i],
+        k = (0.85 + 0.05 * Math.sin(t * 5.3 + i * 1.7)) * day;
+      this.lamp.col(this.lamp.yr(x, 1.76, z, 0, 1, 1, 1, Math.sin(t * 1.3 + i) * 0.08, 0), 1, 1, 1);
+      this.glow.colHex(this.glow.y(x, 0.04, z, 0, 4.2, 1, 4.2), 0xffd08a, k);
+      this.halo.colHex(this.halo.bb(x, 1.85, z, 1.1, this.r.B), 0xffd08a, 0.42 * k);
+    }
+  }
+
+  // The eight corners of what a button covers: a prop, one weapon on the rack ("weapon:2") or one candle ("candle:3")
+  corners(id, out) {
+    const [kind, n] = id.split(":");
+    let prop = CAMP[kind],
+      dx = 0,
+      dz = 0,
+      y0 = 0,
+      box;
+    if (kind === "weapon") {
+      prop = CAMP.rack;
+      [dx, y0] = RACK_PEGS[n];
+      dz = 0.15;
+      y0 -= 0.32;
+      box = [0.6, 0.64, 0.05];
+    } else if (kind === "candle") {
+      prop = CAMP.candles;
+      const [x, , h] = CANDLES[n - 1];
+      dx = x;
+      y0 = 0.72;
+      box = [0.165, h + 0.6, 0.05];
+    } else box = prop.box;
+    let i = 0;
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1])
+        for (const sy of [0, 1]) {
+          const p = (out[i++] ||= { x: 0, y: 0, z: 0 });
+          spotOf(prop, dx + sx * box[0], dz + sz * box[2], p);
+          p.y = y0 + sy * box[1];
+        }
+    return out;
+  }
+
+  // One enemy in the Keeper's place for the Bestiary, turning slowly and idling as it does in a fight
   drawSpecimen() {
     const r = this.r,
       { type, hidden } = this.specimen,

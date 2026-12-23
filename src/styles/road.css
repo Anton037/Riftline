@@ -1,7 +1,7 @@
 /* The Lantern Road: the land map between stops and the Guardian choice in the interlude
    (src/ui/screens/road.js, src/ui/screens/storybook.js) */
 .storybook .book.road-book {
-  width: min(820px, calc(100vw - var(--sl) - var(--sr) - 32px));
+  width: min(1000px, calc(100vw - var(--sl) - var(--sr) - 24px));
 }
 /* The pause button keeps its corner: on a phone the page leaves that strip free */
 body.device-phone.is-landscape #road .road-book {
@@ -46,67 +46,97 @@ body.device-phone.is-landscape #road .road-book {
 }
 .road-map-box {
   width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(255, 250, 236, 0.4);
+  box-shadow: inset 0 0 0 1px rgba(120, 82, 44, 0.22);
 }
 .road-map {
+  overflow: visible;
   display: block;
   width: 100%;
   height: auto;
-  max-height: 38vh;
+  max-height: 44vh;
 }
 .road-map .road-link {
-  stroke-dasharray: 2 5;
-  opacity: 0.35;
+  stroke-dasharray: 2 6;
+  opacity: 0.5;
 }
 .road-map .road-link.walked {
   stroke: #c07a2c;
-  stroke-width: 3;
+  stroke-width: 3.4;
   stroke-dasharray: none;
   opacity: 0.9;
 }
 .road-map .road-link.open {
   stroke: #b06a28;
-  opacity: 0.85;
+  stroke-width: 2.6;
+  opacity: 0.95;
   animation: roadDash 1.4s linear infinite;
 }
 .road-map .road-link.past {
   opacity: 0.15;
 }
 .road-map .road-disc {
-  fill: rgba(255, 248, 230, 0.55);
-  stroke: rgba(90, 60, 30, 0.35);
+  fill: #fbf1d8;
+  stroke: rgba(90, 60, 30, 0.45);
+  stroke-width: 1.4;
+}
+.road-map .road-badge {
+  fill: #fff8e4;
+  stroke: rgba(90, 60, 30, 0.5);
   stroke-width: 1.2;
 }
-.road-map .road-stop.past,
-.road-map .road-stop.ahead {
-  opacity: 0.5;
+.road-map .kind-rift .road-disc {
+  fill: #eadcff;
+}
+.road-map .kind-guardian .road-disc {
+  fill: #ffe9b8;
+}
+.road-map .road-stop {
+  outline: none;
 }
 .road-map .road-stop.past {
   opacity: 0.25;
 }
+.road-map .road-stop.walked {
+  opacity: 0.75;
+}
 .road-map .road-stop.walked .road-disc {
-  fill: rgba(240, 200, 130, 0.55);
+  fill: #f0cf92;
 }
 .road-map .road-stop.here .road-disc {
   fill: #ffe0a0;
   stroke: #b06a28;
   stroke-width: 2;
 }
-.road-map .road-stop.choice {
+.road-map .road-stop:is(.choice, .ahead) {
   cursor: pointer;
+}
+.road-map .road-stop:is(.peek, .ahead:hover, .ahead:focus-visible) .road-disc {
+  stroke: #7a4f22;
+  stroke-width: 2.4;
 }
 .road-map .road-stop.choice .road-disc {
   fill: #fff4d6;
   stroke: #b06a28;
-  stroke-width: 2.2;
+  stroke-width: 2.6;
   animation: roadPulse 1.8s ease-in-out infinite;
   transform-box: fill-box;
   transform-origin: center;
 }
-.road-map .road-stop.choice:hover .road-disc {
-  fill: #ffe7b0;
+.road-map .road-stop.choice:is(:hover, .lit) .road-disc {
+  fill: #ffd98a;
+  stroke-width: 3.4;
 }
-.road-note {
-  color: var(--violet) !important;
+.storybook .story-text.road-note {
+  min-height: 2.7em;
+  margin: 0;
+  text-align: center;
+}
+.storybook .story-text.road-note::first-letter {
+  font: inherit;
+  color: inherit;
 }
 .road-choices,
 .guardian-choice {
@@ -119,7 +149,7 @@ body.device-phone.is-landscape #road .road-book {
 .road-card,
 .guardian-way {
   flex: 1 1 180px;
-  max-width: 250px;
+  max-width: 320px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -135,6 +165,56 @@ body.device-phone.is-landscape #road .road-book {
     transform 0.15s ease,
     background 0.15s ease,
     box-shadow 0.15s ease;
+}
+.road-card {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  grid-template-rows: auto 1fr auto;
+  column-gap: 10px;
+  align-items: start;
+}
+.road-card-art {
+  grid-row: 1 / 4;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #fff4d6;
+  box-shadow: inset 0 0 0 1.5px rgba(176, 106, 40, 0.7);
+}
+.road-card-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.road-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  font: 700 12px/1.2 var(--body);
+}
+.road-pay {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--title);
+}
+.road-pay svg {
+  width: 20px;
+  height: 20px;
+}
+.road-danger {
+  display: inline-flex;
+  gap: 3px;
+  color: var(--dim);
+}
+.road-danger.calm {
+  color: #4c7a3c;
+}
+.road-danger svg {
+  width: 13px;
+  height: 17px;
 }
 .road-card:hover,
 .road-card:focus-visible,
@@ -170,14 +250,13 @@ body.device-phone.is-landscape #road .road-book {
   border-color: rgba(154, 111, 216, 0.6);
   background: linear-gradient(180deg, rgba(240, 228, 255, 0.6), rgba(255, 250, 235, 0.5));
 }
-.road-card.kind-rift .road-tag,
+.road-card.kind-rift .road-card-art {
+  background: #eadcff;
+  box-shadow: inset 0 0 0 1.5px #9a6fd8;
+}
 .guardian-way.way-take .road-tag,
 .guardian-way.way-take small {
   color: var(--violet);
-}
-.road-card.kind-lamps,
-.road-card.kind-hold {
-  border-color: rgba(200, 140, 40, 0.65);
 }
 .guardian-choice {
   flex: 1;
@@ -225,7 +304,36 @@ body.device-phone.is-landscape #road .road-book {
 }
 @media (orientation: landscape) and (max-height: 430px) {
   .road-map {
-    max-height: 34vh;
+    max-height: 41vh;
+  }
+  #road .book-page {
+    gap: 5px;
+    padding: 9px 14px;
+  }
+  #road .road-head {
+    align-items: center;
+  }
+  #road .road-head > div:first-child {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: baseline;
+    gap: 12px;
+  }
+  #road h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+  .storybook .story-text.road-note {
+    min-height: 1.35em;
+    font-size: 12px;
+  }
+  .road-card {
+    grid-template-columns: 34px 1fr;
+    row-gap: 2px;
+  }
+  .road-card-art {
+    width: 34px;
+    height: 34px;
   }
   .road-card,
   .guardian-way {
