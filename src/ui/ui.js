@@ -3,7 +3,7 @@ import { getById, escapeHtml } from "./dom.js";
 import { iconSvg, setBiomeTheme, closePauseSettings } from "./presentation.js";
 import { bindClick } from "./touch-click.js";
 import { touchInput, acceptsPointer } from "./input.js";
-import { upgradesById } from "../data/upgrades.js";
+import { upgradesById, craftLine } from "../data/upgrades.js";
 import { clamp } from "../core/util.js";
 import {
   renderHome,
@@ -117,14 +117,8 @@ const GameUI = class {
     for (let el of document.querySelectorAll("[data-go]")) this.click(el, () => this.show(el.dataset.go));
     for (let el of document.querySelectorAll("[data-back]")) this.click(el, () => this.back());
     this.click(getById("wBuy"), () => this.buyWeapon());
-    this.click(getById("playBtn"), () => {
-      this.g.enterFullscreen?.();
-      this.play();
-    });
-    this.click(getById("continueBtn"), () => {
-      this.g.enterFullscreen?.();
-      this.g.startRun({ resume: true });
-    });
+    this.click(getById("playBtn"), () => this.play());
+    this.click(getById("continueBtn"), () => this.g.startRun({ resume: true }));
     const onPress = (el, action) => {
       el.addEventListener("pointerdown", (ev) => {
         if (!acceptsPointer(ev) || ev.button !== 0) return;
@@ -149,8 +143,21 @@ const GameUI = class {
       this.g.pause();
     });
     this.click(getById("setFullscreenBtn"), () => this.g.toggleFullscreen?.());
+    // Any tap in the game itself fills the screen. Settings, dialogs and pages with file pickers are left out: a browser
+    // grants one such wish per tap, and there it belongs to the button pressed.
+    // It listens to the finger itself, before the button under it opens another page and swallows the event.
+    const GAME_PAGES = "#home, #armory, #trial, #rotate, #story, #choose, #road, #interlude, #pause, #over";
+    document.addEventListener(
+      "pointerup",
+      (ev) => {
+        if (ev.pointerType === "touch" && ev.target.closest?.(GAME_PAGES)) this.g.enterFullscreen?.();
+      },
+      true,
+    );
     const onFullscreenChange = () => {
       this.syncFullscreenButton();
+      // the back gesture or a swipe took the player out in the middle of a fight: wait, the tap on Resume fills it again
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) this.g.pause();
       campDirty();
     };
     document.addEventListener("fullscreenchange", onFullscreenChange);
@@ -159,8 +166,8 @@ const GameUI = class {
     this.click(getById("abandonBtn"), async () => {
       if (
         await this.confirm(
-          "Abandon run?",
-          "You keep the shards collected so far, but the run ends here.",
+          "End this journey?",
+          "You keep the shards collected so far, but the journey ends here.",
           "Abandon",
           true,
         )
@@ -248,15 +255,15 @@ const GameUI = class {
             : up.repeat
               ? `\xD7${lv}`
               : `Lv ${lv}/${up.max}`;
-        info.innerHTML = `<b>${escapeHtml(up.name)}</b> <span class="lv">${escapeHtml(tag)}</span> — ${escapeHtml(up.desc(Math.max(0, lv - 1)))}`;
+        info.innerHTML = `<b>${escapeHtml(up.name)}</b> <span class="lv">${escapeHtml(tag)}</span> — ${escapeHtml(craftLine(up, Math.max(0, lv - 1)))}`;
         info.hidden = false;
       }
     });
     this.click(getById("restartBtn"), async () => {
       if (
         await this.confirm(
-          "Restart run?",
-          "Shards collected so far are kept. A fresh run starts with the same weapon and trial.",
+          "Start over?",
+          "Shards collected so far are kept. A new journey starts with the same weapon and difficulty.",
           "Restart",
           true,
         )
@@ -266,6 +273,11 @@ const GameUI = class {
     });
     this.click(getById("retryBtn"), () => this.g.retry());
     this.click(getById("homeBtn"), () => this.g.goHome());
+    // shards in hand and something to buy: straight to the bench
+    this.click(getById("spendBtn"), () => {
+      this.g.goHome();
+      this.show("workshop");
+    });
     this.click(getById("endlessBtn"), () => this.g.endless());
     this.click(getById("crashHome"), () => this.g.recover());
     this.click(getById("crashCopy"), () => this.copy(getById("crashLog").value));
@@ -423,6 +435,8 @@ const GameUI = class {
     const show = this.canFullscreen();
     const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
     if (row) row.hidden = !show;
+    // held upright, a tap both fills the screen and turns the game sideways
+    getById("rotatePlayBtn").hidden = !show;
     if (setBtn) {
       setBtn.textContent = active ? "Exit" : "Enter";
       setBtn.setAttribute("aria-pressed", String(active));
@@ -552,9 +566,9 @@ const GameUI = class {
     if (
       save.run &&
       !(await this.confirm(
-        "Start a new run?",
-        `Your run at ${stepLabel(save.run.wave, save.run.endless)} ends here. You keep the shards collected in it.`,
-        "New run",
+        "Start a new journey?",
+        `Your journey at ${stepLabel(save.run.wave, save.run.endless)} ends here. You keep the shards collected in it.`,
+        "New journey",
         true,
       ))
     )

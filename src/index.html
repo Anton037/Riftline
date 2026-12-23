@@ -281,14 +281,17 @@
           <button id="playBtn" class="camp-spot at-gate" data-spot="gate">
             <span class="camp-label"><b id="playLabel">Play</b><small id="playLoadout"></small></span>
           </button>
-          <button class="camp-spot" data-spot="rack" data-go="armory"><span class="camp-label">Weapons</span></button>
+          <button class="camp-spot at-rack" data-spot="rack" data-go="armory">
+            <span class="camp-label">Weapons<i id="rackBadge" class="badge" hidden></i></span>
+          </button>
           <button class="camp-spot" data-spot="candles" data-go="trial">
             <span class="camp-label">Difficulty</span>
           </button>
           <button class="camp-spot" data-spot="bench" data-go="workshop">
             <span class="camp-label"
-              >Workshop<small><span class="shard-ico"></span><span id="bank" class="num">0</span></small></span
-            >
+              >Workshop<small><span class="shard-ico"></span><span id="bank" class="num">0</span></small
+              ><i id="benchBadge" class="badge" hidden></i
+            ></span>
           </button>
           <button class="camp-spot" data-spot="lectern" data-go="records">
             <span class="camp-label">Journal<i id="recBadge" class="badge" hidden></i></span>
@@ -296,7 +299,7 @@
           <button class="camp-spot" data-spot="shelf" data-go="bestiary">
             <span class="camp-label">Bestiary</span>
           </button>
-          <button class="camp-spot" data-spot="board" data-go="news">
+          <button class="camp-spot at-board" data-spot="board" data-go="news">
             <span class="camp-label"><span id="newsLabel">News</span><i id="newsBadge" class="badge" hidden></i></span>
           </button>
           <button class="camp-spot" data-spot="gramophone" data-go="settings">
@@ -346,7 +349,7 @@
           <div class="spacer"></div>
           <div class="shard-chip big"><span class="shard-ico"></span><span class="num bankMirror">0</span></div>
         </header>
-        <p class="page-intro">Spend shards from your runs on permanent upgrades.</p>
+        <p class="page-intro">Spend shards from your journeys. What you buy here stays for good.</p>
         <div id="wsList" class="list scroll"></div>
       </section>
 
@@ -378,7 +381,7 @@
             aria-controls="recChroniclePane"
             tabindex="-1"
           >
-            Run History
+            Past Journeys
           </button>
           <button
             id="recCodexTab"
@@ -414,7 +417,7 @@
           <div id="recChroniclePane" role="tabpanel" aria-labelledby="recChronicleTab" tabindex="0" hidden>
             <h3 class="section-h">Lifetime stats</h3>
             <div id="statGrid" class="stat-grid"></div>
-            <h3 class="section-h">Recent Runs</h3>
+            <h3 class="section-h">Recent Journeys</h3>
             <div id="runHist" class="list"></div>
           </div>
           <div id="recCodexPane" role="tabpanel" aria-labelledby="recCodexTab" tabindex="0" hidden>
@@ -482,25 +485,12 @@
           <div id="settingsNotices" class="inline-notices" aria-live="polite"></div>
         </header>
         <div class="scroll settings-body">
-          <h3 class="section-h">Controls</h3>
-          <div class="set-group">
-            <label class="set-row"
-              ><span><b>Auto-fire</b><small>Fires at nearby enemies while manual aim is idle.</small></span
-              ><input type="checkbox" id="setAuto" class="toggle"
-            /></label>
-            <label class="set-row"
-              ><span><b>Aim assist</b><small>Gently steadies your aim onto nearby targets.</small></span
-              ><input type="checkbox" id="setAssist" class="toggle"
-            /></label>
-            <div class="set-row" id="hudEditRow">
-              <span
-                ><b>Button layout</b
-                ><small id="hudLayoutNote">Move and resize the touch buttons and sticks.</small></span
-              ><button id="hudEditBtn" class="btn small">Edit</button>
-            </div>
-          </div>
           <h3 class="section-h">Display</h3>
           <div class="set-group">
+            <div class="set-row" id="fullscreenRow" hidden>
+              <span><b>Fullscreen</b><small>Hides the browser bars while you play.</small></span
+              ><button id="setFullscreenBtn" class="btn small">Enter</button>
+            </div>
             <div class="set-row">
               <span><b>FPS limit</b></span>
               <div class="seg" id="setFrameRate">
@@ -518,9 +508,22 @@
                 ><small id="performanceSettingStatus">Off. Show FPS and CPU time during play.</small></span
               ><input type="checkbox" id="setPerformance" class="toggle"
             /></label>
-            <div class="set-row" id="fullscreenRow" hidden>
-              <span><b>Fullscreen</b><small>Hide browser bars for a full-screen view.</small></span
-              ><button id="setFullscreenBtn" class="btn small">Enter</button>
+          </div>
+          <h3 class="section-h">Controls</h3>
+          <div class="set-group">
+            <label class="set-row"
+              ><span><b>Auto-fire</b><small>Fires at nearby enemies while manual aim is idle.</small></span
+              ><input type="checkbox" id="setAuto" class="toggle"
+            /></label>
+            <label class="set-row"
+              ><span><b>Aim assist</b><small>Gently steadies your aim onto nearby targets.</small></span
+              ><input type="checkbox" id="setAssist" class="toggle"
+            /></label>
+            <div class="set-row" id="hudEditRow">
+              <span
+                ><b>Button layout</b
+                ><small id="hudLayoutNote">Move and resize the touch buttons and sticks.</small></span
+              ><button id="hudEditBtn" class="btn small">Edit</button>
             </div>
           </div>
           <h3 class="section-h">Sound</h3>
@@ -561,7 +564,7 @@
           <h3 class="section-h">Tutorial</h3>
           <div class="set-group">
             <div class="set-row">
-              <span><b>Replay tutorial</b><small>Show the tips on your next run.</small></span
+              <span><b>Replay tutorial</b><small>Show the tips on your next journey.</small></span
               ><button id="replayTutBtn" class="btn small">Replay</button>
             </div>
           </div>
@@ -675,7 +678,7 @@
                 <div id="roadEyebrow" class="eyebrow"></div>
                 <h2 id="roadLand"></h2>
               </div>
-              <div id="roadRift" class="rift-meter"></div>
+              <button id="roadRift" class="rift-meter"></button>
             </div>
             <div id="roadMap" class="road-map-box"></div>
             <p id="roadNote" class="story-text small road-note" aria-live="polite"></p>
@@ -731,7 +734,7 @@
                 <button id="restartBtn" class="btn">Restart</button>
                 <button id="pauseSetBtn" class="btn">Settings</button>
               </div>
-              <button id="abandonBtn" class="btn danger ghost" style="width: 100%; margin-top: 8px">Abandon run</button>
+              <button id="abandonBtn" class="btn danger ghost" style="width: 100%; margin-top: 8px">End journey</button>
               <div class="section-h">Stats</div>
               <div id="pauseStatRows" class="stat-rows panel"></div>
             </div>
@@ -767,7 +770,8 @@
           <div class="over-actions">
             <button id="endlessBtn" class="btn primary" title="Continue into Endless (R)" hidden>Enter Endless</button>
             <button id="retryBtn" class="btn primary" title="Play again (R)">Play Again</button>
-            <button id="homeBtn" class="btn">Home</button>
+            <button id="spendBtn" class="btn" hidden>Spend shards</button>
+            <button id="homeBtn" class="btn">Camp</button>
           </div>
         </div>
       </section>
@@ -817,6 +821,7 @@
         </svg>
         <div class="rotate-title">Turn your device</div>
         <p class="rotate-note">Riftline plays in landscape. Turn your device sideways to play.</p>
+        <button id="rotatePlayBtn" class="btn primary" hidden>Play full screen</button>
       </div>
     </div>
     <div id="nojs" class="nojs">
